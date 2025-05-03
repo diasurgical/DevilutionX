@@ -477,20 +477,24 @@ byte *DeltaExportItem(byte *dst, const TCmdPItem *src)
 	return dst;
 }
 
-size_t DeltaImportItem(const byte *src, TCmdPItem *dst)
+const byte *DeltaImportItem(const byte *src, const byte *end, TCmdPItem *dst)
 {
 	size_t size = 0;
 	for (int i = 0; i < MAXITEMS; i++, dst++) {
+		if (&src[size] >= end)
+			return nullptr;
 		if (src[size] == byte { 0xFF }) {
 			memset(dst, 0xFF, sizeof(TCmdPItem));
 			size++;
 		} else {
+			if (&src[size] + sizeof(TCmdPItem) > end)
+				return nullptr;
 			memcpy(dst, &src[size], sizeof(TCmdPItem));
 			size += sizeof(TCmdPItem);
 		}
 	}
 
-	return size;
+	return src + size;
 }
 
 byte *DeltaExportObject(byte *dst, const std::unordered_map<WorldTilePosition, DObjectStr> &src)
@@ -505,11 +509,21 @@ byte *DeltaExportObject(byte *dst, const std::unordered_map<WorldTilePosition, D
 	return dst;
 }
 
-const byte *DeltaImportObjects(const byte *src, std::unordered_map<WorldTilePosition, DObjectStr> &dst)
+const byte *DeltaImportObjects(const byte *src, const byte *end, std::unordered_map<WorldTilePosition, DObjectStr> &dst)
 {
 	dst.clear();
 
+	if (src == nullptr || src == end)
+		return nullptr;
+
 	uint8_t numDeltas = static_cast<uint8_t>(*src++);
+	if (numDeltas > MAXOBJECTS)
+		return nullptr;
+
+	size_t numBytes = (sizeof(WorldTilePosition) + sizeof(_cmd_id)) * numDeltas;
+	if (src + numBytes > end)
+		return nullptr;
+
 	dst.reserve(numDeltas);
 
 	for (unsigned i = 0; i < numDeltas; i++) {
@@ -535,18 +549,27 @@ byte *DeltaExportMonster(byte *dst, const DMonsterStr *src)
 	return dst;
 }
 
-void DeltaImportMonster(const byte *src, DMonsterStr *dst)
+const byte *DeltaImportMonster(const byte *src, const byte *end, DMonsterStr *dst)
 {
+	if (src == nullptr)
+		return nullptr;
+
 	size_t size = 0;
 	for (size_t i = 0; i < MaxMonsters; i++, dst++) {
+		if (&src[size] >= end)
+			return nullptr;
 		if (src[size] == byte { 0xFF }) {
 			memset(dst, 0xFF, sizeof(DMonsterStr));
 			size++;
 		} else {
+			if (&src[size] + sizeof(DMonsterStr) > end)
+				return nullptr;
 			memcpy(dst, &src[size], sizeof(DMonsterStr));
 			size += sizeof(DMonsterStr);
 		}
 	}
+
+	return src + size;
 }
 
 byte *DeltaExportJunk(byte *dst)
@@ -578,13 +601,17 @@ byte *DeltaExportJunk(byte *dst)
 	return dst;
 }
 
-void DeltaImportJunk(const byte *src)
+const byte *DeltaImportJunk(const byte *src, const byte *end)
 {
 	for (int i = 0; i < MAXPORTAL; i++) {
+		if (src >= end)
+			return nullptr;
 		if (*src == byte { 0xFF }) {
 			memset(&sgJunk.portal[i], 0xFF, sizeof(DPortal));
 			src++;
 		} else {
+			if (src + sizeof(DPortal) > end)
+				return nullptr;
 			memcpy(&sgJunk.portal[i], src, sizeof(DPortal));
 			src += sizeof(DPortal);
 		}
@@ -595,10 +622,15 @@ void DeltaImportJunk(const byte *src)
 		if (QuestsData[qidx].isSinglePlayerOnly && UseMultiplayerQuests()) {
 			continue;
 		}
+		if (src + sizeof(MultiQuests) > end) {
+			return nullptr;
+		}
 		memcpy(&sgJunk.quests[q], src, sizeof(MultiQuests));
 		src += sizeof(MultiQuests);
 		q++;
 	}
+
+	return src;
 }
 
 uint32_t CompressData(byte *buffer, byte *end)
@@ -616,25 +648,40 @@ uint32_t CompressData(byte *buffer, byte *end)
 #endif
 }
 
-void DeltaImportData(_cmd_id cmd, uint32_t recvOffset)
+void DeltaImportData(_cmd_id cmd, uint32_t recvOffset, int pnum)
 {
+	size_t deltaSize = recvOffset;
+
 #ifdef USE_PKWARE
-	if (sgRecvBuf[0] != byte { 0 })
-		PkwareDecompress(&sgRecvBuf[1], recvOffset, sizeof(sgRecvBuf) - 1);
+	if (sgRecvBuf[0] != byte { 0 }) {
+		deltaSize = PkwareDecompress(&sgRecvBuf[1], static_cast<uint32_t>(deltaSize), sizeof(sgRecvBuf) - 1);
+		if (deltaSize == 0) {
+			Log("PKWare decompression failure, dropping player {}", pnum);
+			SNetDropPlayer(pnum, LEAVE_DROP);
+			return;
+		}
+	}
 #endif
 
 	const byte *src = &sgRecvBuf[1];
+	const byte *end = src + deltaSize;
 	if (cmd == CMD_DLEVEL_JUNK) {
-		DeltaImportJunk(src);
+		src = DeltaImportJunk(src, end);
 	} else if (cmd == CMD_DLEVEL) {
 		uint8_t i = static_cast<uint8_t>(src[0]);
 		src += sizeof(uint8_t);
 		DLevel &deltaLevel = GetDeltaLevel(i);
-		src += DeltaImportItem(src, deltaLevel.item);
-		src = DeltaImportObjects(src, deltaLevel.object);
-		DeltaImportMonster(src, deltaLevel.monster);
+		src = DeltaImportItem(src, end, deltaLevel.item);
+		src = DeltaImportObjects(src, end, deltaLevel.object);
+		src = DeltaImportMonster(src, end, deltaLevel.monster);
 	} else {
 		app_fatal(StrCat("Unkown network message type: ", cmd));
+	}
+
+	if (src == nullptr) {
+		Log("Received invalid deltas, dropping player {}", pnum);
+		SNetDropPlayer(pnum, LEAVE_DROP);
+		return;
 	}
 
 	sgbDeltaChunks++;
@@ -667,7 +714,7 @@ size_t OnLevelData(int pnum, const TCmd *pCmd)
 		sgdwRecvOffset = 0;
 		sgbRecvCmd = message.bCmd;
 	} else if (sgbRecvCmd != message.bCmd || wOffset == 0) {
-		DeltaImportData(sgbRecvCmd, sgdwRecvOffset);
+		DeltaImportData(sgbRecvCmd, sgdwRecvOffset, pnum);
 		if (message.bCmd == CMD_DLEVEL_END) {
 			sgbDeltaChunks = MAX_CHUNKS - 1;
 			sgbRecvCmd = CMD_DLEVEL_END;
@@ -677,8 +724,14 @@ size_t OnLevelData(int pnum, const TCmd *pCmd)
 		sgbRecvCmd = message.bCmd;
 	}
 
+	if (sgdwRecvOffset + wBytes > sizeof(sgRecvBuf)) {
+		Log("Received too many deltas, dropping player {}", pnum);
+		SNetDropPlayer(pnum, LEAVE_DROP);
+		return wBytes + sizeof(message);
+	}
+
 	assert(wOffset == sgdwRecvOffset);
-	memcpy(&sgRecvBuf[wOffset], &message + 1, wBytes);
+	memcpy(&sgRecvBuf[sgdwRecvOffset], &message + 1, wBytes);
 	sgdwRecvOffset += wBytes;
 	return wBytes + sizeof(message);
 }
