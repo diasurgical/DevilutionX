@@ -1554,6 +1554,7 @@ void control_reset_talk()
 {
 	talkflag = false;
 	SDL_StopTextInput();
+	ChatCursor = {};
 	ChatInputState = std::nullopt;
 	sgbPlrTalkTbl = 0;
 	RedrawEverything();

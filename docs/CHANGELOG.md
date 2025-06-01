@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix Resurrect leaving players in an invalid state
 - Fix crash when a remote player changes equipment mid-action
 - Fix connection issues during the ZeroTier handshake
+- Fix crash when reopening the chat box after closing it with text selected
 
 #### Translations
 
