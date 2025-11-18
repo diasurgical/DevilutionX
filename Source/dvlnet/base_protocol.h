@@ -183,7 +183,7 @@ void base_protocol<P>::InitiateHandshake(plr_t player)
 	// It will cause problems if both peers attempt to initiate the handshake simultaneously.
 	// If the connection is already open, it should be safe to initiate from either end.
 	// If not, only the player with the smaller player number should initiate the handshake.
-	if (plr_self < player || proto.is_peer_connected(peer.endpoint))
+	if (peer.endpoint && (plr_self < player || proto.is_peer_connected(peer.endpoint)))
 		SendEchoRequest(player);
 }
 
@@ -192,7 +192,7 @@ void base_protocol<P>::send(packet &pkt)
 {
 	plr_t destination = pkt.Destination();
 	if (destination < MAX_PLRS) {
-		if (destination == MyPlayerId)
+		if (destination == plr_self)
 			return;
 		SendTo(destination, pkt);
 	} else if (destination == PLR_BROADCAST) {
