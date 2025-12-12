@@ -178,6 +178,7 @@ string_view CmdIdString(_cmd_id cmd)
 	case CMD_OPENGRAVE: return "CMD_OPENGRAVE";
 	case FAKE_CMD_SETID: return "FAKE_CMD_SETID";
 	case FAKE_CMD_DROPID: return "FAKE_CMD_DROPID";
+	case CMD_PLRALIVE: return "CMD_PLRALIVE";
 	case CMD_INVALID: return "CMD_INVALID";
 	default: return "";
 	}
@@ -1701,13 +1702,34 @@ size_t OnResurrect(const TCmd *pCmd, size_t pnum)
 
 	if (gbBufferMsgs == 1) {
 		SendPacket(pnum, &message, sizeof(message));
-	} else if (playerIdx < Players.size()) {
-		DoResurrect(pnum, Players[playerIdx]);
-		if (pnum == MyPlayerId)
-			pfile_update(true);
+		return sizeof(message);
+	}
+
+	if (pnum >= Players.size() || playerIdx >= Players.size())
+		return sizeof(message);
+
+	Player &caster = Players[pnum];
+	Player &target = Players[playerIdx];
+
+	SpawnResurrectBeam(caster, target);
+
+	if (&target == MyPlayer && target._pHitPoints <= 0) {
+		NetSendCmd(true, CMD_PLRALIVE);
 	}
 
 	return sizeof(message);
+}
+
+size_t OnPlayerAlive(const TCmd *pCmd, size_t pnum)
+{
+	if (gbBufferMsgs == 1) {
+		SendPacket(pnum, pCmd, sizeof(*pCmd));
+		return sizeof(*pCmd);
+	}
+
+	ApplyResurrect(Players[pnum]);
+
+	return sizeof(*pCmd);
 }
 
 size_t OnHealOther(const TCmd *pCmd, const Player &caster)
@@ -3343,6 +3365,8 @@ size_t ParseCmd(size_t pnum, const TCmd *pCmd)
 		return OnOpenHive(pCmd, pnum);
 	case CMD_OPENGRAVE:
 		return OnOpenGrave(pCmd);
+	case CMD_PLRALIVE:
+		return OnPlayerAlive(pCmd, pnum);
 	default:
 		break;
 	}

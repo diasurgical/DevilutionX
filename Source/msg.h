@@ -424,6 +424,10 @@ enum _cmd_id : uint8_t {
 	//
 	// body (TFakeDropPlr)
 	FAKE_CMD_DROPID,
+	// Player resurrection.
+	//
+	// body (TCmd)
+	CMD_PLRALIVE,
 	NUM_CMDS,
 	CMD_INVALID = 0xFF,
 };
