@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix light sources jittering when moving between tiles
 - Fix stray pixels in some player animations
+- Fix music not unmuting after a level transition while unfocused with Auto Pause On Focus Lost disabled
 
 #### Stability / Performance / System
 
