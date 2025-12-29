@@ -114,6 +114,11 @@ void base::HandleDisconnect(packet &pkt)
 
 void base::HandleEchoRequest(packet &pkt)
 {
+	// If we have already left the game,
+	// there is no need to respond to echoes
+	if (plr_self == PLR_BROADCAST)
+		return;
+
 	auto reply = pktfty->make_packet<PT_ECHO_REPLY>(plr_self, pkt.Source(), pkt.Time());
 	send(*reply);
 }
@@ -122,6 +127,8 @@ void base::HandleEchoReply(packet &pkt)
 {
 	uint32_t now = SDL_GetTicks();
 	plr_t src = pkt.Source();
+	if (src >= MAX_PLRS)
+		return;
 	PlayerState &playerState = playerStateTable_[src];
 	playerState.roundTripLatency = now - pkt.Time();
 }
