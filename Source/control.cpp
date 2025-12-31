@@ -1247,6 +1247,9 @@ void CheckChrBtns()
 {
 	Player &myPlayer = *MyPlayer;
 
+	if (myPlayer._pmode == PM_DEATH)
+		return;
+
 	if (chrbtnactive || myPlayer._pStatPts == 0)
 		return;
 
@@ -1265,6 +1268,11 @@ void CheckChrBtns()
 
 void ReleaseChrBtns(bool addAllStatPoints)
 {
+	const Player &myPlayer = *MyPlayer;
+
+	if (myPlayer._pmode == PM_DEATH)
+		return;
+
 	chrbtnactive = false;
 	for (auto attribute : enum_values<CharacterAttribute>()) {
 		auto buttonId = static_cast<size_t>(attribute);

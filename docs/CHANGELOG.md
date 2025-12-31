@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix game freezing while generating some Catacombs levels
 - Fix undefined behavior when processing network packets
+- Fix crashes related to player graphics rendering in death state
 
 ## DevilutionX 1.5.5
 
