@@ -2,6 +2,7 @@
 #pragma once
 
 #ifdef USE_SDL3
+#include "utils/display.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_keycode.h>
@@ -269,7 +270,11 @@ inline bool SDL_FillSurfaceRect(SDL_Surface *dst,
 inline bool SDL_SetSurfaceClipRect(SDL_Surface *surface, const SDL_Rect *rect) { return SDL_SetClipRect(surface, rect) == SDL_TRUE; }
 inline bool SDL_SetSurfaceColorKey(SDL_Surface *surface, bool enabled, Uint32 key)
 {
-	return SDL_SetColorKey(surface, enabled ? 1 : 0, key) == 0;
+#ifdef USE_SDL1
+	return SDL_SetColorKey(surface, enabled ? SDL_SRCCOLORKEY : 0, key) == 0;
+#else
+	return SDL_SetColorKey(surface, enabled ? SDL_TRUE : SDL_FALSE, key) == 0;
+#endif
 }
 
 #ifndef USE_SDL1
@@ -350,7 +355,7 @@ inline bool SDL_CloseIO(SDL_IOStream *iostr)
 	return SDL_RWclose(iostr) == 0;
 }
 
-#define SDLC_ShowSimpleMessageBox(flags, title, message, window) SDL_ShowSimpleMessageBox(flags, title, message, window) == 0
+#define SDLC_ShowSimpleMessageBox(flags, title, message, window) (SDL_ShowSimpleMessageBox(flags, title, message, window) == 0)
 #endif
 
 #ifndef USE_SDL1
@@ -388,32 +393,6 @@ inline const Uint8 *SDLC_GetKeyState()
 #else
 	return SDL_GetKeyState(nullptr);
 #endif
-}
-
-// Convert events to renderer coordinates.
-// This is done automatically in SDL2 but not in SDL3 and SDL1.2.
-inline bool SDLC_ConvertEventToRenderCoordinates(
-#ifndef USE_SDL1
-    SDL_Renderer *renderer,
-#else
-    void *,
-#endif
-    SDL_Event *event)
-{
-#ifdef USE_SDL3
-	if (renderer != nullptr) {
-		return SDL_ConvertEventToRenderCoordinates(renderer, event);
-	}
-#elif !defined(USE_SDL1)
-	// No-op in SDL2.
-#else
-	if (event->type == SDL_MOUSEMOTION) {
-		devilution::OutputToLogical(&event->motion.x, &event->motion.y);
-	} else if (event->type == SDL_MOUSEBUTTONDOWN || event->type == SDL_MOUSEBUTTONUP) {
-		devilution::OutputToLogical(&event->button.x, &event->button.y);
-	}
-#endif
-	return true;
 }
 
 // Sets the palette's colors and:

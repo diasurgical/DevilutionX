@@ -14,6 +14,8 @@
 #include "engine/backbuffer_state.hpp"
 #include "engine/demomode.h"
 #include "engine/events.hpp"
+#include "engine/render/renderer.h"
+#include "engine/render/scrollrt.h"
 #include "engine/sound.h"
 #include "engine/sound_defs.hpp"
 #include "game_mode.hpp"
@@ -313,12 +315,10 @@ void gamemenu_load_game(bool /*bActivate*/)
 		app_fatal(result.error());
 	}
 #if !defined(USE_SDL1) && !defined(__vita__)
-	if (renderer != nullptr) {
-		InitVirtualGamepadTextures(*renderer);
-	}
+	GetRenderer().ReinitVirtualGamepad();
 #endif
 	ClrDiabloMsg();
-	PaletteFadeOut(8, prevPalette);
+	PaletteFadeOut(8, prevPalette, RedrawGameScene);
 
 	LoadPWaterPalette();
 	NewCursor(CURSOR_HAND);
@@ -326,7 +326,7 @@ void gamemenu_load_game(bool /*bActivate*/)
 	MyPlayerIsDead = false;
 	RedrawEverything();
 	DrawAndBlit();
-	PaletteFadeIn(8);
+	PaletteFadeIn(8, logical_palette, RedrawGameScene);
 	NewCursor(CURSOR_HAND);
 	interface_msg_pump();
 	SetEventHandler(saveProc);
