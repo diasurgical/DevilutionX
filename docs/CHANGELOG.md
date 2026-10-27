@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### Multiplayer
 
 - Fix potential item deletion when dropping a large amount of items and leaving the level
+- Fix Resurrect beams appearing on levels it wasn't cast on
 
 #### Translations
 

@@ -1711,6 +1711,9 @@ size_t OnResurrect(const TCmd *pCmd, size_t pnum)
 		return sizeof(message);
 
 	Player &caster = Players[pnum];
+	if (!caster.isOnActiveLevel())
+		return sizeof(message);
+
 	Player &target = Players[playerIdx];
 
 	SpawnResurrectBeam(caster, target);
