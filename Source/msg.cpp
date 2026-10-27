@@ -210,8 +210,10 @@ struct DObjectStr {
 	_cmd_id bCmd;
 };
 
+constexpr int MaxDeltaItems = MAXITEMS * 2;
+
 struct DLevel {
-	TCmdPItem item[MAXITEMS];
+	TCmdPItem item[MaxDeltaItems];
 	std::unordered_map<WorldTilePosition, DObjectStr> object;
 	DMonsterStr monster[MaxMonsters];
 };
@@ -466,7 +468,7 @@ int WaitForTurns()
 
 byte *DeltaExportItem(byte *dst, const TCmdPItem *src)
 {
-	for (int i = 0; i < MAXITEMS; i++, src++) {
+	for (int i = 0; i < MaxDeltaItems; i++, src++) {
 		if (src->bCmd == CMD_INVALID) {
 			*dst++ = byte { 0xFF };
 		} else {
@@ -481,7 +483,7 @@ byte *DeltaExportItem(byte *dst, const TCmdPItem *src)
 const byte *DeltaImportItem(const byte *src, const byte *end, TCmdPItem *dst)
 {
 	size_t size = 0;
-	for (int i = 0; i < MAXITEMS; i++, dst++) {
+	for (int i = 0; i < MaxDeltaItems; i++, dst++) {
 		if (&src[size] >= end)
 			return nullptr;
 		if (src[size] == byte { 0xFF }) {
@@ -2828,7 +2830,7 @@ void DeltaLoadLevel()
 		}
 	}
 
-	for (int i = 0; i < MAXITEMS; i++) {
+	for (int i = 0; i < MaxDeltaItems; i++) {
 		if (deltaLevel.item[i].bCmd == CMD_INVALID)
 			continue;
 

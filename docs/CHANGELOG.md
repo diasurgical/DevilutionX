@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Android: Size the game correctly when the on-screen keyboard is hidden
 
+#### Multiplayer
+
+- Fix potential item deletion when dropping a large amount of items and leaving the level
+
 #### Translations
 
 - Fix crash when showing staff charges in Greek
