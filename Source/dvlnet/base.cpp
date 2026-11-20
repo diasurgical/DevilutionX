@@ -81,6 +81,8 @@ void base::HandleConnect(packet &pkt)
 
 void base::HandleTurn(packet &pkt)
 {
+	if (pkt.Source() >= MAX_PLRS)
+		return;
 	plr_t src = pkt.Source();
 	PlayerState &playerState = playerStateTable_[src];
 	std::deque<turn_t> &turnQueue = playerState.turnQueue;
@@ -145,6 +147,8 @@ void base::ClearMsg(plr_t plr)
 
 void base::Connect(plr_t player)
 {
+	if (player >= MAX_PLRS)
+		return;
 	PlayerState &playerState = playerStateTable_[player];
 	bool wasConnected = playerState.isConnected;
 	playerState.isConnected = true;
@@ -155,6 +159,8 @@ void base::Connect(plr_t player)
 
 bool base::IsConnected(plr_t player) const
 {
+	if (player >= MAX_PLRS)
+		return false;
 	const PlayerState &playerState = playerStateTable_[player];
 	return playerState.isConnected;
 }
