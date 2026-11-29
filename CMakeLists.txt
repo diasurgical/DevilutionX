@@ -296,6 +296,12 @@ endif()
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
   # -fipa-pta and -fdevirtualize-at-ltrans improve performance.
   add_compile_options("$<$<NOT:$<CONFIG:Debug>>:-fipa-pta;-fdevirtualize-at-ltrans>")
+
+  # Silence "parameter passing for argument of type ... changed in GCC X.Y" notes.
+  # These only matter when linking objects built with different GCC versions.
+  # Also passed to the linker because with LTO, code generation (and thus this note) happens at link time.
+  add_compile_options(-Wno-psabi)
+  add_link_options(-Wno-psabi)
 endif()
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
