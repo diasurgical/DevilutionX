@@ -45,12 +45,6 @@ protected:
 		return *it;
 	}
 
-	static int Operate(const ShrineData &shrine, uint32_t seed)
-	{
-		DiabloGenerator rng(seed);
-		return shrine.operateFn(rng, *MyPlayer, MyPlayer->position.tile, shrine.powerParam1, shrine.powerParam2);
-	}
-
 	static int Operate(Player &player, const ShrineData &shrine, uint32_t seed)
 	{
 		DiabloGenerator rng(seed);
@@ -82,7 +76,7 @@ TEST_F(ShrinesTest, MysteriousAddsFiveToOneAttributeAndMinusOneToTheRest)
 		const int beforeDex = MyPlayer->_pBaseDex;
 		const int beforeVit = MyPlayer->_pBaseVit;
 
-		EXPECT_EQ(Operate(mysterious, seed), 1);
+		EXPECT_EQ(Operate(*MyPlayer, mysterious, seed), 1);
 
 		const int strDelta = MyPlayer->_pBaseStr - beforeStr;
 		const int magDelta = MyPlayer->_pBaseMag - beforeMag;
@@ -109,7 +103,7 @@ TEST_F(ShrinesTest, MysteriousDoesNotReduceStatsBelowZero)
 		MyPlayer->_pBaseDex = MyPlayer->_pDexterity = 0;
 		MyPlayer->_pBaseVit = MyPlayer->_pVitality = 0;
 
-		EXPECT_EQ(Operate(mysterious, seed), 1);
+		EXPECT_EQ(Operate(*MyPlayer, mysterious, seed), 1);
 
 		EXPECT_GE(MyPlayer->_pBaseStr, 0);
 		EXPECT_GE(MyPlayer->_pBaseMag, 0);
@@ -133,7 +127,7 @@ TEST_F(ShrinesTest, MysteriousRespectsStatCaps)
 		MyPlayer->_pBaseDex = MyPlayer->_pDexterity = maxDex - 3;
 		MyPlayer->_pBaseVit = MyPlayer->_pVitality = maxVit - 4;
 
-		EXPECT_EQ(Operate(mysterious, seed), 1);
+		EXPECT_EQ(Operate(*MyPlayer, mysterious, seed), 1);
 
 		EXPECT_LE(MyPlayer->_pBaseStr, maxStr);
 		EXPECT_LE(MyPlayer->_pBaseMag, maxMag);
@@ -148,7 +142,7 @@ TEST_F(ShrinesTest, HiddenSingleItemLosesTenDurability)
 
 	// Vanilla: +10 to every item, then -20 to one random item, so a lone item nets -10.
 	Equip(INVLOC_CHEST, 30, 30);
-	EXPECT_EQ(Operate(hidden, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, hidden, 42), 1);
 	EXPECT_EQ(MyPlayer->InvBody[INVLOC_CHEST]._iDurability, 20);
 	EXPECT_EQ(MyPlayer->InvBody[INVLOC_CHEST]._iMaxDur, 20);
 }
@@ -159,7 +153,7 @@ TEST_F(ShrinesTest, HiddenClampsDurabilityToOne)
 
 	// 5/30 -> 15/40 -> -5/20, and vanilla clamps durability to 1.
 	Equip(INVLOC_CHEST, 5, 30);
-	Operate(hidden, 42);
+	Operate(*MyPlayer, hidden, 42);
 	EXPECT_EQ(MyPlayer->InvBody[INVLOC_CHEST]._iDurability, 1);
 	EXPECT_EQ(MyPlayer->InvBody[INVLOC_CHEST]._iMaxDur, 20);
 }
@@ -171,7 +165,7 @@ TEST_F(ShrinesTest, HiddenOneItemLosesTheOthersGain)
 	for (uint32_t seed = 0; seed < 16; seed++) {
 		Equip(INVLOC_CHEST, 30, 30);
 		Equip(INVLOC_HEAD, 40, 50);
-		Operate(hidden, seed);
+		Operate(*MyPlayer, hidden, seed);
 
 		const Item &chest = MyPlayer->InvBody[INVLOC_CHEST];
 		const Item &head = MyPlayer->InvBody[INVLOC_HEAD];
@@ -204,7 +198,7 @@ TEST_F(ShrinesTest, GloomyRaisesArmorClassAndReducesWeaponMaxDamage)
 	weapon._iMinDam = 4;
 	weapon._iMaxDam = 10;
 
-	EXPECT_EQ(Operate(gloomy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, gloomy, 42), 1);
 
 	EXPECT_EQ(armor._iAC, 12);
 	EXPECT_EQ(weapon._iMaxDam, 9);
@@ -225,7 +219,7 @@ TEST_F(ShrinesTest, GloomyDoesNotModifyNonArmorOrWeaponItems)
 	weapon._iMinDam = 5;
 	weapon._iMaxDam = 12;
 
-	EXPECT_EQ(Operate(gloomy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, gloomy, 42), 1);
 
 	EXPECT_EQ(ring._iAC, 42);
 	EXPECT_EQ(weapon._iMaxDam, 11);
@@ -241,7 +235,7 @@ TEST_F(ShrinesTest, GloomyNeverDropsWeaponBelowMinimumDamage)
 	weapon._iMinDam = 7;
 	weapon._iMaxDam = 6;
 
-	EXPECT_EQ(Operate(gloomy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, gloomy, 42), 1);
 	EXPECT_EQ(weapon._iMaxDam, 7);
 }
 
@@ -261,7 +255,7 @@ TEST_F(ShrinesTest, WeirdRaisesMaxDamageOfEquippedWeapons)
 	right._iMinDam = 5;
 	right._iMaxDam = 12;
 
-	EXPECT_EQ(Operate(weird, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, weird, 42), 1);
 
 	EXPECT_EQ(left._iMinDam, 3);
 	EXPECT_EQ(left._iMaxDam, 9);
@@ -286,7 +280,7 @@ TEST_F(ShrinesTest, WeirdDoesNotModifyShieldsOrArmor)
 	armor._iMinDam = 1;
 	armor._iMaxDam = 4;
 
-	EXPECT_EQ(Operate(weird, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, weird, 42), 1);
 
 	EXPECT_EQ(shield._iMaxDam, 7);
 	EXPECT_EQ(armor._iAC, 10);
@@ -303,7 +297,7 @@ TEST_F(ShrinesTest, WeirdClampsMaxDamageTo255)
 	weapon._iMinDam = 10;
 	weapon._iMaxDam = 255;
 
-	EXPECT_EQ(Operate(weird, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, weird, 42), 1);
 
 	EXPECT_EQ(weapon._iMinDam, 10);
 	EXPECT_EQ(weapon._iMaxDam, 255);
@@ -314,7 +308,7 @@ TEST_F(ShrinesTest, MagicalCastsManaShield)
 	const ShrineData &magical = FindShrine(OperateShrineMagical);
 	const size_t missileCount = Missiles.size();
 
-	EXPECT_EQ(Operate(magical, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, magical, 42), 1);
 
 	bool foundManaShield = false;
 	size_t index = 0;
@@ -333,7 +327,7 @@ TEST_F(ShrinesTest, MagicalUsesConfiguredSpellLevel)
 	const ShrineData &magical = FindShrine(OperateShrineMagical);
 	const size_t missileCount = Missiles.size();
 
-	Operate(magical, 42);
+	Operate(*MyPlayer, magical, 42);
 
 	bool foundManaShield = false;
 	size_t index = 0;
@@ -344,7 +338,7 @@ TEST_F(ShrinesTest, MagicalUsesConfiguredSpellLevel)
 		if (missile._mitype != MissileID::ManaShield)
 			continue;
 
-		EXPECT_EQ(missile._mispllvl, magical.powerParam1 * leveltype + magical.powerParam2);
+		EXPECT_EQ(missile._mispllvl, 2 * leveltype);
 		foundManaShield = true;
 	}
 	EXPECT_TRUE(foundManaShield);
@@ -368,7 +362,7 @@ TEST_F(ShrinesTest, StoneRechargesAllStaves)
 
 	MyPlayer->_pNumInv = 2;
 
-	EXPECT_EQ(Operate(stone, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, stone, 42), 1);
 	EXPECT_EQ(staff1._iCharges, staff1._iMaxCharges);
 	EXPECT_EQ(staff2._iCharges, staff2._iMaxCharges);
 }
@@ -391,7 +385,7 @@ TEST_F(ShrinesTest, StoneDoesNotRechargeNonStaffItems)
 
 	MyPlayer->_pNumInv = 2;
 
-	EXPECT_EQ(Operate(stone, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, stone, 42), 1);
 
 	EXPECT_EQ(staff._iCharges, 10);
 	EXPECT_EQ(sword._iCharges, 2);
@@ -407,7 +401,7 @@ TEST_F(ShrinesTest, StoneRechargesEquippedStaff)
 	staff._iCharges = 0;
 	staff._iMaxCharges = 12;
 
-	EXPECT_EQ(Operate(stone, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, stone, 42), 1);
 	EXPECT_EQ(staff._iCharges, 12);
 }
 
@@ -429,7 +423,7 @@ TEST_F(ShrinesTest, ReligiousRepairsInventoryAndEquippedItems)
 
 	MyPlayer->_pNumInv = 1;
 
-	EXPECT_EQ(Operate(religious, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, religious, 42), 1);
 	EXPECT_EQ(equipped._iDurability, equipped._iMaxDur);
 	EXPECT_EQ(inventory._iDurability, inventory._iMaxDur);
 }
@@ -448,7 +442,7 @@ TEST_F(ShrinesTest, EnchantedRaisesAllSpellsButOne)
 			MyPlayer->_pSplLvl[static_cast<int8_t>(Spells[i])] = Levels[i];
 		}
 
-		EXPECT_EQ(Operate(enchanted, seed), 1);
+		EXPECT_EQ(Operate(*MyPlayer, enchanted, seed), 1);
 
 		// Vanilla: one known spell loses a level (not below 0), every other known spell gains one (not above max).
 		int reducedCount = 0;
@@ -481,7 +475,7 @@ TEST_F(ShrinesTest, ThaumaturgicRefillsClosedChest)
 	chest._oAnimFrame = 10;
 	chest._oRndSeed = 1;
 
-	EXPECT_EQ(Operate(thaumaturgic, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, thaumaturgic, 42), 1);
 
 	EXPECT_EQ(chest.selectionRegion, SelectionRegion::Bottom);
 	EXPECT_EQ(chest._oAnimFrame, 8);
@@ -501,7 +495,7 @@ TEST_F(ShrinesTest, ThaumaturgicLeavesInteractableChestUnchanged)
 	chest._oAnimFrame = 10;
 	chest._oRndSeed = 1;
 
-	EXPECT_EQ(Operate(thaumaturgic, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, thaumaturgic, 42), 1);
 
 	EXPECT_EQ(chest.selectionRegion, SelectionRegion::Top);
 	EXPECT_EQ(chest._oAnimFrame, 10);
@@ -517,7 +511,7 @@ TEST_F(ShrinesTest, FascinatingRaisesFireboltAndReducesMaxMana)
 
 	const int maxMana = MyPlayer->_pMaxManaBase.raw();
 
-	EXPECT_EQ(Operate(fascinating, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, fascinating, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)], 5);
 	EXPECT_LT(MyPlayer->_pMaxManaBase.raw(), maxMana);
@@ -530,7 +524,7 @@ TEST_F(ShrinesTest, FascinatingClampsFireboltLevelToMaximum)
 	MyPlayer->_pMemSpells |= GetSpellBitmask(SpellID::Firebolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)] = MaxSpellLevel - 1;
 
-	EXPECT_EQ(Operate(fascinating, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, fascinating, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)], MaxSpellLevel);
 }
@@ -542,7 +536,7 @@ TEST_F(ShrinesTest, FascinatingAddsFireboltToKnownSpells)
 	MyPlayer->_pMemSpells &= ~GetSpellBitmask(SpellID::Firebolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)] = 0;
 
-	EXPECT_EQ(Operate(fascinating, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, fascinating, 42), 1);
 
 	EXPECT_NE(MyPlayer->_pMemSpells & GetSpellBitmask(SpellID::Firebolt), 0);
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)], 2);
@@ -555,7 +549,7 @@ TEST_F(ShrinesTest, CrypticRestoresManaToMaximum)
 	MyPlayer->_pMana = Fixed26_6::fromInt(1);
 	MyPlayer->_pManaBase = Fixed26_6::fromInt(1);
 
-	EXPECT_EQ(Operate(cryptic, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, cryptic, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pMana, MyPlayer->_pMaxMana);
 	EXPECT_EQ(MyPlayer->_pManaBase, MyPlayer->_pMaxManaBase);
@@ -565,7 +559,7 @@ TEST_F(ShrinesTest, CrypticCastsNova)
 {
 	const ShrineData &cryptic = FindShrine(OperateShrineCryptic);
 
-	Operate(cryptic, 42);
+	Operate(*MyPlayer, cryptic, 42);
 
 	Missile *nova = nullptr;
 	for (Missile &missile : Missiles) {
@@ -577,7 +571,7 @@ TEST_F(ShrinesTest, CrypticCastsNova)
 
 	ASSERT_NE(nova, nullptr);
 	EXPECT_EQ(nova->_misource, MyPlayer->getId());
-	EXPECT_EQ(nova->_mispllvl, cryptic.powerParam1 * leveltype + cryptic.powerParam2);
+	EXPECT_EQ(nova->_mispllvl, 2 * leveltype);
 }
 
 TEST_F(ShrinesTest, EldritchTurnsHealthAndManaPotionsIntoRejuvenation)
@@ -592,7 +586,7 @@ TEST_F(ShrinesTest, EldritchTurnsHealthAndManaPotionsIntoRejuvenation)
 	Item &mana = MyPlayer->InvList[1];
 	InitializeItem(mana, ItemMiscIdIdx(IMISC_MANA));
 
-	EXPECT_EQ(Operate(eldritch, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eldritch, 42), 1);
 	EXPECT_EQ(health._iMiscId, IMISC_REJUV);
 	EXPECT_EQ(mana._iMiscId, IMISC_REJUV);
 }
@@ -609,7 +603,7 @@ TEST_F(ShrinesTest, EldritchTurnsFullPotionsIntoFullRejuvenation)
 	Item &fullMana = MyPlayer->InvList[1];
 	InitializeItem(fullMana, ItemMiscIdIdx(IMISC_FULLMANA));
 
-	EXPECT_EQ(Operate(eldritch, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eldritch, 42), 1);
 	EXPECT_EQ(fullHealth._iMiscId, IMISC_FULLREJUV);
 	EXPECT_EQ(fullMana._iMiscId, IMISC_FULLREJUV);
 }
@@ -624,7 +618,7 @@ TEST_F(ShrinesTest, EldritchLeavesOtherInventoryItemsUnchanged)
 	sword = {};
 	sword._itype = ItemType::Sword;
 
-	EXPECT_EQ(Operate(eldritch, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eldritch, 42), 1);
 	EXPECT_EQ(sword._itype, ItemType::Sword);
 }
 
@@ -635,7 +629,7 @@ TEST_F(ShrinesTest, EerieRaisesMagicByTwo)
 	MyPlayer->_pBaseMag = 10;
 	MyPlayer->_pMagic = 10;
 
-	EXPECT_EQ(Operate(eerie, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eerie, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseMag, 12);
 	EXPECT_EQ(MyPlayer->_pMagic, 12);
@@ -649,7 +643,7 @@ TEST_F(ShrinesTest, EerieDoesNotIncreaseMagicPastMaximum)
 	MyPlayer->_pBaseMag = maximum - 1;
 	MyPlayer->_pMagic = maximum - 1;
 
-	EXPECT_EQ(Operate(eerie, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eerie, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseMag, maximum);
 	EXPECT_EQ(MyPlayer->_pMagic, maximum);
@@ -664,7 +658,7 @@ TEST_F(ShrinesTest, EerieDoesNotChangeOtherAttributes)
 	MyPlayer->_pBaseDex = MyPlayer->_pDexterity = 10;
 	MyPlayer->_pBaseVit = MyPlayer->_pVitality = 10;
 
-	EXPECT_EQ(Operate(eerie, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eerie, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseStr, 10);
 	EXPECT_EQ(MyPlayer->_pBaseDex, 10);
@@ -688,7 +682,7 @@ TEST_F(ShrinesTest, DivineRestoresHealthAndMana)
 	MyPlayer->_pMaxMana = Fixed26_6::fromInt(140);
 	MyPlayer->_pMaxManaBase = Fixed26_6::fromInt(130);
 
-	EXPECT_EQ(Operate(divine, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, divine, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pMana, MyPlayer->_pMaxMana);
 	EXPECT_EQ(MyPlayer->_pManaBase, MyPlayer->_pMaxManaBase);
@@ -703,23 +697,23 @@ TEST_F(ShrinesTest, DivineSpawnsConfiguredNumberOfPotions)
 	const ShrineData &divine = FindShrine(OperateShrineDivine);
 
 	const int itemCount = ActiveItemCount;
-	EXPECT_EQ(Operate(divine, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, divine, 42), 1);
 
-	EXPECT_EQ(ActiveItemCount - itemCount, divine.powerParam2);
+	EXPECT_EQ(ActiveItemCount - itemCount, 2);
 }
 
 TEST_F(ShrinesTest, DivineSpawnsFullManaLifeAtBelowLevelThreshold)
 {
 	const ShrineData &divine = FindShrine(OperateShrineDivine);
 
-	currlevel = divine.powerParam1 - 1;
+	currlevel = 4 - 1;
 
 	const int itemCount = ActiveItemCount;
-	EXPECT_EQ(Operate(divine, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, divine, 42), 1);
 
-	ASSERT_EQ(ActiveItemCount - itemCount, divine.powerParam2);
+	ASSERT_EQ(ActiveItemCount - itemCount, 2);
 	for (int i = itemCount; i < ActiveItemCount; ++i) {
-		EXPECT_NE(Items[ActiveItems[i]]._iMiscId, IMISC_FULLREJUV);
+		EXPECT_TRUE(Items[ActiveItems[i]]._iMiscId == IMISC_FULLHEAL || Items[ActiveItems[i]]._iMiscId == IMISC_FULLMANA);
 	}
 }
 
@@ -727,12 +721,12 @@ TEST_F(ShrinesTest, DivineSpawnsFullRejuvenationAtOrAboveLevelThreshold)
 {
 	const ShrineData &divine = FindShrine(OperateShrineDivine);
 
-	currlevel = divine.powerParam1;
+	currlevel = 4;
 
 	const int itemCount = ActiveItemCount;
-	EXPECT_EQ(Operate(divine, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, divine, 42), 1);
 
-	ASSERT_EQ(ActiveItemCount - itemCount, divine.powerParam2);
+	ASSERT_EQ(ActiveItemCount - itemCount, 2);
 	for (int i = itemCount; i < ActiveItemCount; ++i) {
 		EXPECT_EQ(Items[ActiveItems[i]]._iMiscId, IMISC_FULLREJUV);
 	}
@@ -744,7 +738,7 @@ TEST_F(ShrinesTest, HolyCastsPhasing)
 	const Point playerTile = MyPlayer->position.tile;
 	const size_t missileCount = Missiles.size();
 
-	EXPECT_EQ(Operate(holy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, holy, 42), 1);
 
 	bool foundPhasing = false;
 	size_t index = 0;
@@ -754,7 +748,7 @@ TEST_F(ShrinesTest, HolyCastsPhasing)
 
 		EXPECT_EQ(missile._misource, MyPlayer->getId());
 		EXPECT_EQ(missile.position.start, playerTile);
-		EXPECT_EQ(missile._mispllvl, holy.powerParam1 * leveltype + holy.powerParam2);
+		EXPECT_EQ(missile._mispllvl, 2 * leveltype);
 		foundPhasing = true;
 	}
 
@@ -770,7 +764,7 @@ TEST_F(ShrinesTest, SacredRaisesChargedBoltAndReducesMaxMana)
 
 	const int maxMana = MyPlayer->_pMaxManaBase.raw();
 
-	EXPECT_EQ(Operate(sacred, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, sacred, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)], 5);
 	EXPECT_LT(MyPlayer->_pMaxManaBase.raw(), maxMana);
@@ -783,7 +777,7 @@ TEST_F(ShrinesTest, SacredClampsChargedBoltLevelToMaximum)
 	MyPlayer->_pMemSpells |= GetSpellBitmask(SpellID::ChargedBolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)] = MaxSpellLevel - 1;
 
-	EXPECT_EQ(Operate(sacred, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, sacred, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)], MaxSpellLevel);
 }
@@ -795,7 +789,7 @@ TEST_F(ShrinesTest, SacredAddsChargedBoltToKnownSpells)
 	MyPlayer->_pMemSpells &= ~GetSpellBitmask(SpellID::ChargedBolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)] = 0;
 
-	EXPECT_EQ(Operate(sacred, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, sacred, 42), 1);
 
 	EXPECT_NE(MyPlayer->_pMemSpells & GetSpellBitmask(SpellID::ChargedBolt), 0);
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)], 2);
@@ -810,7 +804,7 @@ TEST_F(ShrinesTest, SpiritualFillsEmptyInventorySlotsWithGold)
 	for (int i = 0; i < InventoryGridCells; ++i)
 		MyPlayer->InvGrid[i] = 0;
 
-	EXPECT_EQ(Operate(spiritual, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, spiritual, 42), 1);
 
 	EXPECT_GT(MyPlayer->_pNumInv, 0);
 	EXPECT_EQ(MyPlayer->_pGold, 403);
@@ -832,7 +826,7 @@ TEST_F(ShrinesTest, SpiritualDoesNotOverwriteOccupiedInventorySlots)
 
 	const int inventoryCount = MyPlayer->_pNumInv;
 
-	EXPECT_EQ(Operate(spiritual, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, spiritual, 42), 1);
 
 	EXPECT_EQ(MyPlayer->InvList[0]._itype, ItemType::Sword);
 	EXPECT_GT(MyPlayer->_pNumInv, inventoryCount);
@@ -890,7 +884,7 @@ TEST_F(ShrinesTest, AbandonedRaisesDexterityByTwo)
 	MyPlayer->_pBaseDex = 10;
 	MyPlayer->_pDexterity = 10;
 
-	EXPECT_EQ(Operate(abandoned, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, abandoned, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseDex, 12);
 	EXPECT_EQ(MyPlayer->_pDexterity, 12);
@@ -904,7 +898,7 @@ TEST_F(ShrinesTest, AbandonedDoesNotIncreaseDexterityPastMaximum)
 	MyPlayer->_pBaseDex = maximum - 1;
 	MyPlayer->_pDexterity = maximum - 1;
 
-	EXPECT_EQ(Operate(abandoned, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, abandoned, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseDex, maximum);
 	EXPECT_EQ(MyPlayer->_pDexterity, maximum);
@@ -919,7 +913,7 @@ TEST_F(ShrinesTest, AbandonedDoesNotChangeOtherAttributes)
 	MyPlayer->_pBaseDex = MyPlayer->_pDexterity = 10;
 	MyPlayer->_pBaseVit = MyPlayer->_pVitality = 10;
 
-	EXPECT_EQ(Operate(abandoned, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, abandoned, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseStr, 10);
 	EXPECT_EQ(MyPlayer->_pBaseMag, 10);
@@ -933,7 +927,7 @@ TEST_F(ShrinesTest, CreepyRaisesStrengthByTwo)
 	MyPlayer->_pBaseStr = 10;
 	MyPlayer->_pStrength = 10;
 
-	EXPECT_EQ(Operate(creepy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, creepy, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseStr, 12);
 	EXPECT_EQ(MyPlayer->_pStrength, 12);
@@ -947,7 +941,7 @@ TEST_F(ShrinesTest, CreepyDoesNotIncreaseStrengthPastMaximum)
 	MyPlayer->_pBaseStr = maximum - 1;
 	MyPlayer->_pStrength = maximum - 1;
 
-	EXPECT_EQ(Operate(creepy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, creepy, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseStr, maximum);
 	EXPECT_EQ(MyPlayer->_pStrength, maximum);
@@ -962,7 +956,7 @@ TEST_F(ShrinesTest, CreepyDoesNotChangeOtherAttributes)
 	MyPlayer->_pBaseDex = MyPlayer->_pDexterity = 10;
 	MyPlayer->_pBaseVit = MyPlayer->_pVitality = 10;
 
-	EXPECT_EQ(Operate(creepy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, creepy, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseMag, 10);
 	EXPECT_EQ(MyPlayer->_pBaseDex, 10);
@@ -976,7 +970,7 @@ TEST_F(ShrinesTest, QuietRaisesVitalityByTwo)
 	MyPlayer->_pBaseVit = 10;
 	MyPlayer->_pVitality = 10;
 
-	EXPECT_EQ(Operate(quiet, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, quiet, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseVit, 12);
 	EXPECT_EQ(MyPlayer->_pVitality, 12);
@@ -990,7 +984,7 @@ TEST_F(ShrinesTest, QuietDoesNotIncreaseVitalityPastMaximum)
 	MyPlayer->_pBaseVit = maximum - 1;
 	MyPlayer->_pVitality = maximum - 1;
 
-	EXPECT_EQ(Operate(quiet, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, quiet, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseVit, maximum);
 	EXPECT_EQ(MyPlayer->_pVitality, maximum);
@@ -1005,7 +999,7 @@ TEST_F(ShrinesTest, QuietDoesNotChangeOtherAttributes)
 	MyPlayer->_pBaseDex = MyPlayer->_pDexterity = 10;
 	MyPlayer->_pBaseVit = MyPlayer->_pVitality = 10;
 
-	EXPECT_EQ(Operate(quiet, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, quiet, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pBaseStr, 10);
 	EXPECT_EQ(MyPlayer->_pBaseDex, 10);
@@ -1021,7 +1015,7 @@ TEST_F(ShrinesTest, SecludedRevealsEntireAutomap)
 			AutomapView[x][y] = MAP_EXP_NONE;
 	}
 
-	EXPECT_EQ(Operate(secluded, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, secluded, 42), 1);
 
 	for (int x = 0; x < DMAXX; ++x) {
 		for (int y = 0; y < DMAXY; ++y)
@@ -1038,7 +1032,7 @@ TEST_F(ShrinesTest, OrnateRaisesHolyBoltAndReducesMaxMana)
 
 	const int maxMana = MyPlayer->_pMaxManaBase.raw();
 
-	EXPECT_EQ(Operate(ornate, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, ornate, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)], 5);
 	EXPECT_LT(MyPlayer->_pMaxManaBase.raw(), maxMana);
@@ -1051,7 +1045,7 @@ TEST_F(ShrinesTest, OrnateClampsHolyBoltLevelToMaximum)
 	MyPlayer->_pMemSpells |= GetSpellBitmask(SpellID::HolyBolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)] = MaxSpellLevel - 1;
 
-	EXPECT_EQ(Operate(ornate, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, ornate, 42), 1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)], MaxSpellLevel);
 }
@@ -1063,7 +1057,7 @@ TEST_F(ShrinesTest, OrnateAddsHolyBoltToKnownSpells)
 	MyPlayer->_pMemSpells &= ~GetSpellBitmask(SpellID::HolyBolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)] = 0;
 
-	EXPECT_EQ(Operate(ornate, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, ornate, 42), 1);
 
 	EXPECT_NE(MyPlayer->_pMemSpells & GetSpellBitmask(SpellID::HolyBolt), 0);
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)], 2);
@@ -1080,7 +1074,7 @@ TEST_F(ShrinesTest, GlimmeringIdentifiesMagicalInventoryItem)
 	item._iMagical = ITEM_QUALITY_MAGIC;
 	item._iIdentified = false;
 
-	EXPECT_EQ(Operate(glimmering, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, glimmering, 42), 1);
 	EXPECT_TRUE(item._iIdentified);
 }
 
@@ -1094,7 +1088,7 @@ TEST_F(ShrinesTest, GlimmeringIdentifiesMagicalEquippedItem)
 	item._iMagical = ITEM_QUALITY_UNIQUE;
 	item._iIdentified = false;
 
-	EXPECT_EQ(Operate(glimmering, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, glimmering, 42), 1);
 	EXPECT_TRUE(item._iIdentified);
 }
 
@@ -1109,7 +1103,7 @@ TEST_F(ShrinesTest, GlimmeringDoesNotModifyNormalItems)
 	item._iMagical = ITEM_QUALITY_NORMAL;
 	item._iIdentified = false;
 
-	EXPECT_EQ(Operate(glimmering, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, glimmering, 42), 1);
 	EXPECT_FALSE(item._iIdentified);
 }
 
