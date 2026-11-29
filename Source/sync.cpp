@@ -8,7 +8,6 @@
 #include <limits>
 
 #include <algorithm>
-#include <cstdint>
 
 #include "levels/gendung.h"
 #include "lighting.h"
