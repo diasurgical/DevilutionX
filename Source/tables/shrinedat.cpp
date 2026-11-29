@@ -35,8 +35,8 @@ ParseShrineEffectType(std::string_view value)
 	if (value == "OperatePlayerCastSpellFromPlayer") return ShrineEffectOperatePlayerCastSpellFromPlayer;
 	if (value == "OtherPlayersCastSpellFromPlayer") return ShrineEffectOtherPlayersCastSpellFromPlayer;
 	if (value == "AllPlayersCastSpellFromPlayer") return ShrineEffectAllPlayersCastSpellFromPlayer;
-	if (value == "StavesChargesChange") return ShrineEffectStavesChargesChange;
-	if (value == "ItemsDurabilityChange") return ShrineEffectItemsDurabilityChange;
+	if (value == "StavesRestoreCharges") return ShrineEffectStavesRestoreCharges;
+	if (value == "ItemsRestoreDurability") return ShrineEffectItemsRestoreDurability;
 	if (value == "RandomSpellLevelChange") return ShrineEffectRandomSpellLevelChange;
 	if (value == "RefillsChests") return ShrineEffectRefillsChests;
 	if (value == "ChangeSpellLevel") return ShrineEffectChangeSpellLevel;
