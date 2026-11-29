@@ -555,6 +555,9 @@ if(NINTENDO_SWITCH)
 endif()
 
 if(VITA)
+  # Work around https://github.com/vitasdk/vita-toolchain/issues/303
+  target_link_options(${BIN_TARGET} PRIVATE "-Wl,--defsym=__sce_headroom=0x10000")
+
   set(VITA_APP_NAME "devilutionX")
   set(VITA_TITLEID  "DVLX00001")
   set(VITA_VERSION  "01.00")
