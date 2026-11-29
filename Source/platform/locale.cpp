@@ -103,7 +103,7 @@ std::vector<std::string> GetLocales()
 	memset(&bootParam, 0, sizeof(SceAppUtilBootParam));
 	sceAppUtilInit(&initParam, &bootParam);
 	sceAppUtilSystemParamGetInt(SCE_SYSTEM_PARAM_ID_LANG, &language);
-	if (language < 0 || language > SCE_SYSTEM_PARAM_LANG_TURKISH)
+	if (language < 0 || static_cast<uint32_t>(language) > SCE_SYSTEM_PARAM_LANG_TURKISH)
 		language = SCE_SYSTEM_PARAM_LANG_ENGLISH_US; // default to english
 	locales.emplace_back(vita_locales[language]);
 	sceAppUtilShutdown();
