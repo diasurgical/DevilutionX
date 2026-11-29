@@ -7,6 +7,8 @@
 
 #include <limits>
 
+#include <algorithm>
+
 #include "levels/gendung.h"
 #include "lighting.h"
 #include "monster.h"
@@ -166,9 +168,7 @@ void SyncMonster(bool isOwner, const TSyncMonster &monsterSync)
 
 	if (monster.activeForTicks != 0) {
 		uint32_t delta = MyPlayer->position.tile.ManhattanDistance(monster.position.tile);
-		if (delta > 255) {
-			delta = 255;
-		}
+		delta = std::min<uint32_t>(delta, 255);
 
 		if (delta < monsterSync._mdelta || (delta == monsterSync._mdelta && isOwner)) {
 			return;
