@@ -326,6 +326,16 @@ sol::table LuaMonstersModule(sol::state_view &lua)
 	resistance["ImmuneAcid"] = static_cast<int>(IMMUNE_ACID);
 	table["Resistance"] = resistance;
 
+	// Named constants for the most commonly referenced built-in monster types.
+	// Values correspond to the _monster_id enum in tables/monstdat.h.
+	table["MonsterID"] = lua.create_table_with(
+	    "SkeletonKing", static_cast<int>(MT_SKING),
+	    "Butcher", static_cast<int>(MT_CLEAVER),
+	    "Golem", static_cast<int>(MT_GOLEM),
+	    "Diablo", static_cast<int>(MT_DIABLO),
+	    "DarkMage", static_cast<int>(MT_DARKMAGE),
+	    "NaKrul", static_cast<int>(MT_NAKRUL));
+
 	return table;
 }
 
