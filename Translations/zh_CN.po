@@ -11636,3 +11636,20 @@ msgstr ","
 #~ msgstr ""
 #~ "今天​多云​凉爽。将​亡灵​之​网​撒向​虚空，降落​了​两​个​新​的​飞行​恐惧​亚种​；​一​天​的​好​工"
 #~ "作。一定​要​记得​从​艾德莉亚​订购​更​多​的​蝙蝠​粪​和​黑​蜡烛​；​我​的​血压​有点​低。"
+
+# Mods translation. Missing from devilutionx.pot. Added at the translator's sole discretion.
+msgid "clock"
+msgstr "时钟"
+
+msgid "adria_refills_mana"
+msgstr "由阿德里亚恢复法力"
+
+msgid "Floating Numbers - Damage"
+msgstr "浮动数字 - 伤害"
+
+msgid "Floating Numbers - XP"
+msgstr "浮动数字 - 经验值"
+
+msgid "Enables the Diablo: Hellfire expansion (new dungeons, quests, monsters, items, and the Monk class)."
+msgstr "启用《暗黑破坏神：地狱火》资料片（包含新地下城、任务、怪物、物品以及武僧职业."
+
