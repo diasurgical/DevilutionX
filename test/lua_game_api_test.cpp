@@ -18,6 +18,7 @@
 #include "sound_effect_enums.h"
 #include "tables/itemdat.h"
 #include "tables/questdat.hpp"
+#include "tables/spelldat.h"
 #include "utils/paths.h"
 
 namespace devilution {
@@ -100,6 +101,11 @@ TEST_F(LuaGameApiTest, GameModuleReportsQuestState)
 	Quests[Q_DIABLO]._qactive = QUEST_DONE;
 	EXPECT_TRUE(RunLua(R"lua(local game = require("devilutionx.game") return game.isQuestDone(game.QuestID.DIABLO))lua").as<bool>());
 	EXPECT_FALSE(RunLua(R"lua(return require("devilutionx.game").isQuestDone(-1))lua").as<bool>());
+}
+
+TEST_F(LuaGameApiTest, GameModuleExposesMissileIDs)
+{
+	EXPECT_EQ(RunLua(R"lua(return require("devilutionx.game").MissileID.ResurrectBeam)lua").as<int>(), static_cast<int>(MissileID::ResurrectBeam));
 }
 
 TEST_F(LuaGameApiTest, PlayerModuleExposesHeroSpeech)
