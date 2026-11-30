@@ -1,4 +1,6 @@
+#include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <string_view>
 
 #include <gtest/gtest.h>
@@ -166,6 +168,59 @@ TEST_F(LuaEventsTest, MonsterDeathEventsPropagateHandlerResults)
 	EXPECT_FALSE(lua::OnMonsterDeath(&monster, false));
 	EXPECT_FALSE(state.get<bool>("sendmsg"));
 	EXPECT_TRUE(lua::OnMonsterDeathFinished(&monster));
+}
+
+/** Returns a Lua function that calls monster:setSprite on the wounded townsman sprite with any extra arguments. */
+sol::function DeadguySetSprite(const std::function<sol::object(std::string_view)> &runLua)
+{
+	return runLua(R"lua(
+		return function(monster, ...) monster:setSprite("towners\\butch\\deadguy", 96, ...) end
+	)lua");
+}
+
+TEST_F(LuaEventsTest, MonsterSetSpriteWithOneFrameStaysOnTheFirstFrame)
+{
+	Monster monster {};
+	DeadguySetSprite(RunLua)(&monster, 1);
+	ASSERT_TRUE(monster.animInfo.sprites.has_value());
+	EXPECT_EQ(monster.animInfo.numberOfFrames, 1);
+	for (int i = 0; i < 10; i++) {
+		monster.animInfo.processAnimation();
+	}
+	EXPECT_EQ(monster.animInfo.currentFrame, 0);
+}
+
+TEST_F(LuaEventsTest, MonsterSetSpritePlaysAllFramesByDefault)
+{
+	const sol::function setSprite = DeadguySetSprite(RunLua);
+	Monster monster {};
+	setSprite(&monster);
+	ASSERT_TRUE(monster.animInfo.sprites.has_value());
+	EXPECT_EQ(monster.animInfo.numberOfFrames, static_cast<int8_t>(monster.animInfo.sprites->numSprites()));
+	EXPECT_GT(monster.animInfo.numberOfFrames, 1);
+	EXPECT_EQ(monster.animInfo.ticksPerFrame, 1);
+
+	setSprite(&monster, sol::lua_nil, 3);
+	EXPECT_EQ(monster.animInfo.ticksPerFrame, 3);
+}
+
+TEST_F(LuaEventsTest, MonsterSetSpriteDoesNotRestartTheSameAnimation)
+{
+	RunLua(R"lua(
+		local events = require("devilutionx.events")
+		events.OnMonsterDeathFinished.add(function(monster)
+			monster:setSprite("towners\\butch\\deadguy", 96)
+			return true
+		end)
+	)lua");
+
+	Monster monster {};
+	EXPECT_TRUE(lua::OnMonsterDeathFinished(&monster));
+	ASSERT_TRUE(monster.animInfo.sprites.has_value());
+	monster.animInfo.processAnimation();
+	EXPECT_EQ(monster.animInfo.currentFrame, 1);
+	EXPECT_TRUE(lua::OnMonsterDeathFinished(&monster));
+	EXPECT_EQ(monster.animInfo.currentFrame, 1);
 }
 
 } // namespace
