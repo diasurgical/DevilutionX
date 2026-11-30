@@ -1178,30 +1178,30 @@ msgstr "升级"
 
 #: Source/control.cpp:1687
 msgid "You have died"
-msgstr ""
+msgstr "你已死亡"
 
 #: Source/control.cpp:1695
 msgid "ESC"
-msgstr ""
+msgstr "退出"
 
 #: Source/control.cpp:1701
 msgid "Menu Button"
-msgstr ""
+msgstr "菜单键"
 
 #: Source/control.cpp:1709
 #, c++-format
 msgid "Press {} to load last save."
-msgstr ""
+msgstr "按{}装载最后游戏保存."
 
 #: Source/control.cpp:1711
 #, c++-format
 msgid "Press {} to return to Main Menu."
-msgstr ""
+msgstr "按{} 退出到主菜单."
 
 #: Source/control.cpp:1714
 #, c++-format
 msgid "Press {} to restart in town."
-msgstr ""
+msgstr "按{} 在城镇中重新开始."
 
 #. TRANSLATORS: {:s} is a number with separators. Dialog is shown when splitting a stash of Gold.
 #: Source/control.cpp:1732
@@ -1317,7 +1317,7 @@ msgstr "启用​详细​日志​记录"
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:999
 msgid "Log to a file instead of stderr"
-msgstr ""
+msgstr "记录日志到文件"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:1002
@@ -1533,11 +1533,11 @@ msgstr "打开​角色​界面。"
 
 #: Source/diablo.cpp:1928
 msgid "Party"
-msgstr ""
+msgstr "队伍"
 
 #: Source/diablo.cpp:1929
 msgid "Open side Party panel."
-msgstr ""
+msgstr "打开队伍看板."
 
 #: Source/diablo.cpp:1936 Source/diablo.cpp:2274
 msgid "Quest log"
@@ -1596,7 +1596,7 @@ msgstr "暂停​游戏（备用）"
 #, fuzzy
 #| msgid "Increase screen brightness."
 msgid "Decrease Brightness"
-msgstr "增加​屏幕​亮度。"
+msgstr "减少​​亮度。"
 
 #: Source/diablo.cpp:2011 Source/diablo.cpp:2523
 msgid "Reduce screen brightness."
@@ -1606,7 +1606,7 @@ msgstr "减少​屏幕​亮度。"
 #, fuzzy
 #| msgid "Increase screen brightness."
 msgid "Increase Brightness"
-msgstr "增加​屏幕​亮度。"
+msgstr "增加​亮度。"
 
 #: Source/diablo.cpp:2019 Source/diablo.cpp:2531
 msgid "Increase screen brightness."
@@ -1754,7 +1754,7 @@ msgstr "自动​地图"
 
 #: Source/diablo.cpp:2311
 msgid "Moves the automap up when active."
-msgstr ""
+msgstr "激活地图时向上移动."
 
 #: Source/diablo.cpp:2316
 #, fuzzy
@@ -1764,7 +1764,7 @@ msgstr "向下移动"
 
 #: Source/diablo.cpp:2317
 msgid "Moves the automap down when active."
-msgstr ""
+msgstr "激活地图时向下移动."
 
 #: Source/diablo.cpp:2322
 #, fuzzy
@@ -1786,7 +1786,7 @@ msgstr "右移"
 
 #: Source/diablo.cpp:2329
 msgid "Moves the automap right when active."
-msgstr ""
+msgstr "激活地图时向右移动."
 
 #: Source/diablo.cpp:2334
 msgid "Move mouse up"
@@ -2177,6 +2177,12 @@ msgid ""
 "\n"
 "The MPQ file(s) might be damaged. Please check the file integrity."
 msgstr ""
+"打开文件失败:\n"
+"{:s}\n"
+"\n"
+"{:s}\n"
+"\n"
+"TMPQ文件可能损坏. 请检查文件完整性."
 
 #: Source/engine/assets.cpp:426
 msgid "diabdat.mpq or spawn.mpq"
@@ -3409,13 +3415,13 @@ msgstr "无法​打开​存档​文件"
 msgid ""
 "Stash version invalid. If you attempt to access your stash, data will be "
 "overwritten!!"
-msgstr ""
+msgstr "仓库版本无效。如果你尝试访问你的仓库，数据将会被覆盖！！"
 
 #: Source/loadsave.cpp:2443
 msgid ""
 "Stash size invalid. If you attempt to access your stash, data will be "
 "overwritten!!"
-msgstr ""
+msgstr "仓库尺寸无效。如果你尝试访问你的仓库，数据将会被覆盖！！"
 
 #: Source/loadsave.cpp:2474
 msgid "Invalid save file"
@@ -3435,19 +3441,19 @@ msgstr "无法​显示​主菜​单"
 
 #: Source/monstdat.cpp:331 Source/monstdat.cpp:344
 msgid "Loading Monster Data Failed"
-msgstr ""
+msgstr "加载怪物数据失败"
 
 #: Source/monstdat.cpp:331
 #, c++-format
 msgid ""
 "Could not add a monster, since the maximum monster type number of {} has "
 "already been reached."
-msgstr ""
+msgstr "无法添加怪物，已达到最大的怪物类型数量{}."
 
 #: Source/monstdat.cpp:344
 #, c++-format
 msgid "A monster type already exists for ID \"{}\"."
-msgstr ""
+msgstr "怪物类型已经存在 ID \"{}\"."
 
 #: Source/monster.cpp:2990
 msgid "Animal"
@@ -4171,12 +4177,12 @@ msgstr "点​对​点​对​图像​进行​缩放。"
 
 #: Source/options.cpp:721
 msgid "Frame Rate Control"
-msgstr ""
+msgstr "帧率控制"
 
 #: Source/options.cpp:722
 msgid ""
 "Manages frame rate to balance performance, reduce tearing, or save power."
-msgstr ""
+msgstr "控制帧率以平衡性能，减少撕裂，节省能耗."
 
 #: Source/options.cpp:732
 msgid "Vertical Sync"
@@ -4184,7 +4190,7 @@ msgstr "垂直​同步"
 
 #: Source/options.cpp:734
 msgid "Limit FPS"
-msgstr ""
+msgstr "限制FPS"
 
 #: Source/options.cpp:737
 msgid "Zoom on when enabled."
@@ -4198,7 +4204,7 @@ msgstr " 闪​电"
 
 #: Source/options.cpp:738
 msgid "Subtile lighting for smoother light gradients."
-msgstr ""
+msgstr "柔和的光照效果，以呈现更平滑的光影过渡."
 
 #: Source/options.cpp:739
 msgid "Color Cycling"
@@ -4365,7 +4371,7 @@ msgstr "角色​信息"
 #: Source/options.cpp:797
 msgid ""
 "Displays the health and mana of all connected multiplayer party members."
-msgstr ""
+msgstr "显示队伍里所有已联网玩家的健康和魔法."
 
 #: Source/options.cpp:798
 msgid "Enemy Health Bar"
@@ -4377,11 +4383,11 @@ msgstr "敌人​的​生命​条​将​被​显示​在​屏幕​的​
 
 #: Source/options.cpp:799
 msgid "Floating Item Info Box"
-msgstr ""
+msgstr "浮动窗口信息"
 
 #: Source/options.cpp:799
 msgid "Displays item info in a floating box when hovering over an item."
-msgstr ""
+msgstr "鼠标悬停物品时浮动窗口显示物品信息."
 
 #: Source/options.cpp:800
 msgid "Gold is automatically collected when in close proximity to the player."
@@ -4566,7 +4572,7 @@ msgstr "手柄键位映射​设置"
 
 #: Source/options.cpp:1512
 msgid "Mods"
-msgstr ""
+msgstr "模组"
 
 #: Source/options.cpp:1512
 #, fuzzy
@@ -4762,14 +4768,14 @@ msgstr "无法​加载​角色"
 
 #: Source/playerdat.cpp:320
 msgid "Loading Class Data Failed"
-msgstr ""
+msgstr "装载职业数据失败"
 
 #: Source/playerdat.cpp:320
 #, c++-format
 msgid ""
 "Could not add a class, since the maximum class number of {} has already been "
 "reached."
-msgstr ""
+msgstr "无法添加一个职业，已超过 {} 个最大职业数量."
 
 #: Source/plrmsg.cpp:79 Source/qol/chatlog.cpp:130
 #, c++-format
@@ -5203,12 +5209,12 @@ msgstr "你​的​金币: {:s}"
 
 #: Source/textdat.cpp:72
 msgid "Loading Text Data Failed"
-msgstr ""
+msgstr "载入文本数据失败"
 
 #: Source/textdat.cpp:72
 #, c++-format
 msgid "A text data entry already exists for ID \"{}\"."
-msgstr ""
+msgstr "文本数据已存在ID为\"{}\"."
 
 #: Source/towners.cpp:269
 msgid "Slain Townsman"
@@ -6367,7 +6373,7 @@ msgstr "大​教堂​地图"
 
 #: Source/translation_dummy.cpp:239
 msgid "Ear"
-msgstr ""
+msgstr "耳朵"
 
 #: Source/translation_dummy.cpp:240
 msgid "Potion of Healing"
@@ -11630,3 +11636,20 @@ msgstr ","
 #~ msgstr ""
 #~ "今天​多云​凉爽。将​亡灵​之​网​撒向​虚空，降落​了​两​个​新​的​飞行​恐惧​亚种​；​一​天​的​好​工"
 #~ "作。一定​要​记得​从​艾德莉亚​订购​更​多​的​蝙蝠​粪​和​黑​蜡烛​；​我​的​血压​有点​低。"
+
+# Mods translation. Missing from devilutionx.pot. Added at the translator's sole discretion.
+msgid "clock"
+msgstr "时钟"
+
+msgid "adria_refills_mana"
+msgstr "由阿德里亚恢复法力"
+
+msgid "Floating Numbers - Damage"
+msgstr "浮动数字 - 伤害"
+
+msgid "Floating Numbers - XP"
+msgstr "浮动数字 - 经验值"
+
+msgid "Enables the Diablo: Hellfire expansion (new dungeons, quests, monsters, items, and the Monk class)."
+msgstr "启用《暗黑破坏神：地狱火》资料片（包含新地下城、任务、怪物、物品以及武僧职业."
+
