@@ -23,6 +23,7 @@
 #include "monster.h"
 #include "options.h"
 #include "player.h"
+#include "storm/storm_net.hpp"
 #include "tables/itemdat.h"
 #include "utils/paths.h"
 #include "utils/str_cat.hpp"
@@ -204,6 +205,35 @@ TEST_F(LuaEventsTest, UsableModItemShowsDescriptionAndUseHint)
 	const std::string text = StrCat(InfoString.str(), FloatingInfoString.str());
 	EXPECT_NE(text.find("Essence of Testing"), std::string::npos) << text;
 	EXPECT_NE(text.find("Right-click to use"), std::string::npos) << text;
+}
+
+TEST_F(LuaEventsTest, ModItemIsConsumedWhenItsUseIsNotCancelled)
+{
+	// Removing an item from the belt notifies the other players.
+	SNetInitializeProvider(SELCONN_LOOPBACK, nullptr);
+	const ScopedModItem modItem(RunLua);
+	Player &player = *MyPlayer;
+	player = {};
+	InitializeItem(player.InvList[0], modItem.index());
+	player._pNumInv = 1;
+	InitializeItem(player.SpdList[0], modItem.index());
+	pcurs = CURSOR_HAND;
+
+	const sol::table state = RunLua(R"lua(
+		local events = require("devilutionx.events")
+		local state = { uses = 0 }
+		events.OnItemUse.add(function(player, item)
+			state.uses = state.uses + 1
+			return false
+		end)
+		return state
+	)lua");
+
+	EXPECT_TRUE(UseInvItem(INVITEM_INV_FIRST));
+	EXPECT_EQ(player._pNumInv, 0);
+	EXPECT_TRUE(UseInvItem(INVITEM_BELT_FIRST));
+	EXPECT_TRUE(player.SpdList[0].isEmpty());
+	EXPECT_EQ(state.get<int>("uses"), 2);
 }
 
 TEST_F(LuaEventsTest, MonsterDeathEventsAreNotCancelledWithoutHandlers)
