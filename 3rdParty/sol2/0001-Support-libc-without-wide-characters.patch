@@ -1,0 +1,47 @@
+--- a/include/sol/stack_push.hpp
++++ b/include/sol/stack_push.hpp
+@@ -44,6 +44,14 @@
+ 
+ namespace sol { namespace stack {
+ 	namespace stack_detail {
++		// Avoids std::char_traits<wchar_t>, which is unavailable when the C++ library is built without wide character support.
++		inline std::size_t wide_strlen(const wchar_t* str) {
++			std::size_t len = 0;
++			while (str[len] != 0)
++				++len;
++			return len;
++		}
++
+ 		template <typename T>
+ 		inline bool integer_value_fits(const T& value) {
+ 			// We check if we can rely on casts or a lack of padding bits to satisfy
+@@ -986,7 +994,7 @@
+ 	template <>
+ 	struct unqualified_pusher<const wchar_t*> {
+ 		static int push(lua_State* L, const wchar_t* wstr) {
+-			return push(L, wstr, std::char_traits<wchar_t>::length(wstr));
++			return push(L, wstr, stack_detail::wide_strlen(wstr));
+ 		}
+ 
+ 		static int push(lua_State* L, const wchar_t* wstr, std::size_t sz) {
+@@ -1186,7 +1194,7 @@
+ 	template <size_t N>
+ 	struct unqualified_pusher<wchar_t[N]> {
+ 		static int push(lua_State* L, const wchar_t (&str)[N]) {
+-			return push(L, str, std::char_traits<wchar_t>::length(str));
++			return push(L, str, stack_detail::wide_strlen(str));
+ 		}
+ 
+ 		static int push(lua_State* L, const wchar_t (&str)[N], std::size_t sz) {
+--- a/include/sol/string_view.hpp
++++ b/include/sol/string_view.hpp
+@@ -36,7 +36,9 @@
+ 	using basic_string_view = std::basic_string_view<C, T>;
+ 
+ 	typedef std::string_view string_view;
++#if !defined(_LIBCPP_HAS_NO_WIDE_CHARACTERS) && (!defined(_LIBCPP_HAS_WIDE_CHARACTERS) || _LIBCPP_HAS_WIDE_CHARACTERS)
+ 	typedef std::wstring_view wstring_view;
++#endif
+ 	typedef std::u16string_view u16string_view;
+ 	typedef std::u32string_view u32string_view;
+ 	typedef std::hash<std::string_view> string_view_hash;
