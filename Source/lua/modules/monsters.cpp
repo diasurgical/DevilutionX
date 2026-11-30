@@ -75,7 +75,7 @@ void SetMonsterSprite(Monster &monster, const std::string &path, int width, std:
 		it = CustomMonsterSprites.emplace(path, *std::move(sprites)).first;
 	}
 	const ClxSpriteList sprites { it->second };
-	const int spriteFrames = std::clamp(static_cast<int>(sprites.numSprites()), 1, INT8_MAX);
+	const int spriteFrames = std::clamp<int>(static_cast<int>(sprites.numSprites()), 1, INT8_MAX);
 	const auto numFrames = static_cast<int8_t>(std::min(frames.value_or(spriteFrames), spriteFrames));
 	const auto ticks = static_cast<int8_t>(ticksPerFrame.value_or(1));
 
