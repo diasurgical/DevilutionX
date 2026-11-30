@@ -14,6 +14,7 @@
 #include "items.h"
 #include "lua/lua_event.hpp"
 #include "lua/lua_global.hpp"
+#include "monster.h"
 #include "options.h"
 #include "player.h"
 #include "tables/itemdat.h"
@@ -137,6 +138,34 @@ TEST_F(LuaEventsTest, CancelledItemUseDoesNotConsumeTheItem)
 	LuaInitialize();
 	EXPECT_TRUE(UseInvItem(INVITEM_INV_FIRST));
 	EXPECT_EQ(player._pNumInv, 0);
+}
+
+TEST_F(LuaEventsTest, MonsterDeathEventsAreNotCancelledWithoutHandlers)
+{
+	const Monster monster {};
+	EXPECT_FALSE(lua::OnMonsterDeath(&monster, true));
+	EXPECT_FALSE(lua::OnMonsterDeathFinished(&monster));
+}
+
+TEST_F(LuaEventsTest, MonsterDeathEventsPropagateHandlerResults)
+{
+	const sol::table state = RunLua(R"lua(
+		local events = require("devilutionx.events")
+		local state = { sendmsg = nil }
+		events.OnMonsterDeath.add(function(monster, sendmsg)
+			state.sendmsg = sendmsg
+			return sendmsg
+		end)
+		events.OnMonsterDeathFinished.add(function(monster) return true end)
+		return state
+	)lua");
+
+	const Monster monster {};
+	EXPECT_TRUE(lua::OnMonsterDeath(&monster, true));
+	EXPECT_TRUE(state.get<bool>("sendmsg"));
+	EXPECT_FALSE(lua::OnMonsterDeath(&monster, false));
+	EXPECT_FALSE(state.get<bool>("sendmsg"));
+	EXPECT_TRUE(lua::OnMonsterDeathFinished(&monster));
 }
 
 } // namespace
