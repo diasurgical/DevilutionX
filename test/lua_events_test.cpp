@@ -1,11 +1,15 @@
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <string>
 #include <string_view>
 
 #include <gtest/gtest.h>
 #include <sol/sol.hpp>
 
+#include "control/control.hpp"
+#include "controls/control_mode.hpp"
 #include "cursor.h"
 #include "diablo.h"
 #include "engine/assets.hpp"
@@ -21,6 +25,8 @@
 #include "player.h"
 #include "tables/itemdat.h"
 #include "utils/paths.h"
+#include "utils/str_cat.hpp"
+#include "utils/string_or_view.hpp"
 
 namespace devilution {
 namespace {
@@ -140,6 +146,64 @@ TEST_F(LuaEventsTest, CancelledItemUseDoesNotConsumeTheItem)
 	LuaInitialize();
 	EXPECT_TRUE(UseInvItem(INVITEM_INV_FIRST));
 	EXPECT_EQ(player._pNumInv, 0);
+}
+
+/** Adds a usable Lua item with no built-in effect, like the soulstone mod does, and removes it again. */
+class ScopedModItem {
+public:
+	explicit ScopedModItem(const std::function<sol::object(std::string_view)> &runLua)
+	{
+		const sol::object index = runLua(R"lua(
+			local items = require("devilutionx.items")
+			items.addItemData({
+				{
+					name          = "Test Stone",
+					description   = "Essence of Testing",
+					itemType      = items.ItemType.Misc,
+					class         = items.ItemClass.Quest,
+					equipType     = items.ItemEquipType.Unequipable,
+					cursorGraphic = 25,
+					usable        = true,
+				},
+			}, 250000)
+			return items.getItemIndex(250000)
+		)lua");
+		index_ = static_cast<_item_indexes>(index.as<int>());
+	}
+
+	~ScopedModItem()
+	{
+		if (static_cast<size_t>(index_) + 1 == AllItemsList.size()) {
+			AllItemsList.pop_back();
+		}
+		ItemMappingIdsToIndices.erase(250000);
+	}
+
+	[[nodiscard]] _item_indexes index() const { return index_; }
+
+private:
+	_item_indexes index_;
+};
+
+TEST_F(LuaEventsTest, UsableModItemShowsDescriptionAndUseHint)
+{
+	const ScopedModItem modItem(RunLua);
+	Item item;
+	InitializeItem(item, modItem.index());
+	item._iIdentified = true;
+
+	const ControlTypes savedControlMode = ControlMode;
+	ControlMode = ControlTypes::KeyboardAndMouse;
+	HeadlessMode = false;
+	InfoString = StringOrView {};
+	FloatingInfoString = StringOrView {};
+	PrintItemDetails(item);
+	HeadlessMode = true;
+	ControlMode = savedControlMode;
+
+	const std::string text = StrCat(InfoString.str(), FloatingInfoString.str());
+	EXPECT_NE(text.find("Essence of Testing"), std::string::npos) << text;
+	EXPECT_NE(text.find("Right-click to use"), std::string::npos) << text;
 }
 
 TEST_F(LuaEventsTest, MonsterDeathEventsAreNotCancelledWithoutHandlers)

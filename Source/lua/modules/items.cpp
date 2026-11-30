@@ -486,6 +486,7 @@ ItemData ParseItemDataTable(sol::table t)
 	item.iSpell = t.get_or("spell", SpellID::Null);
 	item.iUsable = t.get_or("usable", false);
 	item.iValue = static_cast<uint16_t>(t.get_or("value", 0));
+	item.iDescription = t.get_or("description", std::string {});
 	return item;
 }
 
@@ -647,7 +648,7 @@ sol::table LuaItemModule(sol::state_view &lua)
 	LuaSetDocFn(table, "addUniqueItemDataFromTsv", "(path: string, baseMappingId: number)", AddUniqueItemDataFromTsv);
 	LuaSetDocFn(table, "getItemIndex", "(mappingId: number) -> ItemIndex|nil", "Returns the item index of the item with the given mapping ID, or nil if there is none.", LuaGetItemIndex);
 	LuaSetDocFn(table, "spawnQuestItem", "(itemIndex: ItemIndex, position: Point, sendmsg: boolean = true) -> boolean", "Drops a new item of the given index on the floor of the current level, at the free tile closest to position. With sendmsg the item is synced to other players, so in multiplayer only one client should spawn it. Returns false if there is no room.", LuaSpawnQuestItem);
-	LuaSetDocFn(table, "addItemData", "(itemData: ItemData[], baseMappingId: number)", "Add item definitions from a list of item data tables. Mapping IDs are assigned sequentially starting from baseMappingId. Each entry requires: name. Optional fields match itemdat.tsv: dropRate, class, equipType, cursorGraphic, itemType, uniqueBaseItem, shortName, minMonsterLevel, durability, minDamage, maxDamage, minArmor, maxArmor, minStrength, minMagic, minDexterity, specialEffects, miscId, spell, usable, value.", AddItemData);
+	LuaSetDocFn(table, "addItemData", "(itemData: ItemData[], baseMappingId: number)", "Add item definitions from a list of item data tables. Mapping IDs are assigned sequentially starting from baseMappingId. Each entry requires: name. Optional fields match itemdat.tsv: dropRate, class, equipType, cursorGraphic, itemType, uniqueBaseItem, shortName, minMonsterLevel, durability, minDamage, maxDamage, minArmor, maxArmor, minStrength, minMagic, minDexterity, specialEffects, miscId, spell, usable, value. Mod-only fields: description (extra info box text, one line per newline). A usable item with miscId None (its use handled by OnItemUse) shows the 'Right-click to use' hint.", AddItemData);
 	LuaSetDocFn(table, "addUniqueItemData", "(itemData: UniqueItemData[], baseMappingId: number)", "Add unique item definitions from a list of unique item data tables. Mapping IDs are assigned sequentially starting from baseMappingId. Each entry requires: name. Optional fields match unique_itemdat.tsv: cursorGraphic, uniqueBaseItem, minLevel, value, powers (array of {type, value1, value2}).", AddUniqueItemData);
 	LuaSetDocFn(table, "registerCursorGraphic", "(path: string, width: number) -> number", "Load a sprite for inventory/cursor display and return its cursorGraphic ID.", LuaRegisterCursorGraphic);
 	LuaSetDocFn(table, "registerDropGraphic", "(cursorGraphic: number, path: string, numFrames: number)", "Load a floor drop animation sprite for a custom cursor graphic. If not called, uses the default for the item type.", LuaRegisterDropGraphic);
