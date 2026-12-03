@@ -136,12 +136,13 @@ Cutscenes PickCutscene(interface_mode uMsg)
 	}
 }
 
-void LoadCutsceneBackground(interface_mode uMsg)
+void LoadCutsceneBackground(interface_mode uMsg, uint8_t destinationTownId)
 {
 	const char *celPath;
 	const char *palPath;
 
-	switch (PickCutscene(uMsg)) {
+	const Cutscenes cutscene = PickCutscene(uMsg);
+	switch (cutscene) {
 	case CutStart:
 		ArtCutsceneWidescreen = LoadOptionalClx("gendata\\cutstartw.clx");
 		celPath = "gendata\\cutstart";
@@ -208,6 +209,22 @@ void LoadCutsceneBackground(interface_mode uMsg)
 		palPath = "gendata\\cutgate.pal";
 		progress_id = 1;
 		break;
+	}
+
+	// A town registered from Lua may bring its own loading screen.
+	std::string townCelPath;
+	std::string townPalPath;
+	if (cutscene == CutStart || cutscene == CutTown) {
+		const TownConfig *town = uMsg == WM_DIABTOWNSWITCH && GetTownRegistry().HasTown(destinationTownId)
+		    ? &GetTownRegistry().GetTown(destinationTownId)
+		    : GetCurrentTownConfig();
+		if (town != nullptr && !town->assets.loadingScreenPath.empty()) {
+			townCelPath = town->assets.loadingScreenPath;
+			townPalPath = townCelPath + ".pal";
+			celPath = townCelPath.c_str();
+			palPath = townPalPath.c_str();
+			ArtCutsceneWidescreen = LoadOptionalClx((townCelPath + "w.clx").c_str());
+		}
 	}
 
 	assert(!sgpBackCel);
@@ -716,7 +733,7 @@ void ShowProgress(interface_mode uMsg, uint8_t destinationTownId)
 
 		// Always load the background (even if we end up skipping rendering it).
 		// This is because the MPQ archive can only be read by a single thread at a time.
-		LoadCutsceneBackground(uMsg);
+		LoadCutsceneBackground(uMsg, destinationTownId);
 
 		// Save the palette at this point because the loading process may replace it.
 		ProgressEventHandlerState.palette = logical_palette;
