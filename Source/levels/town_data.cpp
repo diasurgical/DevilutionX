@@ -126,13 +126,13 @@ void InitializeTristram()
 	};
 	tristram.triggers = {
 		// Cathedral stairs (down to dungeon level 1)
-		{ { 25, 29 }, WM_DIABNEXTLVL, 0, std::nullopt },
+		{ { 25, 29 }, WM_DIABNEXTLVL, 0, std::nullopt, {} },
 		// Town warp portals (active only when the respective warp is open)
-		{ { 49, 21 }, WM_DIABTOWNWARP, 5, DTYPE_CATACOMBS },
-		{ { 17, 69 }, WM_DIABTOWNWARP, 9, DTYPE_CAVES },
-		{ { 41, 80 }, WM_DIABTOWNWARP, 13, DTYPE_HELL },
-		{ { 80, 62 }, WM_DIABTOWNWARP, 17, DTYPE_NEST },
-		{ { 36, 24 }, WM_DIABTOWNWARP, 21, DTYPE_CRYPT },
+		{ { 49, 21 }, WM_DIABTOWNWARP, 5, DTYPE_CATACOMBS, {} },
+		{ { 17, 69 }, WM_DIABTOWNWARP, 9, DTYPE_CAVES, {} },
+		{ { 41, 80 }, WM_DIABTOWNWARP, 13, DTYPE_HELL, {} },
+		{ { 80, 62 }, WM_DIABTOWNWARP, 17, DTYPE_NEST, {} },
+		{ { 36, 24 }, WM_DIABTOWNWARP, 21, DTYPE_CRYPT, {} },
 	};
 	TownRegistry &registry = GetTownRegistry();
 	registry.RegisterTown(tristram);

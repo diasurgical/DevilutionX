@@ -332,8 +332,93 @@ void InitVPTriggers()
 	trigs[0]._tmsg = WM_DIABRTNLVL;
 }
 
+namespace {
+
+/** Tiles around a mod-town entrance that count as clicking that entrance. */
+constexpr int ModTownTriggerClickRadius = 3;
+
+void SetTownEntranceInfo(const TriggerStruct &trig)
+{
+	const TownConfig *config = GetCurrentTownConfig();
+	if (config != nullptr) {
+		for (const TownTrigger &townTrig : config->triggers) {
+			if (townTrig.position.x != trig.position.x || townTrig.position.y != trig.position.y)
+				continue;
+			if (!townTrig.name.empty()) {
+				InfoString = FormatRuntime(_("Down to {:s}"), townTrig.name);
+				return;
+			}
+			break;
+		}
+	}
+
+	if (trig._tmsg == WM_DIABNEXTLVL) {
+		InfoString = _("Down to dungeon");
+		return;
+	}
+
+	switch (trig._tlvl) {
+	case 5:
+		InfoString = _("Down to catacombs");
+		break;
+	case 9:
+		InfoString = _("Down to caves");
+		break;
+	case 13:
+		InfoString = _("Down to hell");
+		break;
+	case 17:
+		InfoString = _("Down to Hive");
+		break;
+	case 21:
+		InfoString = _("Down to Crypt");
+		break;
+	default:
+		InfoString = _("Down to dungeon");
+		break;
+	}
+}
+
+/**
+ * @brief Stair clicks for towns other than Tristram.
+ *
+ * Tristram matches hardcoded piece ids. A mod town's tiles reuse those ids for
+ * ordinary ground, so the same lists send the player to Tristram's stairs.
+ * Snap a nearby click onto the town's own trigger instead.
+ */
+bool ForceRegisteredTownTrig()
+{
+	int bestIndex = -1;
+	int bestDistance = ModTownTriggerClickRadius + 1;
+	for (int i = 0; i < numtrigs; i++) {
+		const int dx = std::abs(trigs[i].position.x - cursPosition.x);
+		const int dy = std::abs(trigs[i].position.y - cursPosition.y);
+		const int distance = dx > dy ? dx : dy;
+		if (distance > ModTownTriggerClickRadius || distance >= bestDistance)
+			continue;
+		bestDistance = distance;
+		bestIndex = i;
+	}
+	if (bestIndex < 0)
+		return false;
+
+	const TriggerStruct &trig = trigs[bestIndex];
+	if (trig._tmsg != WM_DIABNEXTLVL && trig._tmsg != WM_DIABTOWNWARP)
+		return false;
+
+	SetTownEntranceInfo(trig);
+	cursPosition = trig.position;
+	return true;
+}
+
+} // namespace
+
 bool ForceTownTrig()
 {
+	const std::optional<uint8_t> townId = GetTownRegistry().GetCurrentTown();
+	if (townId.has_value() && *townId != TristramTownId)
+		return ForceRegisteredTownTrig();
+
 	for (const uint16_t tileId : TownDownList) {
 		if (dPiece[cursPosition.x][cursPosition.y] == tileId) {
 			InfoString = _("Down to dungeon");
