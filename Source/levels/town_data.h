@@ -102,6 +102,11 @@ struct TownAssets {
 	 * Must match the CEL and MIN format: 16 for town.cel/min, 10 for L1/l2/l3/l6, 12 for L4.
 	 */
 	uint_fast8_t microTileLen = 16;
+	/**
+	 * @brief The town's own loading screen, without extension: `<path>.cel` (640x480) and
+	 * `<path>.pal`, and optionally `<path>w.clx` for widescreen. Empty uses the stock screens.
+	 */
+	std::string loadingScreenPath;
 
 	/** @brief Retail (DIABDAT.MPQ) fallback paths for vanilla Diablo (no Hellfire nlevels). */
 	static constexpr char RetailDungeonCel[] = R"(levels\towndata\town.cel)";

@@ -49,7 +49,7 @@ private:
 };
 
 struct SaveWriter {
-	explicit SaveWriter(std::string &&dir)
+	explicit SaveWriter(std::string &&dir, [[maybe_unused]] bool carryFoward = true)
 	    : dir_(std::move(dir))
 	{
 	}

@@ -47,6 +47,10 @@ if(AMIGA)
   include(platforms/amiga)
 endif()
 
+if(NINTENDO_WII)
+  include(platforms/wii)
+endif()
+
 if(NINTENDO_3DS)
   include(platforms/n3ds)
 endif()
@@ -58,6 +62,10 @@ endif()
 
 if(PS2)
   include(platforms/ps2)
+endif()
+
+if(PSP)
+  include(platforms/psp_defs)
 endif()
 
 if(PS4)
