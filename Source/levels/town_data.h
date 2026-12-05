@@ -79,6 +79,11 @@ struct TownTrigger {
 	int level = 0;
 	/** If set, trigger is only active when IsWarpOpen(*warpGate) */
 	std::optional<dungeon_type> warpGate;
+	/**
+	 * Place name shown on the entrance prompt ("Down to {name}").
+	 * Empty keeps the default label for this warp.
+	 */
+	std::string name;
 };
 
 /**

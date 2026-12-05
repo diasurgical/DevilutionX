@@ -181,6 +181,8 @@ std::optional<uint8_t> LuaRegisterTown(const sol::table &config)
 				LogError("registerTown: unknown triggers[].kind '{}', expected nextlevel or townwarp", kind);
 				continue;
 			}
+			if (sol::optional<std::string> entranceName = t["name"])
+				tr.name = *entranceName;
 			townConfig.triggers.push_back(tr);
 		}
 	}
@@ -252,7 +254,9 @@ sol::table LuaTownsModule(sol::state_view &lua)
 	    "  Omitting palette uses levels\\towndata\\town.pal regardless of other assets.\n"
 	    "  loadingScreen: path without extension to the town's loading screen: <path>.cel (640x480), <path>.pal,\n"
 	    "  and optionally <path>w.clx for widescreen. Shown on new/loaded games in this town and on arriving in it.\n"
-	    "Optional triggers: array of tables with x, y, kind (\"nextlevel\" or \"townwarp\").\n"
+	    "Optional triggers: array of tables with x, y, kind (\"nextlevel\" or \"townwarp\"), and name.\n"
+	    "  name is the place name in the entrance prompt, which becomes \"Down to \" followed by name.\n"
+	    "  Omit name to keep the default label for that warp.\n"
 	    "For townwarp, set level (dungeon level) and warp (\"catacombs\", \"caves\", \"hell\", \"nest\", \"crypt\") for IsWarpOpen gating.\n"
 	    "Optional portals: up to four { x, y } tables for town portal spell positions (defaults match Tristram).\n"
 	    "Optional npcs: array of tables { role, x, y, name?, anim?, frames?, delay?, gossip? }.\n"
