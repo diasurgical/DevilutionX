@@ -1,5 +1,11 @@
 #include "levels/town_data.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+
+#include "engine/point.hpp"
+#include "interfac.h"
 #include "utils/log.hpp"
 
 namespace devilution {
