@@ -70,7 +70,7 @@ struct PlayerPack {
 	uint8_t pDungMsgs2;
 	/** The format the character is in, 0: Diablo, 1: Hellfire */
 	int8_t bIsHellfire;
-	uint8_t reserved; // For future use
+	uint8_t reserved; // Current town id (_pCurrentTownId). 0 is Tristram.
 	uint16_t wReflections;
 	uint8_t reserved2[2]; // For future use
 	uint8_t pSplLvl2[10]; // Hellfire spells

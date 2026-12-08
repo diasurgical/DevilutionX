@@ -200,6 +200,7 @@ void PackPlayer(PlayerPack &packed, const Player &player)
 	packed.pDamAcFlags = Swap32LE(static_cast<uint32_t>(player.pDamAcFlags));
 	packed.pDiabloKillLevel = Swap32LE(player.pDiabloKillLevel);
 	packed.bIsHellfire = gbIsHellfire ? 1 : 0;
+	packed.reserved = player._pCurrentTownId;
 }
 
 void PackNetItem(const Item &item, ItemNetPack &packedItem)
@@ -433,6 +434,7 @@ void UnPackPlayer(const PlayerPack &packed, Player &player)
 	CalcPlrInv(player, false);
 	player.wReflections = Swap16LE(packed.wReflections);
 	player.pDiabloKillLevel = Swap32LE(packed.pDiabloKillLevel);
+	player._pCurrentTownId = packed.reserved;
 }
 
 bool UnPackNetItem(const Player &player, const ItemNetPack &packedItem, Item &item)
