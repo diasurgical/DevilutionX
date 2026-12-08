@@ -500,6 +500,9 @@ void DoLoad(interface_mode uMsg, uint8_t destinationTownId)
 		if (MyPlayer != nullptr)
 			MyPlayer->_pCurrentTownId = destinationTownId;
 
+		// Persist the current town on the hero without discarding the game save.
+		pfile_write_hero_only();
+
 		setlevel = false;
 		currlevel = 0;
 		leveltype = DTYPE_TOWN;

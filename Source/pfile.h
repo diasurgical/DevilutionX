@@ -100,6 +100,8 @@ std::optional<SaveReader> OpenStashArchive();
 const char *pfile_get_password();
 std::unique_ptr<std::byte[]> ReadArchive(SaveReader &archive, const char *pszName, size_t *pdwLen = nullptr);
 void pfile_write_hero(bool writeGameData = false);
+/** @brief Rewrites the hero file while keeping the rest of the save archive. */
+void pfile_write_hero_only();
 
 #ifndef DISABLE_DEMOMODE
 /**

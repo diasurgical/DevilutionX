@@ -28,6 +28,8 @@
 #include "engine/random.hpp"
 #include "engine/world_tile.hpp"
 #include "game_mode.hpp"
+#include "levels/gendung_defs.hpp"
+#include "levels/town_data.h"
 #include "menu.h"
 #include "monster.h"
 #include "msg.h"
@@ -443,11 +445,30 @@ void SetupLocalPositions()
 	leveltype = DTYPE_TOWN;
 	setlevel = false;
 
-	const WorldTilePosition spawns[9] = { { 75, 68 }, { 77, 70 }, { 75, 70 }, { 77, 68 }, { 76, 69 }, { 75, 69 }, { 76, 68 }, { 77, 69 }, { 76, 70 } };
-
 	Player &myPlayer = *MyPlayer;
 
-	myPlayer.position.tile = spawns[MyPlayerId];
+	// Offsets match the legacy Tristram multiplayer spawn ring around {75, 68}.
+	constexpr WorldTileDisplacement SpawnOffsets[9] = {
+		{ 0, 0 },
+		{ 2, 2 },
+		{ 0, 2 },
+		{ 2, 0 },
+		{ 1, 1 },
+		{ 0, 1 },
+		{ 1, 0 },
+		{ 2, 1 },
+		{ 1, 2 },
+	};
+	constexpr Point DefaultTristramSpawn = { 75, 68 };
+
+	Point mainSpawn = DefaultTristramSpawn;
+	const uint8_t townId = myPlayer._pCurrentTownId;
+	if (GetTownRegistry().HasTown(townId)) {
+		GetTownRegistry().SetCurrentTown(townId);
+		mainSpawn = GetTownRegistry().GetTown(townId).GetEntryPoint(ENTRY_MAIN);
+	}
+
+	myPlayer.position.tile = mainSpawn + SpawnOffsets[MyPlayerId];
 	myPlayer.position.future = myPlayer.position.tile;
 	myPlayer.setLevel(currlevel);
 	myPlayer._pLvlChanging = true;
