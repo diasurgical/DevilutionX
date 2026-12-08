@@ -60,6 +60,10 @@ if(VITA)
   include(platforms/vita)
 endif()
 
+if(PS2)
+  include(platforms/ps2)
+endif()
+
 if(PSP)
   include(platforms/psp_defs)
 endif()

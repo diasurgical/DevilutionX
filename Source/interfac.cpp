@@ -49,7 +49,7 @@
 #endif
 
 // Emscripten: ASYNCIFY does not support unwinding across threads, so loading must happen on the main thread.
-#if defined(__EMSCRIPTEN__) || defined(__wii__)
+#if defined(__EMSCRIPTEN__) || defined(__wii__) || defined(PS2)
 #define LOAD_ON_MAIN_THREAD
 #endif
 
@@ -330,9 +330,11 @@ bool HandleProgressBarUpdate()
 
 void DoLoad(interface_mode uMsg, uint8_t destinationTownId)
 {
+#ifndef PS2
 	IncProgress();
 	sound_init();
 	IncProgress();
+#endif
 
 	Player &myPlayer = *MyPlayer;
 	std::expected<void, std::string> loadResult;
@@ -730,6 +732,21 @@ void ShowProgress(interface_mode uMsg, uint8_t destinationTownId)
 			SetHardwareCursorVisible(false);
 
 		BlackPalette();
+
+#ifdef PS2
+		// Free ALL UI assets before heavy level loading to reclaim ~2-3MB RAM.
+		// Dreamcast only has 16MB and level loading needs every byte we can get.
+		music_stop();
+
+		ArtBackground = std::nullopt;
+		ArtBackgroundWidescreen = std::nullopt;
+		ArtLogo = std::nullopt;
+		ArtCursor = std::nullopt;
+		DifficultyIndicator = std::nullopt;
+		for (auto &focus : ArtFocus) {
+			focus = std::nullopt;
+		}
+#endif
 
 		// Always load the background (even if we end up skipping rendering it).
 		// This is because the MPQ archive can only be read by a single thread at a time.

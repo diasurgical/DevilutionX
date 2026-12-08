@@ -91,6 +91,7 @@ std::expected<std::string, std::string> FormatLuaMessage(std::string_view fmt, s
 		const std::string fieldFmt = colonPos == std::string_view::npos
 		    ? "{}"
 		    : StrCat("{:", field.substr(colonPos + 1), "}");
+#ifndef PS2
 #if DVL_EXCEPTIONS
 		try {
 #endif
@@ -103,7 +104,9 @@ std::expected<std::string, std::string> FormatLuaMessage(std::string_view fmt, s
 			return std::unexpected(e.what());
 		}
 #endif
+
 		i = fieldEnd;
+#endif
 	}
 	return result;
 }
