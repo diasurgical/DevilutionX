@@ -13,7 +13,7 @@ local monsters = require("devilutionx.monsters")
 local player   = require("devilutionx.player")
 local game     = require("devilutionx.game")
 
--- ─── Item definition ─────────────────────────────────────────────────────────
+-- Item definition
 
 local SOULSTONE_MAPPING_ID = 10001
 -- Reuses the Blood Stone inventory graphic (ICURS_BLOOD_STONE).
@@ -49,7 +49,7 @@ local function isDiablo(monster)
   return monster.typeId == monsters.MonsterID.Diablo
 end
 
--- ─── Diablo death ────────────────────────────────────────────────────────────
+-- Diablo death
 
 -- Fires once when Diablo is killed. Returning true skips the built-in victory
 -- sequence; Diablo then dies like a regular monster.
@@ -82,7 +82,7 @@ events.OnMonsterDeathFinished.add(function(monster)
   return true
 end)
 
--- ─── Soulstone use ───────────────────────────────────────────────────────────
+-- Soulstone use
 
 events.OnItemUse.add(function(p, item)
   if soulstoneItemIdx == nil or item.IDidx ~= soulstoneItemIdx then
