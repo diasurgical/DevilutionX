@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "engine/assets.hpp"
@@ -132,5 +133,79 @@ TEST_F(HasLooseLogicAssetsTest, InactiveLooseModsAreInert)
 	EXPECT_FALSE(HasLooseLogicAssets());
 }
 #endif // !UNPACKED_MPQS
+
+class AssetRedirectTest : public ::testing::Test {
+protected:
+	void SetUp() override
+	{
+		savedAssetsPath_ = paths::AssetsPath();
+		const auto *testInfo = ::testing::UnitTest::GetInstance()->current_test_info();
+		root_ = std::string("Test_") + testInfo->test_suite_name() + "_" + testInfo->name() + DIRECTORY_SEPARATOR_STR;
+		WriteFile("levels" DIRECTORY_SEPARATOR_STR "l1data" DIRECTORY_SEPARATOR_STR "l1.cel", "retail cel");
+		WriteFile("levels" DIRECTORY_SEPARATOR_STR "l1data" DIRECTORY_SEPARATOR_STR "l1.min", "retail min");
+		WriteFile("levels" DIRECTORY_SEPARATOR_STR "mytown" DIRECTORY_SEPARATOR_STR "l1data" DIRECTORY_SEPARATOR_STR "l1.cel", "mytown cel");
+		paths::SetAssetsPath(root_);
+	}
+
+	void TearDown() override
+	{
+		SetAssetRedirect({}, {});
+		for (const std::string &file : createdFiles_)
+			RemoveFile(file.c_str());
+		paths::SetAssetsPath(savedAssetsPath_);
+	}
+
+	static std::string Contents(std::string_view path)
+	{
+		auto data = LoadAsset(path);
+		if (!data.has_value())
+			return {};
+		return std::string(static_cast<std::string_view>(*data));
+	}
+
+private:
+	void WriteFile(const std::string &relativePath, std::string_view contents)
+	{
+		const std::string path = root_ + relativePath;
+		const std::string dir { Dirname(path) };
+		RecursivelyCreateDir(dir.c_str());
+		FILE *file = OpenFile(path.c_str(), "wb");
+		ASSERT_NE(file, nullptr);
+		std::fwrite(contents.data(), 1, contents.size(), file);
+		std::fclose(file);
+		createdFiles_.push_back(path);
+	}
+
+	std::string root_;
+	std::string savedAssetsPath_;
+	std::vector<std::string> createdFiles_;
+};
+
+TEST_F(AssetRedirectTest, NoRedirectLoadsRetail)
+{
+	EXPECT_EQ(Contents(R"(levels\l1data\l1.cel)"), "retail cel");
+}
+
+TEST_F(AssetRedirectTest, RedirectPrefersTownFileAndFallsBackPerFile)
+{
+	SetAssetRedirect(R"(levels\)", R"(levels\mytown\)");
+	EXPECT_EQ(Contents(R"(levels\l1data\l1.cel)"), "mytown cel");
+	EXPECT_EQ(Contents(R"(levels\l1data\l1.min)"), "retail min");
+}
+
+TEST_F(AssetRedirectTest, FolderWithoutTrailingSeparatorOrWithForwardSlashes)
+{
+	SetAssetRedirect("levels", R"(levels\mytown)");
+	EXPECT_EQ(Contents(R"(levels\l1data\l1.cel)"), "mytown cel");
+	SetAssetRedirect("levels/", "levels/mytown/");
+	EXPECT_EQ(Contents(R"(levels\l1data\l1.cel)"), "mytown cel");
+}
+
+TEST_F(AssetRedirectTest, EmptyTargetTurnsRedirectOff)
+{
+	SetAssetRedirect(R"(levels\)", R"(levels\mytown\)");
+	SetAssetRedirect(R"(levels\)", {});
+	EXPECT_EQ(Contents(R"(levels\l1data\l1.cel)"), "retail cel");
+}
 
 } // namespace

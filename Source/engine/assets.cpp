@@ -7,7 +7,10 @@
 #include <expected>
 #include <functional>
 #include <memory>
+#include <mutex>
+#include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 
 #ifdef USE_SDL3
@@ -25,6 +28,7 @@
 #include "utils/log.hpp"
 #include "utils/paths.h"
 #include "utils/sdl_compat.h"
+#include "utils/sdl_mutex.h"
 #include "utils/str_case.hpp"
 #include "utils/str_cat.hpp"
 #include "utils/str_split.hpp"
@@ -44,7 +48,49 @@ std::map<int, MpqArchiveT, std::greater<>> MpqArchives;
 bool HasHellfireMpq;
 bool IsAssetIntegrityViolated = false;
 
+AssetRef FindAssetDirect(std::string_view filename);
+
 namespace {
+
+struct AssetRedirect {
+	std::string from;
+	std::string to;
+	/** Redirected names stay alive here: an MPQ AssetRef keeps a view of its filename. */
+	std::unordered_set<std::string> names;
+};
+
+/** Level loading runs on its own thread while audio may load files, so the redirect is guarded. */
+SdlMutex &AssetRedirectMutex()
+{
+	static SdlMutex mutex;
+	return mutex;
+}
+
+AssetRedirect &GetAssetRedirect()
+{
+	static AssetRedirect redirect;
+	return redirect;
+}
+
+/** Returns the redirected name for `filename`, or an empty view when no redirect applies. */
+std::string_view RedirectedAssetName(std::string_view filename)
+{
+	const std::lock_guard<SdlMutex> lock(AssetRedirectMutex());
+	AssetRedirect &redirect = GetAssetRedirect();
+	if (redirect.to.empty() || !filename.starts_with(redirect.from))
+		return {};
+	return *redirect.names.emplace(StrCat(redirect.to, filename.substr(redirect.from.size()))).first;
+}
+
+/** Asset requests use `\` and name folders with a trailing one: `levels/mytown` becomes `levels\mytown\`. */
+std::string NormalizeAssetFolder(std::string_view folder)
+{
+	std::string result { folder };
+	std::replace(result.begin(), result.end(), '/', '\\');
+	if (!result.empty() && result.back() != '\\')
+		result += '\\';
+	return result;
+}
 
 #ifdef UNPACKED_MPQS
 char *FindUnpackedMpqFile(char *relativePath)
@@ -143,7 +189,7 @@ bool ContainsLogicAssets(const std::string &rootPath, const std::string &relativ
 } // namespace
 
 #ifdef UNPACKED_MPQS
-AssetRef FindAsset(std::string_view filename)
+AssetRef FindAssetDirect(std::string_view filename)
 {
 	AssetRef result;
 	if (filename.empty() || filename.back() == '\\')
@@ -183,7 +229,7 @@ AssetRef FindAsset(std::string_view filename)
 	return result;
 }
 #else
-AssetRef FindAsset(std::string_view filename)
+AssetRef FindAssetDirect(std::string_view filename)
 {
 	AssetRef result;
 	if (filename.empty() || filename.back() == '\\')
@@ -239,6 +285,28 @@ AssetRef FindAsset(std::string_view filename)
 	return result;
 }
 #endif
+
+void SetAssetRedirect(std::string_view from, std::string_view to)
+{
+	const std::lock_guard<SdlMutex> lock(AssetRedirectMutex());
+	AssetRedirect &redirect = GetAssetRedirect();
+	redirect.from = NormalizeAssetFolder(from);
+	redirect.to = NormalizeAssetFolder(to);
+	if (!redirect.to.empty())
+		LogVerbose("Asset redirect: {} -> {}", redirect.from, redirect.to);
+}
+
+AssetRef FindAsset(std::string_view filename)
+{
+	if (const std::string_view redirected = RedirectedAssetName(filename); !redirected.empty()) {
+		AssetRef ref = FindAssetDirect(redirected);
+		if (ref.ok()) {
+			LogVerbose("Redirected asset {} to {}", filename, redirected);
+			return ref;
+		}
+	}
+	return FindAssetDirect(filename);
+}
 
 AssetHandle OpenAsset(AssetRef &&ref, bool threadsafe)
 {
