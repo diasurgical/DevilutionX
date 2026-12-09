@@ -82,16 +82,6 @@ std::string_view RedirectedAssetName(std::string_view filename)
 	return *redirect.names.emplace(StrCat(redirect.to, filename.substr(redirect.from.size()))).first;
 }
 
-/** Asset requests use `\` and name folders with a trailing one: `levels/mytown` becomes `levels\mytown\`. */
-std::string NormalizeAssetFolder(std::string_view folder)
-{
-	std::string result { folder };
-	std::replace(result.begin(), result.end(), '/', '\\');
-	if (!result.empty() && result.back() != '\\')
-		result += '\\';
-	return result;
-}
-
 #ifdef UNPACKED_MPQS
 char *FindUnpackedMpqFile(char *relativePath)
 {
@@ -290,8 +280,11 @@ void SetAssetRedirect(std::string_view from, std::string_view to)
 {
 	const std::lock_guard<SdlMutex> lock(AssetRedirectMutex());
 	AssetRedirect &redirect = GetAssetRedirect();
-	redirect.from = NormalizeAssetFolder(from);
-	redirect.to = NormalizeAssetFolder(to);
+	redirect.from = from;
+	redirect.to = to;
+	// Without a trailing separator the folder would run into the file name: `levels\mytownl1data\...`.
+	if (!redirect.to.empty() && redirect.to.back() != '\\' && redirect.to.back() != '/')
+		redirect.to += '\\';
 	if (!redirect.to.empty())
 		LogVerbose("Asset redirect: {} -> {}", redirect.from, redirect.to);
 }

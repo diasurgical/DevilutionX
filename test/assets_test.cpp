@@ -193,11 +193,11 @@ TEST_F(AssetRedirectTest, RedirectPrefersTownFileAndFallsBackPerFile)
 	EXPECT_EQ(Contents(R"(levels\l1data\l1.min)"), "retail min");
 }
 
-TEST_F(AssetRedirectTest, FolderWithoutTrailingSeparatorOrWithForwardSlashes)
+TEST_F(AssetRedirectTest, TargetWithoutTrailingSeparatorOrWithForwardSlashes)
 {
-	SetAssetRedirect("levels", R"(levels\mytown)");
+	SetAssetRedirect(R"(levels\)", R"(levels\mytown)");
 	EXPECT_EQ(Contents(R"(levels\l1data\l1.cel)"), "mytown cel");
-	SetAssetRedirect("levels/", "levels/mytown/");
+	SetAssetRedirect(R"(levels\)", "levels/mytown");
 	EXPECT_EQ(Contents(R"(levels\l1data\l1.cel)"), "mytown cel");
 }
 
