@@ -115,6 +115,7 @@ M 8 32 _pNAnim
 R 32 _pNFrames
 R 32 _pNWidth
 M 8 32 _pWAnim
+R 32 _pWFrames
 R 32 _pWWidth
 M 8 32 _pAAnim
 R 32 _pAFrames
@@ -126,7 +127,6 @@ M 8 32 _pTAnim
 R 32 _pSFrames
 R 32 _pSWidth
 R 32 _pSFNum
-R 32 _pHFrames
 M 8 32 _pHAnim
 R 32 _pHFrames
 R 32 _pHWidth
