@@ -118,7 +118,7 @@ void CalculatePreferredWindowSize(int &width, int &height)
 	}
 
 	if (*GetOptions().Graphics.integerScaling) {
-		const int factor = std::min(mode.w / width, mode.h / height);
+		const int factor = std::max(1, std::min(mode.w / width, mode.h / height));
 		width = mode.w / factor;
 		height = mode.h / factor;
 		return;
