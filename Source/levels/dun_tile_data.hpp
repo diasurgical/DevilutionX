@@ -29,7 +29,7 @@ namespace devilution {
 #define MAXTILES 1379
 
 extern DVL_API_FOR_TEST uint8_t currlevel;
-extern bool setlevel;
+extern DVL_API_FOR_TEST bool setlevel;
 
 enum class DungeonFlag : uint8_t {
 	// clang-format off
