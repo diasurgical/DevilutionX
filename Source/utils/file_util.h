@@ -46,6 +46,17 @@ void RecursivelyCreateDir(const char *path);
 bool ResizeFile(const char *path, std::uintmax_t size);
 void RenameFile(const char *from, const char *to);
 void CopyFileOverwrite(const char *from, const char *to);
+
+/**
+ * @brief Moves a file, replacing the destination if it exists.
+ *
+ * Where the platform supports it (POSIX, Windows NT), the destination is replaced atomically:
+ * it always refers to either the old or the new file, even if the process is interrupted.
+ *
+ * @return True if the file was moved.
+ */
+bool MoveFileOverwrite(const char *from, const char *to);
+
 void RemoveFile(const char *path);
 FILE *OpenFile(const char *path, const char *mode);
 
