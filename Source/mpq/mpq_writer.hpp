@@ -39,8 +39,14 @@ public:
 	void RenameFile(std::string_view name, std::string_view newName);
 
 private:
+	/** Releases the writer without writing anything, leaving the existing archive untouched. */
+	void Discard();
+
+	/** Path of the archive. Only replaced once the new version has been fully written. */
 	std::string path_;
+	/** Path of the temporary file the new version of the archive is written to. */
+	std::string tmpPath_;
 	mpqfs_writer_t *writer_ = nullptr;
 };
 
-} // namespace devilution
+} // namespace devilution
