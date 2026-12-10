@@ -3,8 +3,8 @@ include(functions/FetchContent_ExcludeFromAll_backport)
 include(FetchContent)
 
 FetchContent_Declare_ExcludeFromAll(mpqfs
-    URL https://github.com/diasurgical/mpqfs/archive/1dc2407a9cd97eb7aaf8a0c184c70436871b7e5a.tar.gz
-    URL_HASH MD5=df58160d1bed8a6f41bb5f1d58520611
+    URL https://github.com/diasurgical/mpqfs/archive/60477178e12f42367093bed987430a71e780319a.tar.gz
+    URL_HASH MD5=0ad4e426b3ab6f4647270a4827d5af5e
 )
 FetchContent_MakeAvailable_ExcludeFromAll(mpqfs)
 

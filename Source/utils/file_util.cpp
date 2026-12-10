@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <limits>
 
@@ -45,6 +46,13 @@
 #ifndef DVL_HAS_FILESYSTEM
 #include <dirent.h>
 #endif
+#endif
+
+// Platforms where we know that `fsync` is available and does something useful.
+#if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__)
+#define DVL_HAS_FSYNC
+#include <fcntl.h>
+#include <unistd.h>
 #endif
 
 #if defined(__APPLE__) && DARWIN_MAJOR_VERSION >= 9
@@ -461,6 +469,163 @@ void CopyFileOverwrite(const char *from, const char *to)
 	}
 	std::fclose(infile);
 	std::fclose(outfile);
+#endif
+}
+
+namespace {
+
+/**
+ * @brief Moves a file, replacing the destination if the platform supports doing so in one step.
+ */
+bool TryMoveFile(const char *from, const char *to)
+{
+#ifdef DEVILUTIONX_WINDOWS_NO_WCHAR
+	// `MoveFileEx` is not available on all targets that use the ANSI API (e.g. Windows 9x).
+	// `MoveFile` fails if the destination exists.
+	if (::MoveFileA(from, to) == 0) {
+		LogError("Failed to move {} to {}: error code {}", from, to, ::GetLastError());
+		return false;
+	}
+	return true;
+#elif defined(_WIN32)
+	const auto fromUtf16 = ToWideChar(from);
+	const auto toUtf16 = ToWideChar(to);
+	if (fromUtf16 == nullptr || toUtf16 == nullptr) {
+		LogError("UTF-8 -> UTF-16 conversion error code {}", ::GetLastError());
+		return false;
+	}
+	if (::MoveFileExW(&fromUtf16[0], &toUtf16[0], MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) == 0) {
+		LogError("Failed to move {} to {}: error code {}", from, to, ::GetLastError());
+		return false;
+	}
+	return true;
+#elif defined(DVL_HAS_FILESYSTEM)
+	std::error_code error;
+	std::filesystem::rename(reinterpret_cast<const char8_t *>(from), reinterpret_cast<const char8_t *>(to), error);
+	if (error) {
+		LogError("Failed to move {} to {}: {}", from, to, error.message());
+		return false;
+	}
+	return true;
+#else
+	if (std::rename(from, to) != 0) {
+		LogError("Failed to move {} to {}: {}", from, to, std::strerror(errno));
+		return false;
+	}
+	return true;
+#endif
+}
+
+/**
+ * Replace the first character of the file name rather than adding to it to stay 8.3 compliant.
+ * The extension is left alone because it can be the only difference between two files,
+ * e.g. the saves of Diablo (.sv), Hellfire (.hsv), and mods.
+ */
+std::string GetMoveBackupPath(const char *path)
+{
+	std::string result = path;
+	const size_t sep = result.find_last_of("/\\");
+	const size_t nameBegin = sep == std::string::npos ? 0 : sep + 1;
+	if (nameBegin < result.size())
+		result[nameBegin] = '~';
+	return result;
+}
+
+} // namespace
+
+bool MoveFileOverwrite(const char *from, const char *to)
+{
+	if (!FileExists(from)) {
+		LogError("Failed to move {} to {}: source does not exist", from, to);
+		return false;
+	}
+#ifdef DEVILUTIONX_WINDOWS_NO_WCHAR
+	// Known to fail if the destination exists, so don't log an error for every overwrite.
+	const bool canReplace = !FileExists(to);
+#else
+	constexpr bool canReplace = true;
+#endif
+	if (canReplace && TryMoveFile(from, to))
+		return true;
+	if (!FileExists(to))
+		return false;
+
+	// Some platforms refuse to replace an existing file. Move it out of the way first,
+	// so that there is a complete file on disk at every point.
+	// See `RestoreInterruptedMove` for what happens if we get interrupted.
+	const std::string backup = GetMoveBackupPath(to);
+	RemoveFile(backup.c_str());
+	if (!TryMoveFile(to, backup.c_str()))
+		return false;
+	if (!TryMoveFile(from, to)) {
+		TryMoveFile(backup.c_str(), to);
+		return false;
+	}
+	RemoveFile(backup.c_str());
+	return true;
+}
+
+bool RestoreInterruptedMove(const char *path)
+{
+	const std::string backup = GetMoveBackupPath(path);
+	if (!FileExists(backup.c_str()) || FileExists(path))
+		return false;
+	LogWarn("Restoring {} from {}", path, backup);
+	return TryMoveFile(backup.c_str(), path);
+}
+
+/**
+ * @brief It first removes any backup, so that an interruption can't bring the file back.
+ */
+void RemoveFileAndBackup(const char *path)
+{
+	RemoveFile(GetMoveBackupPath(path).c_str());
+	RemoveFile(path);
+}
+
+bool SyncFile(const char *path)
+{
+#if defined(_WIN32) && !defined(NXDK)
+	// Other programs, such as virus scanners, may have the file open.
+	constexpr DWORD shareMode = FILE_SHARE_READ | FILE_SHARE_WRITE;
+#ifdef DEVILUTIONX_WINDOWS_NO_WCHAR
+	HANDLE file = ::CreateFileA(path, GENERIC_WRITE, shareMode, nullptr, OPEN_EXISTING, 0, nullptr);
+#else
+	const auto pathUtf16 = ToWideChar(path);
+	if (pathUtf16 == nullptr) {
+		LogError("UTF-8 -> UTF-16 conversion error code {}", ::GetLastError());
+		return false;
+	}
+	HANDLE file = ::CreateFileW(&pathUtf16[0], GENERIC_WRITE, shareMode, nullptr, OPEN_EXISTING, 0, nullptr);
+#endif
+	if (file == INVALID_HANDLE_VALUE) {
+		LogError("Failed to open {} for flushing: error code {}", path, ::GetLastError());
+		return false;
+	}
+	const bool ok = ::FlushFileBuffers(file) != 0;
+	if (!ok)
+		LogError("Failed to flush {}: error code {}", path, ::GetLastError());
+	::CloseHandle(file);
+	return ok;
+#elif defined(DVL_HAS_FSYNC)
+	const int fd = ::open(path, O_RDWR);
+	if (fd == -1) {
+		LogError("Failed to open {} for flushing: {}", path, std::strerror(errno));
+		return false;
+	}
+	bool ok = false;
+#ifdef F_FULLFSYNC
+	// On Apple platforms, `fsync` does not flush the drive's own cache.
+	ok = ::fcntl(fd, F_FULLFSYNC) != -1;
+#endif
+	// Some filesystems do not support flushing, which is not a failure to write the file.
+	ok = ok || ::fsync(fd) == 0 || errno == EINVAL || errno == ENOTSUP || errno == ENOSYS;
+	if (!ok)
+		LogError("Failed to flush {}: {}", path, std::strerror(errno));
+	::close(fd);
+	return ok;
+#else
+	return true;
 #endif
 }
 

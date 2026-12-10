@@ -12,14 +12,20 @@
  * pixel positions, or widget layout.
  */
 
+#include <cstdio>
+#include <string>
+
 #include <gtest/gtest.h>
 
 #include "ui_test.hpp"
 
 #include "inv.h"
 #include "items.h"
+#include "pfile.h"
 #include "player.h"
 #include "qol/stash.h"
+#include "utils/file_util.h"
+#include "utils/paths.h"
 
 namespace devilution {
 namespace {
@@ -97,6 +103,39 @@ protected:
 		}
 	}
 };
+
+// ---------------------------------------------------------------------------
+// Saving
+// ---------------------------------------------------------------------------
+
+#ifndef UNPACKED_SAVES
+TEST_F(StashTest, FailedSaveKeepsStashDirty)
+{
+	const std::string oldPrefPath = paths::PrefPath();
+	paths::SetPrefPath(paths::BasePath());
+	const std::string stashPath = paths::PrefPath() + "stash.sv";
+	FILE *file = OpenFile(stashPath.c_str(), "wb");
+	ASSERT_NE(file, nullptr);
+	std::fputs("not an MPQ archive", file);
+	std::fclose(file);
+	pfile_consume_save_failure();
+
+	Stash.dirty = true;
+	EXPECT_FALSE(sfile_write_stash());
+	EXPECT_TRUE(Stash.dirty);
+	EXPECT_TRUE(pfile_consume_save_failure());
+	EXPECT_FALSE(pfile_consume_save_failure());
+
+	// The next save tries again.
+	RemoveFile(stashPath.c_str());
+	EXPECT_TRUE(sfile_write_stash());
+	EXPECT_FALSE(Stash.dirty);
+	EXPECT_FALSE(pfile_consume_save_failure());
+
+	RemoveFile(stashPath.c_str());
+	paths::SetPrefPath(oldPrefPath);
+}
+#endif
 
 // ---------------------------------------------------------------------------
 // AutoPlaceItemInStash
