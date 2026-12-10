@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: DevilutionX\n"
-"POT-Creation-Date: 2026-12-10 08:53+0800\n"
+"POT-Creation-Date: 2026-12-10 12:34+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Tytannial <Tytannial@outlook.com>\n"
 "Language-Team: Emiliano Augusto Gonzalez\n"
@@ -112,7 +112,7 @@ msgstr "音效​设计"
 
 #: Source/DiabloUI/credits_lines.cpp:85
 msgid "Cinematic Music & Sound"
-msgstr "电影​音乐​与​声音"
+msgstr "电影​音乐​与​音效"
 
 #: Source/DiabloUI/credits_lines.cpp:88
 msgid "Voice Production, Direction & Casting"
@@ -940,7 +940,7 @@ msgstr "可​用​命令​："
 #: Source/control/control_chat_commands.cpp:45
 #: Source/control/control_chat_commands.cpp:267
 msgid "Command "
-msgstr "命令"
+msgstr "命令 "
 
 #: Source/control/control_chat_commands.cpp:45
 #: Source/control/control_chat_commands.cpp:267
@@ -1109,7 +1109,7 @@ msgstr "法术​：​{:s}"
 
 #: Source/control/control_infobox.cpp:362 Source/panels/spell_list.cpp:164
 msgid "Spell Level 0 - Unusable"
-msgstr "法术​等级 0 - 无法​使用"
+msgstr "法术​等级 0​：​无法​使用"
 
 #: Source/control/control_infobox.cpp:362 Source/panels/spell_list.cpp:166
 #, c++-format
@@ -1242,7 +1242,7 @@ msgstr "城镇​传送门"
 #: Source/cursor.cpp:676
 #, c++-format
 msgid "from {:s}"
-msgstr "从​{:s}"
+msgstr "来自​{:s}"
 
 #: Source/cursor.cpp:689
 msgid "Portal to"
@@ -1540,7 +1540,7 @@ msgstr "永久​显示​/​隐藏​地面​上​的​物品。"
 
 #: Source/diablo.cpp:2030 Source/diablo.cpp:2463
 msgid "Toggle automap"
-msgstr "开关​自动​地图"
+msgstr "切换​自动​地图"
 
 #: Source/diablo.cpp:2031 Source/diablo.cpp:2464
 msgid "Toggles if automap is displayed."
@@ -1795,11 +1795,11 @@ msgstr "按​住​以​防止​角色​移动。"
 
 #: Source/diablo.cpp:2389
 msgid "Toggle stand ground"
-msgstr "启用​站​定"
+msgstr "切换站​定"
 
 #: Source/diablo.cpp:2390
 msgid "Toggle whether the player moves."
-msgstr "开关​角色​是否​可​移动。"
+msgstr "切换​角色​是否​可​移动。"
 
 #: Source/diablo.cpp:2469
 msgid "Automap Move Up"
@@ -1948,27 +1948,27 @@ msgstr "保存​中​…​…"
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:80
 msgid "Some are weakened as one grows strong"
-msgstr "一​种​力量​变强​的​背后​潜藏​着​其他​力量​的​衰弱"
+msgstr "一​种​力量​变强​的​背后​潜藏​着​其他​力量​的​衰弱。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:81
 msgid "New strength is forged through destruction"
-msgstr "毁灭​塑造​了​新​的​力量"
+msgstr "毁灭​塑造​了​新​的​力量。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:82
 msgid "Those who defend seldom attack"
-msgstr "专注​防御​意味​着​放弃​进攻"
+msgstr "专注​防御​意味​着​放弃​进攻。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:83
 msgid "The sword of justice is swift and sharp"
-msgstr "正义​之​剑​迅捷​而​锋利"
+msgstr "正义​之​剑​迅捷​而​锋利。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:84
 msgid "While the spirit is vigilant the body thrives"
-msgstr "君子​终日​乾乾夕惕若厉无咎"
+msgstr "君子​终日​乾乾，夕惕若厉，无咎。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:85
@@ -1978,17 +1978,17 @@ msgstr "重新​凝聚​的​法力​焕然一新。"
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:86
 msgid "Time cannot diminish the power of steel"
-msgstr "时间​也​无法​削弱​钢铁​之​力"
+msgstr "时间​也​无法​削弱​钢铁​之​力。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:87
 msgid "Magic is not always what it seems to be"
-msgstr "魔法​并不​总是​看​起来​的​那样"
+msgstr "魔法​并不​总是​看​起来​的​那样。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:88
 msgid "What once was opened now is closed"
-msgstr "曾经​开启​的，如今​却​关上​了"
+msgstr "曾经​开启​的，如今​却​关上​了。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:89
@@ -2008,37 +2008,37 @@ msgstr "无法​把握​之​物，亦​无从​伤害。"
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:92
 msgid "Crimson and Azure become as the sun"
-msgstr "深​红​和​湛蓝化​作​太阳"
+msgstr "深​红​和​湛蓝化​作​太阳。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:93
 msgid "Knowledge and wisdom at the cost of self"
-msgstr "以​牺牲​自我​为​代价​的​知识​和​智慧"
+msgstr "以​牺牲​自我​为​代价​的​知识​和​智慧。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:94
 msgid "Drink and be refreshed"
-msgstr "一饮而尽，酣畅​淋漓"
+msgstr "一饮而尽，酣畅​淋漓。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:95
 msgid "Wherever you go, there you are"
-msgstr "身​在，心​在"
+msgstr "身​在，心​在。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:96
 msgid "Energy comes at the cost of wisdom"
-msgstr "能量​是​以​智慧​为​代价​的"
+msgstr "能量​是​以​智慧​为​代价​的。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:97
 msgid "Riches abound when least expected"
-msgstr "无​心​插柳柳​成荫"
+msgstr "无​心​插柳柳​成荫。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:98
 msgid "Where avarice fails, patience gains reward"
-msgstr "贪​婪​无果​之​处，耐心​终​得​回报"
+msgstr "贪​婪​无果​之​处，耐心​终得​回报。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:99
@@ -2048,22 +2048,22 @@ msgstr "被​仁慈​的​同伴​祝福！"
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:100
 msgid "The hands of men may be guided by fate"
-msgstr "凡​人​之​手，或​为​命运​所​引"
+msgstr "凡​人​之​手，或​为​命运​所​引。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:101
 msgid "Strength is bolstered by heavenly faith"
-msgstr "天行健​君子​以​自强不息"
+msgstr "天行健，君子​以​自强不息。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:102
 msgid "The essence of life flows from within"
-msgstr "生命​的​本质​来自​内在"
+msgstr "生命​的​本质​来自​内在。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:103
 msgid "The way is made clear when viewed from above"
-msgstr "当局​者迷，旁观者​清"
+msgstr "当局​者迷，旁观者​清。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:104
@@ -2073,7 +2073,7 @@ msgstr "救​赎​以​智慧​为​代价。"
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:105
 msgid "Mysteries are revealed in the light of reason"
-msgstr "神秘​将​在​理性​之​光​中​显现"
+msgstr "神秘​将​在​理性​之​光​中​显现。"
 
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:106
@@ -2083,7 +2083,7 @@ msgstr "最后者，亦​可能​居首。"
 #. TRANSLATORS: Shrine Text. Keep atmospheric. :)
 #: Source/diablo_msg.cpp:107
 msgid "Generosity brings its own rewards"
-msgstr "慷慨​自​有​回报"
+msgstr "慷慨​自​有​回报。"
 
 #: Source/diablo_msg.cpp:108
 msgid "You must be at least level 8 to use this."
@@ -2406,7 +2406,7 @@ msgstr "Tab​：​显示​自动​地图"
 
 #: Source/help.cpp:33
 msgid "Space: Hide all info screens"
-msgstr "空格​：​隐藏​所有​信息​栏"
+msgstr "空格​：​隐藏​所有​信息界面"
 
 #: Source/help.cpp:34
 msgid "S: Open Speedbook"
@@ -2670,13 +2670,13 @@ msgstr "{1}{0}"
 #, c++-format
 msgctxt "spell"
 msgid "{0} {1} of {2}"
-msgstr "{2}{0}{1}"
+msgstr "{0}{2}{1}"
 
 #. TRANSLATORS: Constructs item names. Format: {Prefix} {Item} of {Suffix}. Example: King's Long Sword of the Whale
 #: Source/items.cpp:1186
 #, c++-format
 msgid "{0} {1} of {2}"
-msgstr "{2}{0}{1}"
+msgstr "{0}{2}{1}"
 
 #. TRANSLATORS: Constructs item names. Format: {Prefix} {Item}. Example: King's Long Sword
 #: Source/items.cpp:1190
@@ -3417,7 +3417,7 @@ msgstr "下​到​蜂巢"
 
 #: Source/levels/trigs.cpp:388
 msgid "Down to Crypt"
-msgstr "下​到​地​穴"
+msgstr "下​到​墓穴"
 
 #: Source/levels/trigs.cpp:403 Source/levels/trigs.cpp:438
 #: Source/levels/trigs.cpp:484 Source/levels/trigs.cpp:536
@@ -3648,7 +3648,7 @@ msgstr "三​魔之​缚"
 #. TRANSLATORS: Book Title
 #: Source/objects.cpp:94
 msgid "The Realms Beyond"
-msgstr "超越​的​王国"
+msgstr "彼岸​诸界"
 
 #. TRANSLATORS: Book Title
 #: Source/objects.cpp:95
@@ -3717,7 +3717,7 @@ msgstr "封死​的​门"
 
 #: Source/objects.cpp:3865
 msgid "Ancient Tome"
-msgstr "古​书​卷"
+msgstr "古代​之​书"
 
 #: Source/objects.cpp:3867
 msgid "Book of Vileness"
@@ -4202,7 +4202,7 @@ msgstr "当​启用​时，游戏​会​在​失去​焦点​时​暂停
 
 #: Source/options.cpp:889
 msgid "Enable Little Girl quest."
-msgstr "启动​小​女孩​任务。"
+msgstr "启用​小​女孩​任务。"
 
 #: Source/options.cpp:890
 msgid ""
@@ -4369,7 +4369,7 @@ msgstr "启用​后​显示​地上​物品​的​标签。"
 
 #: Source/options.cpp:919
 msgid "Refill belt from inventory when belt item is consumed."
-msgstr "腰​带​中​的​物品​用完​后，会​自动​从​背包​补充。"
+msgstr "腰​带​中​的​物品​用完​后，会​自动​从​物品栏​补充。"
 
 #: Source/options.cpp:920
 msgid ""
@@ -4440,7 +4440,7 @@ msgstr "手​柄"
 
 #: Source/options.cpp:984
 msgid "Controller Settings"
-msgstr "控制器​设置"
+msgstr "手柄​设置"
 
 #: Source/options.cpp:993
 msgid "Network"
@@ -4476,7 +4476,7 @@ msgstr "键位​映射"
 
 #: Source/options.cpp:1151
 msgid "Keymapping Settings"
-msgstr "键​鼠​键位​映射​设置"
+msgstr "键位​映射​设置"
 
 #: Source/options.cpp:1371
 msgid "Padmapping"
@@ -10881,7 +10881,8 @@ msgstr ""
 msgid ""
 "I really don't have time to discuss some map you are looking for.  I have "
 "many sick people that require my help and yours as well."
-msgstr "我​真​没​空​讨论​你​在​找​的​什么​地图。我​有​很多​病人​需要​照顾，你​也​一样​忙​得​很。"
+msgstr ""
+"我​真​没​空​讨论​你​在​找​的​什么​地图。我​有​很多​病人​需要​照顾，他们​也​需要​你​的​帮助。"
 
 #: Source/translation_dummy.cpp:950
 msgid ""
@@ -11172,7 +11173,8 @@ msgid ""
 "Oh, I could use your help, but perhaps after you've saved the catacombs from "
 "the desecration of those beasts."
 msgstr ""
-"哦，我​确实​需要​你​帮忙，不过​也许​等​你​从​那些​野兽​的​亵渎​中​救出​地下​墓穴​之后​再​说​吧。"
+"哦，我​确实​需要​你​帮忙，不过​也许​等​你​把​地下​墓穴​从​那些​野兽​的​亵渎​中​解救​出来​之后​再​"
+"说​吧。"
 
 #: Source/translation_dummy.cpp:981
 msgid ""
@@ -11311,7 +11313,7 @@ msgstr ""
 "无论​谁​寻得​这​卷​书，都​肩负​着​阻止​藏于​这些​墙​内​那​恶魔​造物​的​使命。我​的​时日​已​尽。即"
 "便​此刻，它​那​地狱​般​的​爪牙​仍​在​抓挠​着​我​藏身​的​那扇​脆弱​之​门。\n"
 " \n"
-"​我​已​用​奥术​魔法​让​这​恶魔步履蹒跚，并​将​其​封于​高墙​之内，但​我​担心​这​远远​不​够。\n"
+"​我​已​用​奥术​魔法​束缚​了​这​恶魔，并​将​其​封于​高墙​之内，但​我​担心​这​还​远远​不​够。\n"
 " \n"
 "​我​三​本​魔法​书​中​记载​的​法术，将​为​你​开启​通往​它​领域​的​庇护​之门​——​但​唯有​按​正确​顺序​施"
 "放方​可。入口处​的​杠杆​会​解除​屏障、释放​恶魔​；​切勿​触碰！只​可​用​这些​法术​进入，否则​"
