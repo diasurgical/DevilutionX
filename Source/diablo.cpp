@@ -126,6 +126,7 @@
 #include "utils/sdl_thread.h"
 #include "utils/status_macros.hpp"
 #include "utils/str_cat.hpp"
+#include "utils/ui_fwd.h"
 #include "utils/utf8.hpp"
 
 #ifndef USE_SDL1
@@ -892,6 +893,9 @@ void RunGameLoop(interface_mode uMsg)
 {
 	demo::NotifyGameLoopStart();
 
+	// Forget about failures from a previous game.
+	pfile_consume_save_failure();
+
 	nthread_ignore_mutex(true);
 	StartGame(uMsg);
 	assert(HeadlessMode || ghMainWnd);
@@ -944,6 +948,9 @@ void RunGameLoop(interface_mode uMsg)
 		if (!gbRunGame)
 			break;
 
+		if (pfile_consume_save_failure())
+			InitDiabloMsg(EMSG_SAVE_FAILED);
+
 		bool drawGame = true;
 		bool processInput = true;
 		const bool runGameLoop = demo::IsRunning() ? demo::GetRunGameLoop(drawGame, processInput) : nthread_has_500ms_passed(&drawGame);
@@ -978,9 +985,11 @@ void RunGameLoop(interface_mode uMsg)
 
 	demo::NotifyGameLoopEnd();
 
+	bool saved = true;
 	if (gbIsMultiplayer) {
-		pfile_write_hero(/*writeGameData=*/false);
-		sfile_write_stash();
+		const bool heroSaved = pfile_write_hero(/*writeGameData=*/false);
+		const bool stashSaved = sfile_write_stash();
+		saved = heroSaved && stashSaved;
 	}
 
 	PaletteFadeOut(8);
@@ -991,6 +1000,9 @@ void RunGameLoop(interface_mode uMsg)
 	previousHandler = SetEventHandler(previousHandler);
 	assert(HeadlessMode || previousHandler == GameEventHandler);
 	FreeGame();
+
+	if (!saved && !HeadlessMode)
+		UiErrorOkDialog(PROJECT_NAME, _("Unable to save the game."));
 
 	if (cineflag) {
 		cineflag = false;
