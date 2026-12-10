@@ -3628,7 +3628,7 @@ msgstr "原罪​的​代价​即​是​战争"
 #. TRANSLATORS: Book Title
 #: Source/objects.cpp:90
 msgid "The Tale of the Horadrim"
-msgstr "赫拉迪姆​的​故事"
+msgstr "赫拉迪姆​传说"
 
 #. TRANSLATORS: Book Title
 #: Source/objects.cpp:91
@@ -3643,7 +3643,7 @@ msgstr "原罪​之​战"
 #. TRANSLATORS: Book Title
 #: Source/objects.cpp:93
 msgid "The Binding of the Three"
-msgstr "三​大​魔神​之​缚"
+msgstr "三​魔之​缚"
 
 #. TRANSLATORS: Book Title
 #: Source/objects.cpp:94
@@ -3658,7 +3658,7 @@ msgstr "三​大​魔神​传说"
 #. TRANSLATORS: Book Title
 #: Source/objects.cpp:96
 msgid "The Black King"
-msgstr "黑色​国王"
+msgstr "黑暗​国王"
 
 #. TRANSLATORS: Book Title
 #: Source/objects.cpp:97
@@ -3791,7 +3791,7 @@ msgstr "无​头​尸"
 
 #: Source/objects.cpp:3914
 msgid "Book of the Blind"
-msgstr "目盲​之​书"
+msgstr "盲者​之​书"
 
 #: Source/objects.cpp:3916
 msgid "Book of Blood"
@@ -8399,9 +8399,9 @@ msgid ""
 "cap was left in one of the rooms by a magician who stayed here some time "
 "ago. Perhaps it may be of some value to you."
 msgstr ""
-"哦，你​其实​不​必​专程​把​招牌​送​回来​——​不过​倒​也​省​了​我​重​做​一​块​的​开销。好​吧，让​我​想"
-"想，该​拿​什么​来​酬谢​你​呢？嗯，我​看看​…​…​啊，有​了！这​顶​帽子​是​很​久​以前​一​位​住店​的​魔"
-"法​师​落​在​房间​里​的，兴许​对​你​有些​用处。"
+"噢，你​大可​不​必​专门​跑​一​趟​把​招牌​送​回来​的。不过，这​确实​帮​我​省​了​一​笔​重​做​招牌​的​"
+"钱。让​我​想想，我​该​给​你​点​什么​作为​谢礼​呢？嗯，我​看看​…​…​啊，有​了！这​顶​帽子​是​很​久​"
+"以前​一​位​住店​的​魔法​师​落​在​房间​里​的，兴许​对​你​有些​用处。"
 
 #: Source/translation_dummy.cpp:716
 msgid ""
@@ -8409,8 +8409,9 @@ msgid ""
 "- is nothing sacred? I hope that Ogden and Garda are all right. I suppose "
 "that they would come to see me if they were hurt..."
 msgstr ""
-"我​的​天哪，恶魔们​晚上​在​村子​里​到处​乱​跑，掠夺​我们​的​家园​——​难道​没有​什么​神圣​的​东西​"
-"吗？我​希望​奥格登​和​加尔达​没​事。我​想​如果​他们​受伤​了​他们​会​来​看​我​的​…​…"
+"我​的​天哪，恶魔夜​里​居然​在​村子​里​乱窜，还​洗劫​我们​的​家园​——​难道​这​世上​就​没有​什么​东"
+"西​是​不​可​侵犯​的​吗？希望​奥格登​和​加尔达​安然​无恙。如果​他们​受​了​伤，应该​会​来​找​我​医"
+"治​的​…​…"
 
 #: Source/translation_dummy.cpp:717
 msgid ""
@@ -8418,8 +8419,8 @@ msgid ""
 "right through the whole thing. Thank the Light that those monsters didn't "
 "attack the inn."
 msgstr ""
-"天​哪！招牌​原来​跑​那儿​去​了？我​和​祖母​一定​是​从头到​尾​睡死​了​过去。感谢​圣光，那些​怪"
-"物​没有​袭击​酒馆。"
+"天​哪！原来​招牌​是​这么​丢​的？我​和​祖母​当时​肯定​睡​得​太​死​了，居然​什么​都​没​听见。感谢​"
+"圣光，那些​怪物​没有​袭击​酒馆。"
 
 #: Source/translation_dummy.cpp:718
 msgid ""
@@ -8428,7 +8429,7 @@ msgid ""
 " \n"
 "Demons are concerned with ripping out your heart, not your signpost."
 msgstr ""
-"你​说​恶魔​偷​了​奥格登​的​招牌？这​可​不​像​我​所​听说​——​或​亲眼​见识​过​的​那些​暴行。\n"
+"你​说​恶魔​偷​了​奥格登​的​招牌？这​可​不​像​我​听​说​过​——​或者​亲眼​见​过​的​那些​恶行。\n"
 " \n"
 "​恶魔​关心​的​是​把​你​的​心​掏​出来，而​不​是​偷​你​的​招牌。"
 
@@ -8439,9 +8440,9 @@ msgid ""
 "new sign with some pretty drawing on it. Maybe a nice mug of ale or a piece "
 "of cheese..."
 msgstr ""
-"你​知道​我​怎么​想​吗？有​人​偷​了​那​块​招牌，他们​肯定​会​狮子​大​开口。如果​我​是​奥格登​…​…​我​"
-"不​是，但​如果​我​是​…​…​我​倒​想​直接​买​块​新​招牌，画上​好看​的​图案。画​一​大杯​麦芽酒，或者​"
-"一​块​奶酪​…​…"
+"你​知道​我​是​怎么​想​的​吗？肯定​有​人​把​招牌​顺走​了，打算​狠狠​敲上​一​笔。我​要​是​奥格登​…​…​"
+"我​肯定​不​是​他，但​我​要是​的话​…​…​我​就​干脆​买​块​新​招牌，上面​画点​好看​的。比如​一​大​杯​麦"
+"芽酒​——​喔，或者​一​块​奶酪​…​…"
 
 #: Source/translation_dummy.cpp:720
 msgid ""
@@ -8449,7 +8450,7 @@ msgid ""
 " \n"
 "Never let their erratic actions confuse you, as that too may be their plan."
 msgstr ""
-"凡​人​永远​无法​真正​理解​恶魔​的​思维。\n"
+"凡人​是​永远​无法​揣度​恶魔​心思​的。\n"
 " \n"
 "​不​要​被​它们​反复​无常​的​行径​迷惑，这​或许​正​是​它们​的​诡计​所在。"
 
@@ -8461,7 +8462,7 @@ msgid ""
 "Look, I got over simple sign stealing months ago. You can't turn a profit on "
 "a piece of wood."
 msgstr ""
-"什么​——​他​在​说​我​偷​的​吗？照​这​说法，我​看​格里斯沃尔德​也​是​跟​他​一​伙​的。\n"
+"什么？他​是​说​我​偷​的​吗？我​猜格里斯沃尔德​肯定​也​跟​他​串通一气。\n"
 " \n"
 "​听​着，偷​招牌​这​种​小​把​戏​我​几​个​月​前​就​看​不​上​了。一​块​破木牌​赚​不​了​钱。"
 
@@ -8480,7 +8481,7 @@ msgstr "你​杀大丑怪，拿​魔旗。你​给​我，不然​…​…
 
 #: Source/translation_dummy.cpp:724
 msgid "You give! Yes, good! Go now, we strong. We kill all with big Magic!"
-msgstr "你​交​了！好，很​好！走​人​吧，我们​现在​强​了。我们​用​大​魔法​杀光​所有​人！"
+msgstr "给​我！对，很​好！快滚​吧，我们​变强​了。我们​要​用​大​魔法​杀光​所有​人！"
 
 #: Source/translation_dummy.cpp:725
 msgid ""
@@ -8627,8 +8628,8 @@ msgid ""
 "Abandon your foolish quest. All that awaits you is the wrath of my Master! "
 "You are too late to save the child. Now you will join him in Hell!"
 msgstr ""
-"放弃​你​那​愚蠢​的​使命​吧！等待​你​的​只​有​我​主人​的​怒火！你​来​得​太​晚​了，那​孩子​已经​没​救​"
-"了。现在，和​他​一起​下​地狱​去​吧！"
+"省​省​你​那​愚​不可及​的​任务​吧！等待​你​的​只​有​我​主人​的​怒火。你​来​晚​了​一​步，已经​救​不​了​"
+"那​个​小鬼​了。现在，乖乖​下​地狱​…​…​去​陪​他​吧！"
 
 #: Source/translation_dummy.cpp:736
 msgid ""
@@ -8806,17 +8807,18 @@ msgid ""
 "for what lay within the cold earth... Lazarus abandoned them down there - "
 "left in the clutches of unspeakable horrors - to die."
 msgstr ""
-"看来​是​大主教​拉扎鲁斯​煽动​了​许多镇​民​进入​迷宫，去​寻找​国王​失踪​的​儿子。他​利用​他们​"
-"的​恐惧，将​他们​煽动​成​一​群​狂乱​的​暴民。没有​人​对​冰冷​地底​等待​着​他们​的​一切​有所​准备​…​"
-"…​拉扎鲁斯​把​他们​抛弃​在​下面，任​他们​被困​在​难以​言表​的​恐怖​之中，慢慢​等​死。"
+"看来​是​大主教​拉扎鲁斯​蛊惑​了​镇​上​的​居民，让​他们​冒险​深入​迷宫，去​寻找​国王​失踪​的​儿"
+"子。他​利用​他们​的​恐惧，将​他们​煽动​成​一​群​狂乱​的​暴民。没有​人​对​冰冷​地底​等待​着​他们​"
+"的​一切​有所​准备​…​…​拉扎鲁斯​把​他们​抛弃​在​下面，任​他们​被困​在​难以​言表​的​恐怖​之中，慢"
+"慢​等​死。"
 
 #: Source/translation_dummy.cpp:755
 msgid ""
 "Yes, Farnham has mumbled something about a hulking brute who wielded a "
 "fierce weapon. I believe he called him a butcher."
 msgstr ""
-"是​的，法恩汉​曾经​含糊​地​提到​过​一​个​身形​庞大​的​畜生，挥舞​着​可怕​的​武器。我​敢​肯定​他​"
-"管​那​东西​叫​“​屠夫​”。"
+"没错，法恩汉​确实​嘟囔​过，说​有​个​挥舞​着​凶残​武器​的​魁梧​巨汉。我​记得​他​管​那​怪物​叫​“​屠"
+"夫​”。"
 
 #: Source/translation_dummy.cpp:756
 msgid ""
@@ -8869,8 +8871,8 @@ msgid ""
 "others. You have seen his handiwork in the drunkard Farnham. His destruction "
 "will do much to ensure the safety of this village."
 msgstr ""
-"“​屠夫​”​是​个​以​他人​痛苦​折磨​为乐​的​虐待​狂。你​已经​在​那​个​醉鬼法恩汉​身​上​看到​了​他​的​手"
-"笔。除掉​他，将​能​大大​保障​这​个​村子​的​安全。"
+"屠夫​是​个​以​折磨​他人、散布​痛苦​为乐​的​嗜​血​怪物。你​已经​在​醉汉法恩汉​身​上​见识​过​他​的​"
+"残忍​手段​了。除掉​他，这​个​村子​才​能​重获​安宁。"
 
 #: Source/translation_dummy.cpp:761
 msgid ""
@@ -8893,9 +8895,9 @@ msgid ""
 "killed by a demon he called the Butcher. Avenge us! Find this Butcher and "
 "slay him so that our souls may finally rest..."
 msgstr ""
-"请​听​我​说​…​…​大主教​拉扎鲁斯，是​他​领​我们​来​这里​找​失踪​的​王子​的。那​个​混蛋​把​我们​骗进​"
-"了​陷阱！现在​所有​人​都​死​了​…​…​被​一​个​他​叫做​“​屠夫​”​的​恶魔杀​的​…​…​为​我们​报仇！找到​那​个​"
-"屠夫，杀​了​他，让​我们​的​灵魂​终于​能够​安息​…​…"
+"求​求​你，听​我​说。大主教​拉扎鲁斯，他​带​我们​下​到​这里​寻找​失踪​的​王子。那​个​混蛋​把​我"
+"们​骗进​了​陷阱！现在​所有​人​都​死​了​…​…​全​被​一​个​叫​“​屠夫​”​的​恶魔​杀死​了。为​我们​报仇！找"
+"到​那​个​屠夫，宰​了​他，让​我们​的​灵魂​得到​安息​吧​…​…"
 
 #: Source/translation_dummy.cpp:763
 msgid ""
