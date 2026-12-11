@@ -139,5 +139,31 @@ TEST_F(LuaEventsTest, CancelledItemUseDoesNotConsumeTheItem)
 	EXPECT_EQ(player._pNumInv, 0);
 }
 
+TEST_F(LuaEventsTest, OnPlayerDeathIsNotCancelledWithoutHandlers)
+{
+	EXPECT_FALSE(lua::OnPlayerDeath(MyPlayer, 0));
+}
+
+TEST_F(LuaEventsTest, OnPlayerDeathIsCancelledIfAnyHandlerReturnsTrue)
+{
+	const sol::table state = RunLua(R"lua(
+		local events = require("devilutionx.events")
+		local state = { calls = 0, reason = -1 }
+		events.OnPlayerDeath.add(function(player, deathReason)
+			state.reason = deathReason
+			return deathReason == 1
+		end)
+		events.OnPlayerDeath.add(function(player, deathReason) state.calls = state.calls + 1 end)
+		return state
+	)lua");
+
+	EXPECT_FALSE(lua::OnPlayerDeath(MyPlayer, 0));
+	EXPECT_EQ(state.get<int>("reason"), 0);
+	EXPECT_TRUE(lua::OnPlayerDeath(MyPlayer, 1));
+	EXPECT_EQ(state.get<int>("reason"), 1);
+	// Every handler runs, even after one has cancelled.
+	EXPECT_EQ(state.get<int>("calls"), 2);
+}
+
 } // namespace
 } // namespace devilution

@@ -98,6 +98,11 @@ bool OnItemUse(const Player *player, const Item *item)
 	return CallLuaEventReturn(false, "OnItemUse", player, item);
 }
 
+bool OnPlayerDeath(const Player *player, int deathReason)
+{
+	return CallLuaEventReturn(false, "OnPlayerDeath", player, deathReason);
+}
+
 void LoadModsComplete()
 {
 	CallLuaEvent("LoadModsComplete");
