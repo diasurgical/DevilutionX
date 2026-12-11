@@ -473,9 +473,8 @@ msgid "Client-Server (TCP)"
 msgstr "Client-Serveur (TCP)"
 
 #: Source/DiabloUI/multi/selconn.cpp:27
-#, fuzzy
 msgid "Offline"
-msgstr "Rebouclage (Loopback)"
+msgstr "Hors ligne"
 
 #: Source/DiabloUI/multi/selconn.cpp:68 Source/DiabloUI/multi/selgame.cpp:662
 #: Source/DiabloUI/multi/selgame.cpp:688
@@ -803,10 +802,8 @@ msgid "No"
 msgstr "Non"
 
 #: Source/DiabloUI/settingsmenu.cpp:162
-#, fuzzy
-#| msgid "Press any key to change."
 msgid "Press gamepad buttons to change."
-msgstr "Pressez une touche pour changer."
+msgstr "Appuyez sur les boutons de la manette pour changer."
 
 #: Source/DiabloUI/settingsmenu.cpp:439
 msgid "Bound key:"
@@ -822,11 +819,11 @@ msgstr "Désassigner la touche"
 
 #: Source/DiabloUI/settingsmenu.cpp:494
 msgid "Bound button combo:"
-msgstr ""
+msgstr "Combinaison de boutons associée :"
 
 #: Source/DiabloUI/settingsmenu.cpp:503
 msgid "Unbind button combo"
-msgstr ""
+msgstr "Dissocier la combinaison de boutons"
 
 #: Source/DiabloUI/settingsmenu.cpp:547 Source/gamemenu.cpp:73
 msgid "Previous Menu"
@@ -938,9 +935,8 @@ msgid "Game: "
 msgstr "Partie : "
 
 #: Source/automap.cpp:1424
-#, fuzzy
 msgid "Offline Game"
-msgstr "Rebouclage (Loopback)"
+msgstr "Partie hors ligne"
 
 #: Source/automap.cpp:1426
 msgid "Password: "
@@ -1011,110 +1007,95 @@ msgstr "Envoyer un Message"
 
 #: Source/control.cpp:622
 msgid "Available Commands:"
-msgstr ""
+msgstr "Commandes disponibles :"
 
 #: Source/control.cpp:630 Source/control.cpp:814
 msgid "Command "
-msgstr ""
+msgstr "Commande "
 
 #: Source/control.cpp:630 Source/control.cpp:814
 msgid " is unknown."
-msgstr ""
+msgstr " est inconnue."
 
 #: Source/control.cpp:633 Source/control.cpp:634
-#, fuzzy
-#| msgid "Description:"
 msgid "Description: "
-msgstr "Description:"
+msgstr "Description : "
 
 #: Source/control.cpp:633
-msgid ""
-"\n"
-"Parameters: No additional parameter needed."
-msgstr ""
+msgid "\nParameters: No additional parameter needed."
+msgstr "\nParamètres : aucun paramètre supplémentaire nécessaire."
 
 #: Source/control.cpp:634
-#, fuzzy
-#| msgid "Players: "
-msgid ""
-"\n"
-"Parameters: "
-msgstr "Joueurs : "
+msgid "\nParameters: "
+msgstr "\nParamètres : "
 
 #: Source/control.cpp:648 Source/control.cpp:680
 msgid "Arenas are only supported in multiplayer."
-msgstr ""
+msgstr "Les arènes ne sont disponibles qu'en multijoueur."
 
 #: Source/control.cpp:653
-#, fuzzy
-#| msgid "Are you sure you want to buy this item?"
 msgid "What arena do you want to visit?"
-msgstr "Voulez-vous vraiment acheter cet objet ?"
+msgstr "Quelle arène voulez-vous visiter ?"
 
 #: Source/control.cpp:661
 msgid "Invalid arena-number. Valid numbers are:"
-msgstr ""
+msgstr "Numéro d'arène invalide. Les numéros valides sont :"
 
 #: Source/control.cpp:667
 msgid "To enter a arena, you need to be in town or another arena."
-msgstr ""
+msgstr "Pour entrer dans une arène, vous devez être en ville ou dans une autre arène."
 
 #: Source/control.cpp:705
 msgid "Inspecting only supported in multiplayer."
-msgstr ""
+msgstr "L'inspection n'est disponible qu'en multijoueur."
 
 #: Source/control.cpp:710 Source/control.cpp:1001
 msgid "Stopped inspecting players."
-msgstr ""
+msgstr "Fin de l'inspection des joueurs."
 
 #: Source/control.cpp:725
 msgid "No players found with such a name"
-msgstr ""
+msgstr "Aucun joueur trouvé avec ce nom"
 
 #: Source/control.cpp:731
 msgid "Inspecting player: "
-msgstr ""
+msgstr "Inspection du joueur : "
 
 #: Source/control.cpp:800
 msgid "Prints help overview or help for a specific command."
-msgstr ""
+msgstr "Affiche l'aide générale ou l'aide d'une commande précise."
 
 #: Source/control.cpp:800
 msgid "[command]"
-msgstr ""
+msgstr "[commande]"
 
 #: Source/control.cpp:801
 msgid "Enter a PvP Arena."
-msgstr ""
+msgstr "Entrer dans une arène JcJ."
 
 #: Source/control.cpp:801
 msgid "<arena-number>"
-msgstr ""
+msgstr "<numéro-d'arène>"
 
 #: Source/control.cpp:802
 msgid "Gives Arena Potions."
-msgstr ""
+msgstr "Donne des potions d'arène."
 
 #: Source/control.cpp:802
-#, fuzzy
-#| msgid "Amber"
 msgid "<number>"
-msgstr "d'Ambre"
+msgstr "<nombre>"
 
 #: Source/control.cpp:803
 msgid "Inspects stats and equipment of another player."
-msgstr ""
+msgstr "Inspecte les statistiques et l'équipement d'un autre joueur."
 
 #: Source/control.cpp:803
-#, fuzzy
-#| msgctxt "monster"
-#| msgid "Flayed One"
 msgid "<player name>"
-msgstr "Écorché"
+msgstr "<nom du joueur>"
 
 #: Source/control.cpp:804
 msgid "Show seed infos for current level."
-msgstr ""
+msgstr "Affiche les informations de graine du niveau actuel."
 
 #: Source/control.cpp:1311
 msgid "Player friendly"
@@ -1203,10 +1184,8 @@ msgid "Hit Points {:d} of {:d}"
 msgstr "Dommages {:d} sur {:d}"
 
 #: Source/control.cpp:1525
-#, fuzzy
-#| msgid "Right-click to use"
 msgid "Right click to inspect"
-msgstr "Clic-droit pour utiliser"
+msgstr "Clic droit pour inspecter"
 
 #: Source/control.cpp:1573
 msgid "Level Up"
@@ -1214,30 +1193,30 @@ msgstr "Niveau Supérieur"
 
 #: Source/control.cpp:1687
 msgid "You have died"
-msgstr ""
+msgstr "Vous êtes mort"
 
 #: Source/control.cpp:1695
 msgid "ESC"
-msgstr ""
+msgstr "Échap"
 
 #: Source/control.cpp:1701
 msgid "Menu Button"
-msgstr ""
+msgstr "Bouton Menu"
 
 #: Source/control.cpp:1709
 #, c++-format
 msgid "Press {} to load last save."
-msgstr ""
+msgstr "Appuyez sur {} pour charger la dernière sauvegarde."
 
 #: Source/control.cpp:1711
 #, c++-format
 msgid "Press {} to return to Main Menu."
-msgstr ""
+msgstr "Appuyez sur {} pour retourner au menu principal."
 
 #: Source/control.cpp:1714
 #, c++-format
 msgid "Press {} to restart in town."
-msgstr ""
+msgstr "Appuyez sur {} pour recommencer en ville."
 
 #. TRANSLATORS: {:s} is a number with separators. Dialog is shown when splitting a stash of Gold.
 #: Source/control.cpp:1732
@@ -1270,42 +1249,39 @@ msgstr "level 15"
 
 #. TRANSLATORS: Error message when a data file is missing or corrupt. Arguments are {file name}
 #: Source/data/file.cpp:52
-#, fuzzy, c++-format
-#| msgid "Unable to load character"
+#, c++-format
 msgid "Unable to load data from file {0}"
-msgstr "Impossible de charger le personnage"
+msgstr "Impossible de charger les données du fichier {0}"
 
 #. TRANSLATORS: Error message when a data file is empty or only contains the header row. Arguments are {file name}
 #: Source/data/file.cpp:57
 #, c++-format
 msgid "{0} is incomplete, please check the file contents."
-msgstr ""
+msgstr "{0} est incomplet, veuillez vérifier le contenu du fichier."
 
 #. TRANSLATORS: Error message when a data file doesn't contain the expected columns. Arguments are {file name}
 #: Source/data/file.cpp:62
 #, c++-format
-msgid ""
-"Your {0} file doesn't have the expected columns, please make sure it matches "
-"the documented format."
-msgstr ""
+msgid "Your {0} file doesn't have the expected columns, please make sure it matches the documented format."
+msgstr "Votre fichier {0} n'a pas les colonnes attendues, veuillez vérifier qu'il respecte le format documenté."
 
 #. TRANSLATORS: Error message when parsing a data file and a text value is encountered when a number is expected. Arguments are {found value}, {column heading}, {file name}, {row/record number}, {column/field number}
 #: Source/data/file.cpp:77
 #, c++-format
 msgid "Non-numeric value {0} for {1} in {2} at row {3} and column {4}"
-msgstr ""
+msgstr "Valeur non numérique {0} pour {1} dans {2} à la ligne {3} et à la colonne {4}"
 
 #. TRANSLATORS: Error message when parsing a data file and we find a number larger than expected. Arguments are {found value}, {column heading}, {file name}, {row/record number}, {column/field number}
 #: Source/data/file.cpp:83
 #, c++-format
 msgid "Out of range value {0} for {1} in {2} at row {3} and column {4}"
-msgstr ""
+msgstr "Valeur hors limites {0} pour {1} dans {2} à la ligne {3} et à la colonne {4}"
 
 #. TRANSLATORS: Error message when we find an unrecognised value in a key column. Arguments are {found value}, {column heading}, {file name}, {row/record number}, {column/field number}
 #: Source/data/file.cpp:89
 #, c++-format
 msgid "Invalid value {0} for {1} in {2} at row {3} and column {4}"
-msgstr ""
+msgstr "Valeur invalide {0} pour {1} dans {2} à la ligne {3} et à la colonne {4}"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:989
@@ -1335,7 +1311,7 @@ msgstr "Spécifie l'emplacement de diablo.ini"
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:994
 msgid "Specify the language code (e.g. en or pt_BR)"
-msgstr ""
+msgstr "Indiquer le code de langue (p. ex. en ou pt_BR)"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:995
@@ -1355,7 +1331,7 @@ msgstr "Active les logs détaillés"
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:999
 msgid "Log to a file instead of stderr"
-msgstr ""
+msgstr "Écrire les journaux dans un fichier plutôt que sur stderr"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:1002
@@ -1404,7 +1380,7 @@ msgstr "Signalez les bogues sur https://github.com/diasurgical/devilutionX/"
 
 #: Source/diablo.cpp:1202
 msgid "Please update devilutionx.mpq and fonts.mpq to the latest version"
-msgstr ""
+msgstr "Veuillez mettre à jour devilutionx.mpq et fonts.mpq vers la dernière version"
 
 #: Source/diablo.cpp:1204
 msgid ""
@@ -1418,7 +1394,7 @@ msgstr ""
 
 #: Source/diablo.cpp:1208
 msgid "Please update fonts.mpq to the latest version"
-msgstr ""
+msgstr "Veuillez mettre à jour fonts.mpq vers la dernière version"
 
 #: Source/diablo.cpp:1551
 msgid "-- Network timeout --"
@@ -1455,40 +1431,36 @@ msgid "Hotkey for skill or spell."
 msgstr "Raccourci pour la compétence ou le sort."
 
 #: Source/diablo.cpp:1809
-#, fuzzy
-#| msgid "Previous Menu"
 msgid "Previous quick spell"
-msgstr "Menu Précédent"
+msgstr "Sort rapide précédent"
 
 #: Source/diablo.cpp:1810
 msgid "Selects the previous quick spell (cycles)."
-msgstr ""
+msgstr "Sélectionne le sort rapide précédent (en boucle)."
 
 #: Source/diablo.cpp:1817
-#, fuzzy
-#| msgid "Quick spell {}"
 msgid "Next quick spell"
-msgstr "Sort Rapide {}"
+msgstr "Sort rapide suivant"
 
 #: Source/diablo.cpp:1818
 msgid "Selects the next quick spell (cycles)."
-msgstr ""
+msgstr "Sélectionne le sort rapide suivant (en boucle)."
 
 #: Source/diablo.cpp:1825 Source/diablo.cpp:2238
 msgid "Use health potion"
-msgstr ""
+msgstr "Utiliser une potion de soin"
 
 #: Source/diablo.cpp:1826 Source/diablo.cpp:2239
 msgid "Use health potions from belt."
-msgstr ""
+msgstr "Utilise les potions de soin de la ceinture."
 
 #: Source/diablo.cpp:1833 Source/diablo.cpp:2246
 msgid "Use mana potion"
-msgstr ""
+msgstr "Utiliser une potion de mana"
 
 #: Source/diablo.cpp:1834 Source/diablo.cpp:2247
 msgid "Use mana potions from belt."
-msgstr ""
+msgstr "Utilise les potions de mana de la ceinture."
 
 #: Source/diablo.cpp:1841 Source/diablo.cpp:2294
 msgid "Speedbook"
@@ -1556,11 +1528,11 @@ msgstr "Active/Désactive l'affichage de la carte."
 
 #: Source/diablo.cpp:1903
 msgid "Cycle map type"
-msgstr ""
+msgstr "Changer le type de carte"
 
 #: Source/diablo.cpp:1904
 msgid "Opaque -> Transparent -> Minimap -> None"
-msgstr ""
+msgstr "Opaque -> Transparente -> Mini-carte -> Aucune"
 
 #: Source/diablo.cpp:1913 Source/diablo.cpp:2265
 msgid "Open Inventory screen."
@@ -1576,11 +1548,11 @@ msgstr "Ouvrir l'Écran du Personnage."
 
 #: Source/diablo.cpp:1928
 msgid "Party"
-msgstr ""
+msgstr "Groupe"
 
 #: Source/diablo.cpp:1929
 msgid "Open side Party panel."
-msgstr ""
+msgstr "Ouvre le panneau latéral du groupe."
 
 #: Source/diablo.cpp:1936 Source/diablo.cpp:2274
 msgid "Quest log"
@@ -1632,26 +1604,20 @@ msgid "Pauses the game."
 msgstr "Met le jeu en pause."
 
 #: Source/diablo.cpp:2004
-#, fuzzy
-#| msgid "Pause Game"
 msgid "Pause Game (Alternate)"
-msgstr "Mettre le jeu en pause"
+msgstr "Mettre le jeu en pause (alternative)"
 
 #: Source/diablo.cpp:2010 Source/diablo.cpp:2522
-#, fuzzy
-#| msgid "Increase screen brightness."
 msgid "Decrease Brightness"
-msgstr "Augmenter la Luminosité."
+msgstr "Diminuer la Luminosité"
 
 #: Source/diablo.cpp:2011 Source/diablo.cpp:2523
 msgid "Reduce screen brightness."
 msgstr "Réduire la Luminosité."
 
 #: Source/diablo.cpp:2018 Source/diablo.cpp:2530
-#, fuzzy
-#| msgid "Increase screen brightness."
 msgid "Increase Brightness"
-msgstr "Augmenter la Luminosité."
+msgstr "Augmenter la Luminosité"
 
 #: Source/diablo.cpp:2019 Source/diablo.cpp:2531
 msgid "Increase screen brightness."
@@ -1696,239 +1662,208 @@ msgid "Displays chat log."
 msgstr "Affiche l'historique des messages."
 
 #: Source/diablo.cpp:2063 Source/diablo.cpp:2567
-#, fuzzy
-#| msgid "Inventory"
 msgid "Sort Inventory"
-msgstr "Inventaire"
+msgstr "Trier l'inventaire"
 
 #: Source/diablo.cpp:2064 Source/diablo.cpp:2568
 msgid "Sorts the inventory."
-msgstr ""
+msgstr "Trie l'inventaire."
 
 #: Source/diablo.cpp:2072
 msgid "Console"
-msgstr ""
+msgstr "Console"
 
 #: Source/diablo.cpp:2073
 msgid "Opens Lua console."
-msgstr ""
+msgstr "Ouvre la console Lua."
 
 #: Source/diablo.cpp:2129
 msgid "Primary action"
-msgstr ""
+msgstr "Action principale"
 
 #: Source/diablo.cpp:2130
 msgid "Attack monsters, talk to towners, lift and place inventory items."
-msgstr ""
+msgstr "Attaquer les monstres, parler aux villageois, prendre et poser des objets de l'inventaire."
 
 #: Source/diablo.cpp:2144
-#, fuzzy
-#| msgid "Select Action"
 msgid "Secondary action"
-msgstr "Sélectionner l'Action"
+msgstr "Action secondaire"
 
 #: Source/diablo.cpp:2145
 msgid "Open chests, interact with doors, pick up items."
-msgstr ""
+msgstr "Ouvrir les coffres, interagir avec les portes, ramasser les objets."
 
 #: Source/diablo.cpp:2159
-#, fuzzy
-#| msgid "Select Action"
 msgid "Spell action"
-msgstr "Sélectionner l'Action"
+msgstr "Action de sort"
 
 #: Source/diablo.cpp:2160
 msgid "Cast the active spell."
-msgstr ""
+msgstr "Lancer le sort actif."
 
 #: Source/diablo.cpp:2174
-#, fuzzy
-#| msgid "Cancel"
 msgid "Cancel action"
-msgstr "Annuler"
+msgstr "Annuler l'action"
 
 #: Source/diablo.cpp:2175
-#, fuzzy
-#| msgid "Closes the game."
 msgid "Close menus."
-msgstr "Ferme le Jeu."
+msgstr "Fermer les menus."
 
 #: Source/diablo.cpp:2200
 msgid "Move up"
-msgstr ""
+msgstr "Aller en haut"
 
 #: Source/diablo.cpp:2201
-#, fuzzy
-#| msgid "Multi Player Characters"
 msgid "Moves the player character up."
-msgstr "Personnages Multijoueurs"
+msgstr "Déplace le personnage vers le haut."
 
 #: Source/diablo.cpp:2206
 msgid "Move down"
-msgstr ""
+msgstr "Aller en bas"
 
 #: Source/diablo.cpp:2207
-#, fuzzy
-#| msgid "Multi Player Characters"
 msgid "Moves the player character down."
-msgstr "Personnages Multijoueurs"
+msgstr "Déplace le personnage vers le bas."
 
 #: Source/diablo.cpp:2212
-#, fuzzy
-#| msgid "$Movement:"
 msgid "Move left"
-msgstr "$Mouvement :"
+msgstr "Aller à gauche"
 
 #: Source/diablo.cpp:2213
-#, fuzzy
-#| msgid "Multi Player Characters"
 msgid "Moves the player character left."
-msgstr "Personnages Multijoueurs"
+msgstr "Déplace le personnage vers la gauche."
 
 #: Source/diablo.cpp:2218
-#, fuzzy
-#| msgid "the night"
 msgid "Move right"
-msgstr "de la Nuit"
+msgstr "Aller à droite"
 
 #: Source/diablo.cpp:2219
-#, fuzzy
-#| msgid "Multi Player Characters"
 msgid "Moves the player character right."
-msgstr "Personnages Multijoueurs"
+msgstr "Déplace le personnage vers la droite."
 
 #: Source/diablo.cpp:2224
 msgid "Stand ground"
-msgstr ""
+msgstr "Tenir position"
 
 #: Source/diablo.cpp:2225
 msgid "Hold to prevent the player from moving."
-msgstr ""
+msgstr "Maintenir pour empêcher le joueur de se déplacer."
 
 #: Source/diablo.cpp:2230
 msgid "Toggle stand ground"
-msgstr ""
+msgstr "Activer/désactiver Tenir position"
 
 #: Source/diablo.cpp:2231
 msgid "Toggle whether the player moves."
-msgstr ""
+msgstr "Active ou désactive le déplacement du joueur."
 
 #: Source/diablo.cpp:2310
-#, fuzzy
-#| msgid "Automap"
 msgid "Automap Move Up"
-msgstr "Carte"
+msgstr "Déplacer la carte vers le haut"
 
 #: Source/diablo.cpp:2311
 msgid "Moves the automap up when active."
-msgstr ""
+msgstr "Déplace la carte vers le haut lorsqu'elle est active."
 
 #: Source/diablo.cpp:2316
 msgid "Automap Move Down"
-msgstr ""
+msgstr "Déplacer la carte vers le bas"
 
 #: Source/diablo.cpp:2317
 msgid "Moves the automap down when active."
-msgstr ""
+msgstr "Déplace la carte vers le bas lorsqu'elle est active."
 
 #: Source/diablo.cpp:2322
 msgid "Automap Move Left"
-msgstr ""
+msgstr "Déplacer la carte vers la gauche"
 
 #: Source/diablo.cpp:2323
 msgid "Moves the automap left when active."
-msgstr ""
+msgstr "Déplace la carte vers la gauche lorsqu'elle est active."
 
 #: Source/diablo.cpp:2328
 msgid "Automap Move Right"
-msgstr ""
+msgstr "Déplacer la carte vers la droite"
 
 #: Source/diablo.cpp:2329
 msgid "Moves the automap right when active."
-msgstr ""
+msgstr "Déplace la carte vers la droite lorsqu'elle est active."
 
 #: Source/diablo.cpp:2334
 msgid "Move mouse up"
-msgstr ""
+msgstr "Déplacer la souris vers le haut"
 
 #: Source/diablo.cpp:2335
 msgid "Simulates upward mouse movement."
-msgstr ""
+msgstr "Simule un déplacement de la souris vers le haut."
 
 #: Source/diablo.cpp:2340
 msgid "Move mouse down"
-msgstr ""
+msgstr "Déplacer la souris vers le bas"
 
 #: Source/diablo.cpp:2341
 msgid "Simulates downward mouse movement."
-msgstr ""
+msgstr "Simule un déplacement de la souris vers le bas."
 
 #: Source/diablo.cpp:2346
 msgid "Move mouse left"
-msgstr ""
+msgstr "Déplacer la souris vers la gauche"
 
 #: Source/diablo.cpp:2347
 msgid "Simulates leftward mouse movement."
-msgstr ""
+msgstr "Simule un déplacement de la souris vers la gauche."
 
 #: Source/diablo.cpp:2352
 msgid "Move mouse right"
-msgstr ""
+msgstr "Déplacer la souris vers la droite"
 
 #: Source/diablo.cpp:2353
 msgid "Simulates rightward mouse movement."
-msgstr ""
+msgstr "Simule un déplacement de la souris vers la droite."
 
 #: Source/diablo.cpp:2371 Source/diablo.cpp:2378
 msgid "Left mouse click"
-msgstr ""
+msgstr "Clic gauche"
 
 #: Source/diablo.cpp:2372 Source/diablo.cpp:2379
 msgid "Simulates the left mouse button."
-msgstr ""
+msgstr "Simule le bouton gauche de la souris."
 
 #: Source/diablo.cpp:2396 Source/diablo.cpp:2403
 msgid "Right mouse click"
-msgstr ""
+msgstr "Clic droit"
 
 #: Source/diablo.cpp:2397 Source/diablo.cpp:2404
 msgid "Simulates the right mouse button."
-msgstr ""
+msgstr "Simule le bouton droit de la souris."
 
 #: Source/diablo.cpp:2410
 msgid "Gamepad hotspell menu"
-msgstr ""
+msgstr "Menu des sorts rapides de la manette"
 
 #: Source/diablo.cpp:2411
 msgid "Hold to set or use spell hotkeys."
-msgstr ""
+msgstr "Maintenir pour définir ou utiliser les raccourcis de sorts."
 
 #: Source/diablo.cpp:2417
 msgid "Gamepad menu navigator"
-msgstr ""
+msgstr "Navigation dans les menus à la manette"
 
 #: Source/diablo.cpp:2418
 msgid "Hold to access gamepad menu navigation."
-msgstr ""
+msgstr "Maintenir pour accéder à la navigation dans les menus à la manette."
 
 #: Source/diablo.cpp:2433 Source/diablo.cpp:2442
-#, fuzzy
-#| msgid "The game ended"
 msgid "Toggle game menu"
-msgstr "Le jeu s'est terminé"
+msgstr "Ouvrir/fermer le menu du jeu"
 
 #: Source/diablo.cpp:2434 Source/diablo.cpp:2443
-#, fuzzy
-#| msgid "Saves the game."
 msgid "Opens the game menu."
-msgstr "Sauvegarde la Partie."
+msgstr "Ouvre le menu du jeu."
 
 #: Source/diablo_msg.cpp:63
-#, fuzzy
-#| msgctxt "spell"
-#| msgid "Flame Wave"
 msgid "Game saved"
-msgstr "Vague de Flammes"
+msgstr "Partie sauvegardée"
 
 #: Source/diablo_msg.cpp:64
 msgid "No multiplayer functions in demo"
@@ -2235,14 +2170,8 @@ msgstr "erreur: 0 octet lu du serveur"
 
 #: Source/engine/assets.cpp:244
 #, c++-format
-msgid ""
-"Failed to open file:\n"
-"{:s}\n"
-"\n"
-"{:s}\n"
-"\n"
-"The MPQ file(s) might be damaged. Please check the file integrity."
-msgstr ""
+msgid "Failed to open file:\n{:s}\n\n{:s}\n\nThe MPQ file(s) might be damaged. Please check the file integrity."
+msgstr "Impossible d'ouvrir le fichier :\n{:s}\n\n{:s}\n\nLes fichiers MPQ sont peut-être endommagés. Veuillez vérifier leur intégrité."
 
 #: Source/engine/assets.cpp:426
 msgid "diabdat.mpq or spawn.mpq"
@@ -2285,10 +2214,8 @@ msgid "Auto Elixir Pickup"
 msgstr "Récupération Auto d'Élixir"
 
 #: Source/engine/demomode.cpp:188 Source/options.cpp:802
-#, fuzzy
-#| msgid "Auto Gold Pickup"
 msgid "Auto Oil Pickup"
-msgstr "Récupération Auto de l'Or"
+msgstr "Récupération Auto des Huiles"
 
 #: Source/engine/demomode.cpp:189 Source/options.cpp:803
 msgid "Auto Pickup in Town"
@@ -2323,10 +2250,8 @@ msgid "Randomize Quests"
 msgstr "Quêtes Aléatoires"
 
 #: Source/engine/demomode.cpp:197 Source/options.cpp:812
-#, fuzzy
-#| msgid "Show mana values"
 msgid "Show Item Labels"
-msgstr "Afficher la quantité de mana"
+msgstr "Afficher les étiquettes des objets"
 
 #: Source/engine/demomode.cpp:198 Source/options.cpp:813
 msgid "Auto Refill Belt"
@@ -2369,10 +2294,8 @@ msgid "Save Game"
 msgstr "Sauvegarder"
 
 #: Source/gamemenu.cpp:51 Source/gamemenu.cpp:61
-#, fuzzy
-#| msgid "Main Menu"
 msgid "Exit to Main Menu"
-msgstr "Menu Principal"
+msgstr "Quitter vers le menu principal"
 
 #: Source/gamemenu.cpp:52 Source/gamemenu.cpp:62
 msgid "Quit Game"
@@ -2655,7 +2578,7 @@ msgstr "Impossible de créer la fenêtre principale"
 
 #: Source/inv.cpp:2228
 msgid "No room for item"
-msgstr ""
+msgstr "Pas de place pour l'objet"
 
 #: Source/items.cpp:212 Source/translation_dummy.cpp:298
 msgid "Oil of Accuracy"
@@ -2856,7 +2779,7 @@ msgstr "restaure toute la vie et le mana"
 
 #: Source/items.cpp:1726
 msgid "(works only in arenas)"
-msgstr ""
+msgstr "(fonctionne uniquement dans les arènes)"
 
 #: Source/items.cpp:1761
 msgid "Right-click to view"
@@ -2903,34 +2826,24 @@ msgid "Activate to read"
 msgstr "Activer pour lire"
 
 #: Source/items.cpp:1800
-#, fuzzy, c++-format
-#| msgid "Activate to view"
+#, c++-format
 msgid "{} to view"
-msgstr "Activer pour visualiser"
+msgstr "{} pour voir"
 
 #: Source/items.cpp:1806
-#, fuzzy, c++-format
-#| msgid "{:+d} to strength"
+#, c++-format
 msgid "{} to use"
-msgstr "{:+d} en force"
+msgstr "{} pour utiliser"
 
 #: Source/items.cpp:1809
-#, fuzzy, c++-format
-#| msgid ""
-#| "Select from spell book, then\n"
-#| "cast spell to read"
-msgid ""
-"Select from spell book,\n"
-"then {} to read"
-msgstr ""
-"Sélectionner depuis le livre des sorts, puis\n"
-"lancer le sort pour le lire"
+#, c++-format
+msgid "Select from spell book,\nthen {} to read"
+msgstr "Sélectionner depuis le livre des sorts,\npuis {} pour lire"
 
 #: Source/items.cpp:1811
-#, fuzzy, c++-format
-#| msgid "Activate to read"
+#, c++-format
 msgid "{} to read"
-msgstr "Activer pour lire"
+msgstr "{} pour lire"
 
 #: Source/items.cpp:1818
 #, c++-format
@@ -3426,17 +3339,15 @@ msgstr "L'Antre de l’Archevêque Lazarus"
 
 #: Source/levels/setmaps.cpp:32
 msgid "Church Arena"
-msgstr ""
+msgstr "Arène de l'Église"
 
 #: Source/levels/setmaps.cpp:33
-#, fuzzy
-#| msgid "Hellfire"
 msgid "Hell Arena"
-msgstr "Hellfire"
+msgstr "Arène de l'Enfer"
 
 #: Source/levels/setmaps.cpp:34
 msgid "Circle of Life Arena"
-msgstr ""
+msgstr "Arène du Cercle de la Vie"
 
 #: Source/levels/trigs.cpp:355
 msgid "Down to dungeon"
@@ -3516,16 +3427,12 @@ msgid "Unable to open save file archive"
 msgstr "Impossible d'ouvrir l'archive de sauvegarde"
 
 #: Source/loadsave.cpp:2424
-msgid ""
-"Stash version invalid. If you attempt to access your stash, data will be "
-"overwritten!!"
-msgstr ""
+msgid "Stash version invalid. If you attempt to access your stash, data will be overwritten!!"
+msgstr "Version du coffre invalide. Si vous tentez d'accéder à votre coffre, les données seront écrasées !!"
 
 #: Source/loadsave.cpp:2443
-msgid ""
-"Stash size invalid. If you attempt to access your stash, data will be "
-"overwritten!!"
-msgstr ""
+msgid "Stash size invalid. If you attempt to access your stash, data will be overwritten!!"
+msgstr "Taille du coffre invalide. Si vous tentez d'accéder à votre coffre, les données seront écrasées !!"
 
 #: Source/loadsave.cpp:2474
 msgid "Invalid save file"
@@ -3545,19 +3452,17 @@ msgstr "Impossible d'afficher le menu principal"
 
 #: Source/monstdat.cpp:331 Source/monstdat.cpp:344
 msgid "Loading Monster Data Failed"
-msgstr ""
+msgstr "Échec du chargement des données des monstres"
 
 #: Source/monstdat.cpp:331
 #, c++-format
-msgid ""
-"Could not add a monster, since the maximum monster type number of {} has "
-"already been reached."
-msgstr ""
+msgid "Could not add a monster, since the maximum monster type number of {} has already been reached."
+msgstr "Impossible d'ajouter un monstre : le nombre maximal de types de monstres ({}) est déjà atteint."
 
 #: Source/monstdat.cpp:344
 #, c++-format
 msgid "A monster type already exists for ID \"{}\"."
-msgstr ""
+msgstr "Un type de monstre existe déjà pour l'ID \"{}\"."
 
 #: Source/monster.cpp:2990
 msgid "Animal"
@@ -3632,16 +3537,13 @@ msgid "Some Magic Immunities"
 msgstr "Quelques Immunités Magiques"
 
 #: Source/mpq/mpq_writer.cpp:174
-#, fuzzy
-#| msgid "Failed to open stash archive for writing."
 msgid "Failed to open archive for writing."
-msgstr "Échec de l'ouverture de l'archive de la cachette (écriture)"
+msgstr "Impossible d'ouvrir l'archive en écriture."
 
 #: Source/msg.cpp:1701
-#, fuzzy, c++-format
-#| msgid "{:s} has cast an illegal spell."
+#, c++-format
 msgid "{:s} has cast an invalid spell."
-msgstr "{:s} a lancé un sort interdit."
+msgstr "{:s} a lancé un sort invalide."
 
 #: Source/msg.cpp:1705
 #, c++-format
@@ -4066,10 +3968,8 @@ msgid "Game Mode"
 msgstr "Mode de Jeu"
 
 #: Source/options.cpp:422
-#, fuzzy
-#| msgid "Gameplay Settings"
 msgid "Game Mode Settings"
-msgstr "Options de jouabilité"
+msgstr "Options du mode de jeu"
 
 #: Source/options.cpp:423
 msgid "Play Diablo or Hellfire."
@@ -4188,11 +4088,8 @@ msgid "Resampling Quality"
 msgstr "Qualité de rééchantillonnage"
 
 #: Source/options.cpp:510
-#, fuzzy
-#| msgid "Quality of the resampler, from 0 (lowest) to 10 (highest)."
 msgid "Quality of the resampler, from 0 (lowest) to 5 (highest)."
-msgstr ""
-"Qualité de rééchantillonnage, de 0 (basse qualité) à 10 (haute qualité)"
+msgstr "Qualité du rééchantillonneur, de 0 (la plus basse) à 5 (la plus haute)."
 
 #: Source/options.cpp:535
 msgid ""
@@ -4206,21 +4103,19 @@ msgstr ""
 
 #: Source/options.cpp:574
 msgid "Resampler"
-msgstr ""
+msgstr "Rééchantillonneur"
 
 #: Source/options.cpp:574
 msgid "Audio resampler"
-msgstr ""
+msgstr "Rééchantillonneur audio"
 
 #: Source/options.cpp:631
 msgid "Device"
-msgstr ""
+msgstr "Périphérique"
 
 #: Source/options.cpp:631
-#, fuzzy
-#| msgid "Audio Settings"
 msgid "Audio device"
-msgstr "Options Audio"
+msgstr "Périphérique audio"
 
 #: Source/options.cpp:688
 msgid "Graphics"
@@ -4296,12 +4191,11 @@ msgstr ""
 
 #: Source/options.cpp:721
 msgid "Frame Rate Control"
-msgstr ""
+msgstr "Contrôle de la fréquence d'images"
 
 #: Source/options.cpp:722
-msgid ""
-"Manages frame rate to balance performance, reduce tearing, or save power."
-msgstr ""
+msgid "Manages frame rate to balance performance, reduce tearing, or save power."
+msgstr "Gère la fréquence d'images pour équilibrer les performances, réduire le tearing ou économiser l'énergie."
 
 #: Source/options.cpp:732
 msgid "Vertical Sync"
@@ -4309,21 +4203,19 @@ msgstr "Synchronisation verticale"
 
 #: Source/options.cpp:734
 msgid "Limit FPS"
-msgstr ""
+msgstr "Limiter les IPS"
 
 #: Source/options.cpp:737
 msgid "Zoom on when enabled."
-msgstr ""
+msgstr "Le zoom est activé lorsque cette option est activée."
 
 #: Source/options.cpp:738
-#, fuzzy
-#| msgid " Lightning"
 msgid "Per-pixel Lighting"
-msgstr " Foudre"
+msgstr "Éclairage par pixel"
 
 #: Source/options.cpp:738
 msgid "Subtile lighting for smoother light gradients."
-msgstr ""
+msgstr "Éclairage par sous-tuile pour des dégradés de lumière plus doux."
 
 #: Source/options.cpp:739
 msgid "Color Cycling"
@@ -4410,11 +4302,11 @@ msgstr ""
 
 #: Source/options.cpp:786
 msgid "Pause Game When Window Loses Focus"
-msgstr ""
+msgstr "Mettre le jeu en pause quand la fenêtre perd le focus"
 
 #: Source/options.cpp:786
 msgid "When enabled, the game will pause when focus is lost."
-msgstr ""
+msgstr "Lorsque cette option est activée, le jeu se met en pause quand la fenêtre perd le focus."
 
 #: Source/options.cpp:787
 msgid "Enable Little Girl quest."
@@ -4439,14 +4331,12 @@ msgstr ""
 "multijoueur même si le mode ami est activé."
 
 #: Source/options.cpp:790
-#, fuzzy
-#| msgid "No pause in multiplayer"
 msgid "Full quests in Multiplayer"
-msgstr "Pas de pause en multijoueur"
+msgstr "Quêtes complètes en multijoueur"
 
 #: Source/options.cpp:790
 msgid "Enables the full/uncut singleplayer version of quests."
-msgstr ""
+msgstr "Active la version complète (non coupée) des quêtes du mode solo."
 
 #: Source/options.cpp:791
 msgid "Test Bard"
@@ -4477,11 +4367,11 @@ msgstr ""
 
 #: Source/options.cpp:794
 msgid "Show Item Graphics in Stores"
-msgstr ""
+msgstr "Afficher les graphismes des objets dans les boutiques"
 
 #: Source/options.cpp:794
 msgid "Show item graphics to the left of item descriptions in store menus."
-msgstr ""
+msgstr "Affiche les graphismes des objets à gauche de leur description dans les menus des boutiques."
 
 #: Source/options.cpp:795
 msgid "Show health values"
@@ -4500,15 +4390,12 @@ msgid "Displays current / max mana value on mana globe."
 msgstr "Affiche la quantité de mana sur le globe de mana."
 
 #: Source/options.cpp:797
-#, fuzzy
-#| msgid "Character Information"
 msgid "Show Party Information"
-msgstr "Profil du Personnage"
+msgstr "Afficher les informations du groupe"
 
 #: Source/options.cpp:797
-msgid ""
-"Displays the health and mana of all connected multiplayer party members."
-msgstr ""
+msgid "Displays the health and mana of all connected multiplayer party members."
+msgstr "Affiche la vie et le mana de tous les membres connectés du groupe multijoueur."
 
 #: Source/options.cpp:798
 msgid "Enemy Health Bar"
@@ -4520,11 +4407,11 @@ msgstr "Affiche la Barre de Santé de l'Ennemi en haut de l'écran."
 
 #: Source/options.cpp:799
 msgid "Floating Item Info Box"
-msgstr ""
+msgstr "Infobulle flottante des objets"
 
 #: Source/options.cpp:799
 msgid "Displays item info in a floating box when hovering over an item."
-msgstr ""
+msgstr "Affiche les informations d'un objet dans une infobulle flottante lorsque vous le survolez."
 
 #: Source/options.cpp:800
 msgid "Gold is automatically collected when in close proximity to the player."
@@ -4537,12 +4424,8 @@ msgstr ""
 "Les Élixirs sont automatiquement collectés lorsque le joueur est tout près."
 
 #: Source/options.cpp:802
-#, fuzzy
-#| msgid ""
-#| "Elixirs are automatically collected when in close proximity to the player."
 msgid "Oils are automatically collected when in close proximity to the player."
-msgstr ""
-"Les Élixirs sont automatiquement collectés lorsque le joueur est tout près."
+msgstr "Les Huiles sont automatiquement collectées lorsque le joueur est tout près."
 
 #: Source/options.cpp:803
 msgid "Automatically pickup items in town."
@@ -4603,7 +4486,7 @@ msgstr ""
 
 #: Source/options.cpp:812
 msgid "Show labels for items on the ground when enabled."
-msgstr ""
+msgstr "Affiche des étiquettes pour les objets au sol lorsque cette option est activée."
 
 #: Source/options.cpp:813
 msgid "Refill belt from inventory when belt item is consumed."
@@ -4612,18 +4495,8 @@ msgstr ""
 "sont consommés."
 
 #: Source/options.cpp:814
-#, fuzzy
-#| msgid ""
-#| "When enabled Cauldrons, Fascinating Shrines, Goat Shrines, Ornate Shrines "
-#| "and Sacred Shrines are not able to be clicked on and labeled as disabled."
-msgid ""
-"When enabled Cauldrons, Fascinating Shrines, Goat Shrines, Ornate Shrines, "
-"Sacred Shrines and Murphy's Shrines are not able to be clicked on and "
-"labeled as disabled."
-msgstr ""
-"Lorsque cette option est activée, les Chaudrons, Les Sanctuaires Fascinants, "
-"Les Sanctuaires de la Chèvre, Les Sanctuaires Ornés et les Sanctuaires "
-"Sacrés ne sont plus cliquables et sont décrits comme désactivés."
+msgid "When enabled Cauldrons, Fascinating Shrines, Goat Shrines, Ornate Shrines, Sacred Shrines and Murphy's Shrines are not able to be clicked on and labeled as disabled."
+msgstr "Lorsque cette option est activée, les Chaudrons, les Sanctuaires Fascinants, les Sanctuaires de la Chèvre, les Sanctuaires Ornés, les Sanctuaires Sacrés et les Sanctuaires de Murphy ne sont plus cliquables et sont décrits comme désactivés."
 
 #: Source/options.cpp:815
 msgid "Quick Cast"
@@ -4663,28 +4536,23 @@ msgstr "Nombre de Potions de Rajeun. Totale à ramasser automatiquement."
 
 #: Source/options.cpp:822
 msgid "Enable floating numbers"
-msgstr ""
+msgstr "Activer les nombres flottants"
 
 #: Source/options.cpp:822
 msgid "Enables floating numbers on gaining XP / dealing damage etc."
-msgstr ""
+msgstr "Active les nombres flottants lors des gains d'XP, des dégâts infligés, etc."
 
 #: Source/options.cpp:824
-#, fuzzy
 msgid "Off"
-msgstr "Rebouclage (Loopback)"
+msgstr "Désactivé"
 
 #: Source/options.cpp:825
-#, fuzzy
-#| msgid "Randomize Quests"
 msgid "Random Angles"
-msgstr "Quêtes Aléatoires"
+msgstr "Angles aléatoires"
 
 #: Source/options.cpp:826
-#, fuzzy
-#| msgid "Vertical Sync"
 msgid "Vertical Only"
-msgstr "Synchronisation verticale"
+msgstr "Vertical uniquement"
 
 #: Source/options.cpp:880
 msgid "Controller"
@@ -4731,26 +4599,20 @@ msgid "Keymapping Settings"
 msgstr "Options d'Attribution des Touches"
 
 #: Source/options.cpp:1260
-#, fuzzy
-#| msgid "Keymapping"
 msgid "Padmapping"
-msgstr "Attribution des Touches"
+msgstr "Attribution des boutons"
 
 #: Source/options.cpp:1260
-#, fuzzy
-#| msgid "Keymapping Settings"
 msgid "Padmapping Settings"
-msgstr "Options d'Attribution des Touches"
+msgstr "Options d'attribution des boutons"
 
 #: Source/options.cpp:1512
 msgid "Mods"
-msgstr ""
+msgstr "Mods"
 
 #: Source/options.cpp:1512
-#, fuzzy
-#| msgid "Settings"
 msgid "Mod Settings"
-msgstr "Paramètres"
+msgstr "Options des mods"
 
 #: Source/panels/charpanel.cpp:133
 msgid "Level"
@@ -4801,10 +4663,8 @@ msgid "Armor class"
 msgstr "Classe d'armure"
 
 #: Source/panels/charpanel.cpp:176
-#, fuzzy
-#| msgid "chance to hit"
 msgid "Chance To Hit"
-msgstr "chance de toucher"
+msgstr "Chance de toucher"
 
 #: Source/panels/charpanel.cpp:178
 msgid "Damage"
@@ -4941,14 +4801,12 @@ msgstr "Impossible de charger le personnage"
 
 #: Source/playerdat.cpp:320
 msgid "Loading Class Data Failed"
-msgstr ""
+msgstr "Échec du chargement des données de classe"
 
 #: Source/playerdat.cpp:320
 #, c++-format
-msgid ""
-"Could not add a class, since the maximum class number of {} has already been "
-"reached."
-msgstr ""
+msgid "Could not add a class, since the maximum class number of {} has already been reached."
+msgstr "Impossible d'ajouter une classe : le nombre maximal de classes ({}) est déjà atteint."
 
 #: Source/plrmsg.cpp:79 Source/qol/chatlog.cpp:130
 #, c++-format
@@ -5020,10 +4878,8 @@ msgid "To {:s}"
 msgstr "Vers {:s}"
 
 #: Source/quick_messages.cpp:10
-#, fuzzy
-#| msgid "I need help! Come Here!"
 msgid "I need help! Come here!"
-msgstr "J'ai besoin d'aide ! Venez !"
+msgstr "J'ai besoin d'aide ! Venez !"
 
 #: Source/quick_messages.cpp:11
 msgid "Follow me."
@@ -5039,29 +4895,27 @@ msgstr "MEURS, à présent !"
 
 #: Source/quick_messages.cpp:14
 msgid "Heal yourself!"
-msgstr ""
+msgstr "Soignez-vous !"
 
 #: Source/quick_messages.cpp:15
 msgid "Watch out!"
-msgstr ""
+msgstr "Attention !"
 
 #: Source/quick_messages.cpp:16
-#, fuzzy
-#| msgid "Thanks To"
 msgid "Thanks."
-msgstr "Remerciements à"
+msgstr "Merci."
 
 #: Source/quick_messages.cpp:17
 msgid "Retreat!"
-msgstr ""
+msgstr "Repliez-vous !"
 
 #: Source/quick_messages.cpp:18
 msgid "Sorry."
-msgstr ""
+msgstr "Désolé."
 
 #: Source/quick_messages.cpp:19
 msgid "I'm waiting."
-msgstr ""
+msgstr "J'attends."
 
 #: Source/stores.cpp:131
 msgid "Griswold"
@@ -5114,16 +4968,13 @@ msgid "Armor: {:d}  "
 msgstr "Armure : {:d} "
 
 #: Source/stores.cpp:315
-#, fuzzy, c++-format
-#| msgid "Dur: {:d}/{:d},  "
+#, c++-format
 msgid "Dur: {:d}/{:d}"
-msgstr "Dur : {:d}/{:d},  "
+msgstr "Dur : {:d}/{:d}"
 
 #: Source/stores.cpp:317
-#, fuzzy
-#| msgid "indestructible"
 msgid "Indestructible"
-msgstr "indestructible"
+msgstr "Indestructible"
 
 #: Source/stores.cpp:387 Source/stores.cpp:1035 Source/stores.cpp:1254
 msgid "Welcome to the"
@@ -5389,12 +5240,12 @@ msgstr "Votre or : {:s}"
 
 #: Source/textdat.cpp:72
 msgid "Loading Text Data Failed"
-msgstr ""
+msgstr "Échec du chargement des données de texte"
 
 #: Source/textdat.cpp:72
 #, c++-format
 msgid "A text data entry already exists for ID \"{}\"."
-msgstr ""
+msgstr "Une entrée de texte existe déjà pour l'ID \"{}\"."
 
 #: Source/towners.cpp:269
 msgid "Slain Townsman"
@@ -6553,7 +6404,7 @@ msgstr "Carte de la Cathédrale"
 
 #: Source/translation_dummy.cpp:239
 msgid "Ear"
-msgstr ""
+msgstr "Oreille"
 
 #: Source/translation_dummy.cpp:240
 msgid "Potion of Healing"
@@ -7048,20 +6899,16 @@ msgid "Short Staff of Charged Bolt"
 msgstr "Bâton Court – Trait de Foudre"
 
 #: Source/translation_dummy.cpp:368
-#, fuzzy
-#| msgid "Mana Potion Pickup"
 msgid "Arena Potion"
-msgstr "Ramassage de Potions de Mana"
+msgstr "Potion d'arène"
 
 #: Source/translation_dummy.cpp:369
 msgid "The Butcher's Cleaver"
 msgstr "Le Couperet du Boucher"
 
 #: Source/translation_dummy.cpp:370
-#, fuzzy
-#| msgid "Lightsabre"
 msgid "Lightforge"
-msgstr "Sabre-Laser"
+msgstr "Lightforge"
 
 #: Source/translation_dummy.cpp:371
 msgid "The Rift Bow"
@@ -12257,6 +12104,75 @@ msgstr "Rune de Pierre"
 #: Source/utils/format_int.cpp:28 Source/utils/format_int.cpp:64
 msgid ","
 msgstr " "
+
+
+#: Source/options.cpp:1699
+msgid "Clock"
+msgstr "Horloge"
+
+#: Source/options.cpp:1700
+msgid "Displays the current time in the top-right corner of the screen."
+msgstr "Affiche l'heure actuelle dans le coin supérieur droit de l'écran."
+
+#: Source/options.cpp:1703
+msgid "Visiting Adria's shop fully restores your mana."
+msgstr "Visiter la boutique d'Adria restaure entièrement votre mana."
+
+#: Source/options.cpp:79
+msgid "Floating Numbers - Damage"
+msgstr "Nombres flottants - Dégâts"
+
+#: Source/options.cpp:1706
+msgid "Shows floating numbers for the damage dealt to monsters and the damage you take."
+msgstr "Affiche des nombres flottants pour les dégâts infligés aux monstres et ceux que vous subissez."
+
+#: Source/options.cpp:79
+msgid "Floating Numbers - XP"
+msgstr "Nombres flottants - XP"
+
+#: Source/options.cpp:1709
+msgid "Shows a floating number for the experience points you gain."
+msgstr "Affiche un nombre flottant pour les points d'expérience que vous gagnez."
+
+#: Source/options.cpp:1701
+msgid "Enables the Diablo: Hellfire expansion (new dungeons, quests, monsters, items, and the Monk class)."
+msgstr "Active l'extension Diablo : Hellfire (nouveaux donjons, quêtes, monstres, objets et la classe du Moine)."
+
+#: Source/options.cpp
+msgid "Disabled"
+msgstr "Désactivé"
+
+#: Source/options.cpp
+msgid "Players"
+msgstr "Joueurs"
+
+#: Source/options.cpp
+msgid "Summons"
+msgstr "Invocations"
+
+#: Source/options.cpp
+msgid "Players and summons"
+msgstr "Joueurs et invocations"
+
+#: Source/options.cpp
+msgid "Store UI"
+msgstr "Interface des boutiques"
+
+#: Source/options.cpp
+msgid "User interface for stores"
+msgstr "Interface utilisateur des boutiques"
+
+#: Source/options.cpp
+msgid "Text-only list"
+msgstr "Liste textuelle"
+
+#: Source/options.cpp
+msgid "List with item graphics"
+msgstr "Liste avec graphismes des objets"
+
+#: Source/options.cpp
+msgid "Visual grid"
+msgstr "Grille visuelle"
 
 #~ msgid "Options:"
 #~ msgstr "Options:"
