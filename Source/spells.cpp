@@ -255,10 +255,7 @@ void ApplyResurrect(Player &target)
 	target._pInvincible = false;
 	SyncInitPlrPos(target);
 
-	Fixed26_6 hp = Fixed26_6::fromInt(10);
-	if (target._pMaxHPBase < hp) {
-		hp = target._pMaxHPBase;
-	}
+	Fixed26_6 hp = std::min(Fixed26_6::fromInt(10), target._pMaxHPBase);
 	SetPlayerHitPoints(target, hp);
 
 	target._pHPBase = target._pHitPoints + (target._pMaxHPBase - target._pMaxHP); // CODEFIX: does the same stuff as SetPlayerHitPoints above, can be removed
