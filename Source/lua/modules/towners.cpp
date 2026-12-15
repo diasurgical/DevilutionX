@@ -30,15 +30,11 @@ void PopulateTownerTable(_talker_id townerId, sol::table &out)
 sol::table LuaTownersModule(sol::state_view &lua)
 {
 	sol::table table = lua.create_table();
-	// Iterate over all towner types found in TSV data
-	for (const auto &[townerId, name] : TownerLongNames) {
-		auto shortNameIt = TownerShortNames.find(townerId);
-		if (shortNameIt == TownerShortNames.end())
-			continue; // Skip if no short name mapping
-
+	// Use the fixed short names: TownerLongNames is only filled when the town loads, after this module is created.
+	for (const auto &[townerId, shortName] : TownerShortNames) {
 		sol::table townerTable = lua.create_table();
 		PopulateTownerTable(townerId, townerTable);
-		LuaSetDoc(table, shortNameIt->second, /*signature=*/"", name.c_str(), std::move(townerTable));
+		LuaSetDoc(table, shortName, /*signature=*/"", "Towner functions.", std::move(townerTable));
 	}
 
 	LuaSetDocFn(table, "addDialogOption",
