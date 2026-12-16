@@ -71,5 +71,22 @@ TEST(LightingTest, OpenAreaIsUnchanged)
 	}
 }
 
+
+TEST(LightingTest, WallCornerIsLit)
+{
+	ResetDungeon();
+	// Ring of walls around the floor at Center +- 4.
+	for (int i = -5; i <= 5; ++i) {
+		dPiece[Center.x - 5][Center.y + i] = 1;
+		dPiece[Center.x + 5][Center.y + i] = 1;
+		dPiece[Center.x + i][Center.y - 5] = 1;
+		dPiece[Center.x + i][Center.y + 5] = 1;
+	}
+	DoLighting(Center, Radius, {});
+
+	EXPECT_LT(LightAt(0, 0), LightsMax) << "The light's own tile is lit";
+	EXPECT_LT(LightAt(-5, -5), LightsMax) << "The wall corner tile is lit";
+}
+
 } // namespace
 } // namespace devilution
