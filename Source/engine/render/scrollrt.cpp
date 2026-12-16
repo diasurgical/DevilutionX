@@ -681,7 +681,7 @@ void DrawCell(const Surface &out, const Lightmap lightmap, Point tilePosition, P
 int RenderLightLevel(Point tilePosition)
 {
 	// The town is fully lit and has no vision rays; everywhere else only visible tiles are drawn.
-	if (leveltype == DTYPE_TOWN)
+	if (leveltype == DTYPE_TOWN || !*GetOptions().Graphics.lineOfSightLighting)
 		return dLight[tilePosition.x][tilePosition.y];
 	return IsTileLit(tilePosition) ? dLight[tilePosition.x][tilePosition.y] : LightsMax;
 }
