@@ -38,6 +38,7 @@ set(tests
   game_controls_test
   inv_test
   items_test
+  lighting_test
   lua_events_test
   math_test
   missiles_test
