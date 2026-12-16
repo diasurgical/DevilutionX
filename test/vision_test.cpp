@@ -183,4 +183,29 @@ TEST(VisionTest, NoVisibilityThroughAdjacentTiles)
 }
 
 } // namespace
+
+// A room's wall corner tile must be visible: the ray hits the corner even though the tiles
+// beside it are walls as well.
+TEST(VisionTest, WallCornerIsVisible)
+{
+	constexpr int FloorMin = 10;
+	constexpr int FloorMax = 19;
+	const Point observer { 11, 11 };
+
+	auto isFloor = [](Point p) {
+		return p.x >= FloorMin && p.x <= FloorMax && p.y >= FloorMin && p.y <= FloorMax;
+	};
+
+	bool visible[32][32] = {};
+	auto markVisibleFn = [&](Point p) { visible[p.x][p.y] = true; };
+	auto markTransparentFn = [](Point) {};
+	auto passesLightFn = [&](Point p) { return isFloor(p); };
+	auto inBoundsFn = [](Point p) { return p.x >= 0 && p.x < 32 && p.y >= 0 && p.y < 32; };
+
+	DoVision(observer, 8, markVisibleFn, markTransparentFn, passesLightFn, inBoundsFn);
+
+	EXPECT_TRUE(visible[10][10]) << "The floor tile in the room's corner is visible";
+	EXPECT_TRUE(visible[9][9]) << "The wall tile at the room's corner is visible";
+}
+
 } // namespace devilution
