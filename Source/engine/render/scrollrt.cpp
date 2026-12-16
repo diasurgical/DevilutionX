@@ -689,13 +689,32 @@ int RenderLightLevel(Point tilePosition)
 // Light grid handed to the lightmap builder, masked by the player's line of sight.
 uint8_t renderLights[MAXDUNX][MAXDUNY];
 
+// Whether the lightmap shades the player's light per pixel instead of per tile.
+bool UsePerPixelShadows()
+{
+	return *GetOptions().Graphics.perPixelLighting && *GetOptions().Graphics.lineOfSightLighting
+	    && leveltype != DTYPE_TOWN && MyPlayer != nullptr && MyPlayer->lightId != NO_LIGHT;
+}
+
+// Tiles the player's vision reaches; the lightmap falls back to it away from its edges.
+bool renderVisibility[MAXDUNX][MAXDUNY];
+LightmapShadows lightmapShadows;
+
 void UpdateRenderLights()
 {
+	const bool perPixelShadows = UsePerPixelShadows();
 	for (int x = 0; x < MAXDUNX; x++) {
 		for (int y = 0; y < MAXDUNY; y++) {
-			renderLights[x][y] = static_cast<uint8_t>(RenderLightLevel({ x, y }));
+			// The per-pixel shadow test replaces the tile mask, so it needs the unoccluded light.
+			renderLights[x][y] = perPixelShadows ? dLight[x][y] : static_cast<uint8_t>(RenderLightLevel({ x, y }));
+			renderVisibility[x][y] = IsTileLit({ x, y });
 		}
 	}
+	if (!perPixelShadows)
+		return;
+	const Light &light = Lights[MyPlayer->lightId];
+	lightmapShadows.lightPosition = LightSubTilePosition(light.position.tile, light.position.offset);
+	lightmapShadows.tileVisible = renderVisibility;
 }
 
 /**
@@ -1306,7 +1325,7 @@ void DrawGame(const Surface &fullOut, Point position, Displacement offset)
 	Lightmap lightmap = Lightmap::build(*GetOptions().Graphics.perPixelLighting, position, Point {} + offset,
 	    gnScreenWidth, gnViewportHeight, rows, columns,
 	    out.at(0, 0), out.pitch(), LightTables, FullyLitLightTable, FullyDarkLightTable,
-	    renderLights, MicroTileLen);
+	    renderLights, MicroTileLen, UsePerPixelShadows() ? &lightmapShadows : nullptr);
 
 	DrawFloor(out, lightmap, position, Point {} + offset, rows, columns);
 	DrawTileContent(out, lightmap, position, Point {} + offset, rows, columns);

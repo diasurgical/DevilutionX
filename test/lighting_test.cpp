@@ -1,6 +1,9 @@
+#include <vector>
+
 #include <gtest/gtest.h>
 
 #include "engine/light_tables.hpp"
+#include "engine/render/light_render.hpp"
 #include "levels/dun_tile.hpp"
 #include "levels/dun_tile_data.hpp"
 #include "lighting.h"
@@ -101,6 +104,92 @@ TEST(LightingTest, OptionOffRestoresLightThroughWalls)
 	GetOptions().Graphics.lineOfSightLighting.SetValue(true);
 
 	EXPECT_LT(LightAt(4, 0), LightsMax) << "With the option off the light passes the wall as it used to";
+}
+
+
+TEST(LightingTest, LineOfSightIsBlockedByWalls)
+{
+	ResetDungeon();
+	Wall(Center.x + 3, Center.y - 12, Center.y + 12);
+
+	const Point light { Center.x * 32 + 16, Center.y * 32 + 16 };
+	EXPECT_FALSE(IsLightShadowed(light, { (Center.x + 2) * 32 + 16, Center.y * 32 + 16 }));
+	EXPECT_TRUE(IsLightShadowed(light, { (Center.x + 5) * 32 + 16, Center.y * 32 + 16 }));
+	EXPECT_FALSE(IsLightShadowed(light, { (Center.x + 3) * 32 + 16, Center.y * 32 + 16 }))
+	    << "A wall is lit by the light it blocks";
+}
+
+TEST(LightingTest, LineOfSightPassesDoorway)
+{
+	ResetDungeon();
+	Wall(Center.x + 3, Center.y - 12, Center.y - 1);
+	Wall(Center.x + 3, Center.y + 1, Center.y + 12);
+
+	const Point light { Center.x * 32 + 16, Center.y * 32 + 16 };
+	EXPECT_FALSE(IsLightShadowed(light, { (Center.x + 5) * 32 + 16, Center.y * 32 + 16 }));
+	EXPECT_TRUE(IsLightShadowed(light, { (Center.x + 5) * 32 + 16, (Center.y + 6) * 32 + 16 }));
+}
+
+TEST(LightingTest, LineOfSightStopsBetweenDiagonalWalls)
+{
+	ResetDungeon();
+	dPiece[Center.x + 1][Center.y] = 1;
+	dPiece[Center.x][Center.y + 1] = 1;
+
+	const Point light { Center.x * 32 + 16, Center.y * 32 + 16 };
+	EXPECT_TRUE(IsLightShadowed(light, { (Center.x + 1) * 32 + 16, (Center.y + 1) * 32 + 16 }));
+}
+
+TEST(LightingTest, LightSubTilePositionNormalisesNegativeOffsets)
+{
+	const Point position = LightSubTilePosition({ 10, 20 }, { -4, 2 });
+	EXPECT_EQ(position.x, 9 * 32 + 16);
+	EXPECT_EQ(position.y, 20 * 32 + 8);
+}
+
+
+// Pixels on the far side of a wall lose their light in the lightmap; pixels in front keep it.
+TEST(LightingTest, LightmapIsShadowedPerPixel)
+{
+	ResetDungeon();
+	Wall(Center.x + 3, Center.y - 12, Center.y + 12);
+	for (int x = Center.x - 16; x <= Center.x + 16; ++x) {
+		for (int y = Center.y - 16; y <= Center.y + 16; ++y) {
+			dLight[x][y] = 0;
+			dFlags[x][y] = x <= Center.x + 3 ? DungeonFlag::Lit : DungeonFlag::None;
+		}
+	}
+
+	bool tileVisible[MAXDUNX][MAXDUNY] = {};
+	for (int x = Center.x - 16; x <= Center.x + 16; ++x) {
+		for (int y = Center.y - 16; y <= Center.y + 16; ++y) {
+			tileVisible[x][y] = IsTileLit({ x, y });
+		}
+	}
+	LightmapShadows shadows;
+	shadows.lightPosition = { Center.x * 32 + 16, Center.y * 32 + 16 };
+	shadows.tileVisible = tileVisible;
+
+	constexpr int Width = 256;
+	constexpr int Height = 200;
+	std::vector<uint8_t> outBuffer(Width * (Height + 64), 0);
+	uint8_t tileLights[MAXDUNX][MAXDUNY] = {};
+	const Point tileOrigin = Center;
+	const Point bufferOrigin { 64, 80 };
+	// build() shifts its inputs by two tiles and one buffer tile before building cells.
+	std::array<std::array<uint8_t, LightTableSize>, NumLightingLevels> lightTables {};
+	const Lightmap lightmap = Lightmap::build(/*perPixelLighting=*/true,
+	    Point { tileOrigin.x + 2, tileOrigin.y }, Point { bufferOrigin.x + 32, bufferOrigin.y + 48 },
+	    Width, Height, 24, 12, outBuffer.data(), Width, lightTables, nullptr, nullptr, tileLights, 4, &shadows);
+
+	// One tile east is 32 pixels right and 16 down.
+	const auto lightAt = [&](int deltaX) {
+		const Point pixel { bufferOrigin.x + deltaX * 32, bufferOrigin.y + deltaX * 16 };
+		return lightmap.getLightingAt(outBuffer.data() + pixel.y * Width + pixel.x)[0];
+	};
+
+	EXPECT_EQ(lightAt(1), 0) << "The tile in front of the wall is lit";
+	EXPECT_EQ(lightAt(5), LightsMax) << "The tile behind the wall is dark";
 }
 
 } // namespace

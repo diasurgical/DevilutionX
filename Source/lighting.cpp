@@ -139,12 +139,26 @@ void DoUnLight(Point position, uint8_t radius)
 	}
 }
 
-void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset)
+Point LightSubTilePosition(Point tile, DisplacementOf<int8_t> offset)
+{
+	// Keep in sync with DoLighting, which normalises the offset the same way.
+	if (offset.deltaX < 0) {
+		offset.deltaX += 8;
+		tile.x -= 1;
+	}
+	if (offset.deltaY < 0) {
+		offset.deltaY += 8;
+		tile.y -= 1;
+	}
+	return { tile.x * 32 + offset.deltaX * 4, tile.y * 32 + offset.deltaY * 4 };
+}
+
+void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded)
 {
 	assert(radius >= 0 && radius <= NumLightRadiuses);
 	assert(InDungeonBounds(position));
 
-	const bool lineOfSight = *GetOptions().Graphics.lineOfSightLighting;
+	const bool lineOfSight = occluded && *GetOptions().Graphics.lineOfSightLighting;
 	// Light does not pass walls: it only reaches the tiles visible from the light itself.
 	if (lineOfSight)
 		MarkLightReaches(position, static_cast<uint8_t>(std::min<int>(radius + 1, static_cast<int>(NumLightRadiuses) - 1)));
@@ -423,7 +437,9 @@ void ProcessLightList()
 		}
 		if (TileHasAny(light.position.tile, TileProperties::Solid))
 			continue; // Monster hidden in a wall, don't spoil the surprise
-		DoLighting(light.position.tile, light.radius, light.position.offset);
+		// The player's own light stays unoccluded: it is shadowed per pixel by the lightmap.
+		const bool occluded = MyPlayer == nullptr || ActiveLights[i] != MyPlayer->lightId;
+		DoLighting(light.position.tile, light.radius, light.position.offset, occluded);
 	}
 
 	UpdateLighting = false;
