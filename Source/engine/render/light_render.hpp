@@ -11,6 +11,26 @@
 
 namespace devilution {
 
+/**
+ * @brief Inputs for the per-pixel shadow test applied to the lightmap.
+ */
+struct LightmapShadows {
+	/** @brief Light position, in 1/32 tile units. */
+	Point lightPosition;
+	/** @brief Tiles reached by the tile-level visibility mask. */
+	const bool (*tileVisible)[MAXDUNY];
+};
+
+/**
+ * @brief Whether a wall blocks the straight line between two positions.
+ *
+ * The tile the line ends in does not block: a wall there is the surface the light hits.
+ *
+ * @param from Position in 1/32 tile units.
+ * @param to Position in 1/32 tile units.
+ */
+bool IsLightShadowed(Point from, Point to);
+
 class Lightmap {
 public:
 	explicit Lightmap(const uint8_t *outBuffer, std::span<const uint8_t> lightmapBuffer, uint16_t pitch,
@@ -55,7 +75,8 @@ public:
 	    std::span<const std::array<uint8_t, LightTableSize>, NumLightingLevels> lightTables,
 	    const uint8_t *fullyLitLightTable, const uint8_t *fullyDarkLightTable,
 	    const uint8_t tileLights[MAXDUNX][MAXDUNY],
-	    uint_fast8_t microTileLen);
+	    uint_fast8_t microTileLen,
+	    const LightmapShadows *shadows = nullptr);
 
 	static Lightmap bleedUp(bool perPixelLighting, const Lightmap &source, Point targetBufferPosition, std::span<uint8_t> lightmapBuffer);
 
