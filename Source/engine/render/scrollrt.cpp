@@ -676,6 +676,29 @@ void DrawCell(const Surface &out, const Lightmap lightmap, Point tilePosition, P
 }
 
 /**
+ * @brief Light level used for rendering; tiles outside the player's line of sight are fully dark.
+ */
+int RenderLightLevel(Point tilePosition)
+{
+	// The town is fully lit and has no vision rays; everywhere else only visible tiles are drawn.
+	if (leveltype == DTYPE_TOWN)
+		return dLight[tilePosition.x][tilePosition.y];
+	return IsTileLit(tilePosition) ? dLight[tilePosition.x][tilePosition.y] : LightsMax;
+}
+
+// Light grid handed to the lightmap builder, masked by the player's line of sight.
+uint8_t renderLights[MAXDUNX][MAXDUNY];
+
+void UpdateRenderLights()
+{
+	for (int x = 0; x < MAXDUNX; x++) {
+		for (int y = 0; y < MAXDUNY; y++) {
+			renderLights[x][y] = static_cast<uint8_t>(RenderLightLevel({ x, y }));
+		}
+	}
+}
+
+/**
  * @brief Render a floor tile.
  * @param out Target buffer
  * @param lightmap Per-pixel light buffer
@@ -684,7 +707,7 @@ void DrawCell(const Surface &out, const Lightmap lightmap, Point tilePosition, P
  */
 void DrawFloorTile(const Surface &out, const Lightmap &lightmap, Point tilePosition, Point targetBufferPosition)
 {
-	const int lightTableIndex = dLight[tilePosition.x][tilePosition.y];
+	const int lightTableIndex = RenderLightLevel(tilePosition);
 
 	const uint8_t *tbl = LightTables[lightTableIndex].data();
 #ifdef _DEBUG
@@ -787,7 +810,7 @@ void DrawMonsterHelper(const Surface &out, Point tilePosition, Point targetBuffe
 void DrawDungeon(const Surface &out, const Lightmap &lightmap, Point tilePosition, Point targetBufferPosition)
 {
 	assert(InDungeonBounds(tilePosition));
-	const int lightTableIndex = dLight[tilePosition.x][tilePosition.y];
+	const int lightTableIndex = RenderLightLevel(tilePosition);
 
 	DrawCell(out, lightmap, tilePosition, targetBufferPosition, lightTableIndex);
 
@@ -1076,7 +1099,7 @@ void DrawDirtTile(const Surface &out, const Lightmap &lightmap, Point tilePositi
 		return;
 	}
 
-	const int lightTableIndex = dLight[sample.x][sample.y];
+	const int lightTableIndex = RenderLightLevel(sample);
 
 	// Let the normal dungeon tile renderer compose the full tile
 	DrawCell(out, lightmap, sample, targetBufferPosition, lightTableIndex);
@@ -1248,6 +1271,7 @@ void DrawGame(const Surface &fullOut, Point position, Displacement offset)
 	}
 
 	UpdateMissilesRendererData();
+	UpdateRenderLights();
 
 	// Draw areas moving in and out of the screen
 	if (MyPlayer->isWalking()) {
@@ -1282,7 +1306,7 @@ void DrawGame(const Surface &fullOut, Point position, Displacement offset)
 	Lightmap lightmap = Lightmap::build(*GetOptions().Graphics.perPixelLighting, position, Point {} + offset,
 	    gnScreenWidth, gnViewportHeight, rows, columns,
 	    out.at(0, 0), out.pitch(), LightTables, FullyLitLightTable, FullyDarkLightTable,
-	    dLight, MicroTileLen);
+	    renderLights, MicroTileLen);
 
 	DrawFloor(out, lightmap, position, Point {} + offset, rows, columns);
 	DrawTileContent(out, lightmap, position, Point {} + offset, rows, columns);
