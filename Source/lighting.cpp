@@ -21,6 +21,7 @@
 #include "engine/world_tile.hpp"
 #include "levels/tile_properties.hpp"
 #include "objects.h"
+#include "options.h"
 #include "player.h"
 #include "utils/attributes.h"
 #include "utils/is_of.hpp"
@@ -143,8 +144,10 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset)
 	assert(radius >= 0 && radius <= NumLightRadiuses);
 	assert(InDungeonBounds(position));
 
+	const bool lineOfSight = *GetOptions().Graphics.lineOfSightLighting;
 	// Light does not pass walls: it only reaches the tiles visible from the light itself.
-	MarkLightReaches(position, static_cast<uint8_t>(std::min<int>(radius + 1, static_cast<int>(NumLightRadiuses) - 1)));
+	if (lineOfSight)
+		MarkLightReaches(position, static_cast<uint8_t>(std::min<int>(radius + 1, static_cast<int>(NumLightRadiuses) - 1)));
 
 	DisplacementOf<int8_t> light = {};
 	DisplacementOf<int8_t> block = {};
@@ -197,7 +200,7 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset)
 				const uint8_t v = LightFalloffs[radius][linearDistance];
 				if (!InDungeonBounds(temp))
 					continue;
-				if (!lightReaches[temp.x][temp.y])
+				if (lineOfSight && !lightReaches[temp.x][temp.y])
 					continue;
 				if (v < GetLight(temp))
 					SetLight(temp, v);
