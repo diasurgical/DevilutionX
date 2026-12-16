@@ -4,6 +4,7 @@
 #include "levels/dun_tile.hpp"
 #include "levels/dun_tile_data.hpp"
 #include "lighting.h"
+#include "options.h"
 
 namespace devilution {
 namespace {
@@ -14,6 +15,8 @@ constexpr int Radius = 8;
 // Open floor around Center with everything dark before the light is applied.
 void ResetDungeon()
 {
+	GetOptions().Graphics.perPixelLighting.SetValue(true);
+	GetOptions().Graphics.lineOfSightLighting.SetValue(true);
 	leveltype = DTYPE_CATHEDRAL;
 	MakeLightTable();
 	SOLData[0] = TileProperties::None;
@@ -86,6 +89,18 @@ TEST(LightingTest, WallCornerIsLit)
 
 	EXPECT_LT(LightAt(0, 0), LightsMax) << "The light's own tile is lit";
 	EXPECT_LT(LightAt(-5, -5), LightsMax) << "The wall corner tile is lit";
+}
+
+
+TEST(LightingTest, OptionOffRestoresLightThroughWalls)
+{
+	ResetDungeon();
+	Wall(Center.x + 3, Center.y - 12, Center.y + 12);
+	GetOptions().Graphics.lineOfSightLighting.SetValue(false);
+	DoLighting(Center, Radius, {});
+	GetOptions().Graphics.lineOfSightLighting.SetValue(true);
+
+	EXPECT_LT(LightAt(4, 0), LightsMax) << "With the option off the light passes the wall as it used to";
 }
 
 } // namespace
