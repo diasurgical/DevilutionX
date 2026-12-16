@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <limits>
 
@@ -461,6 +462,46 @@ void CopyFileOverwrite(const char *from, const char *to)
 	}
 	std::fclose(infile);
 	std::fclose(outfile);
+#endif
+}
+
+bool MoveFileOverwrite(const char *from, const char *to)
+{
+#ifdef DEVILUTIONX_WINDOWS_NO_WCHAR
+	// `MoveFileEx` is not available on all targets that use the ANSI API (e.g. Windows 9x),
+	// so the destination is removed first. This is not atomic.
+	::DeleteFileA(to);
+	if (::MoveFileA(from, to) == 0) {
+		LogError("Failed to move {} to {}: error code {}", from, to, ::GetLastError());
+		return false;
+	}
+	return true;
+#elif defined(_WIN32)
+	const auto fromUtf16 = ToWideChar(from);
+	const auto toUtf16 = ToWideChar(to);
+	if (fromUtf16 == nullptr || toUtf16 == nullptr) {
+		LogError("UTF-8 -> UTF-16 conversion error code {}", ::GetLastError());
+		return false;
+	}
+	if (::MoveFileExW(&fromUtf16[0], &toUtf16[0], MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) == 0) {
+		LogError("Failed to move {} to {}: error code {}", from, to, ::GetLastError());
+		return false;
+	}
+	return true;
+#elif defined(DVL_HAS_FILESYSTEM)
+	std::error_code error;
+	std::filesystem::rename(reinterpret_cast<const char8_t *>(from), reinterpret_cast<const char8_t *>(to), error);
+	if (error) {
+		LogError("Failed to move {} to {}: {}", from, to, error.message());
+		return false;
+	}
+	return true;
+#else
+	if (std::rename(from, to) != 0) {
+		LogError("Failed to move {} to {}: {}", from, to, std::strerror(errno));
+		return false;
+	}
+	return true;
 #endif
 }
 

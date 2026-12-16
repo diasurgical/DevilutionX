@@ -61,6 +61,31 @@ TEST(FileUtil, ResizeFile)
 	EXPECT_EQ(size, 30);
 }
 
+TEST(FileUtil, MoveFileOverwrite)
+{
+	const std::string from = GetTmpPathName(".from");
+	const std::string to = GetTmpPathName(".to");
+	WriteDummyFile(from.c_str(), 42);
+	WriteDummyFile(to.c_str(), 12);
+	ASSERT_TRUE(MoveFileOverwrite(from.c_str(), to.c_str()));
+	EXPECT_FALSE(FileExists(from.c_str()));
+	std::uintmax_t size;
+	ASSERT_TRUE(GetFileSize(to.c_str(), &size));
+	EXPECT_EQ(size, 42);
+}
+
+TEST(FileUtil, MoveFileOverwriteMissingSource)
+{
+	const std::string from = GetTmpPathName(".from");
+	const std::string to = GetTmpPathName(".to");
+	RemoveFile(from.c_str());
+	WriteDummyFile(to.c_str(), 12);
+	EXPECT_FALSE(MoveFileOverwrite(from.c_str(), to.c_str()));
+	std::uintmax_t size;
+	ASSERT_TRUE(GetFileSize(to.c_str(), &size));
+	EXPECT_EQ(size, 12);
+}
+
 TEST(FileUtil, Dirname)
 {
 	EXPECT_EQ(Dirname(""), ".");
