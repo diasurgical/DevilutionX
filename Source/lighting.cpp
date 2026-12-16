@@ -81,12 +81,6 @@ DVL_ALWAYS_INLINE uint8_t GetLight(Point position)
 	return dLight[position.x][position.y];
 }
 
-bool TileAllowsLight(Point position)
-{
-	if (!InDungeonBounds(position))
-		return false;
-	return !TileHasAny(position, TileProperties::BlockLight);
-}
 
 // Tiles reached by the light currently being applied, rebuilt for each light in DoLighting.
 bool lightReaches[MAXDUNX][MAXDUNY];
@@ -137,6 +131,13 @@ void DoUnLight(Point position, uint8_t radius)
 		if (InDungeonBounds(targetPosition))
 			dLight[targetPosition.x][targetPosition.y] = dPreLight[targetPosition.x][targetPosition.y];
 	}
+}
+
+bool TileAllowsLight(Point position)
+{
+	if (!InDungeonBounds(position))
+		return false;
+	return !TileHasAny(position, TileProperties::BlockLight);
 }
 
 Point LightSubTilePosition(Point tile, DisplacementOf<int8_t> offset)
