@@ -87,6 +87,30 @@ bool TileAllowsLight(Point position)
 	return !TileHasAny(position, TileProperties::BlockLight);
 }
 
+// Tiles reached by the light currently being applied, rebuilt for each light in DoLighting.
+bool lightReaches[MAXDUNX][MAXDUNY];
+
+/**
+ * @brief Marks the tiles lit by a light at `position`, stopping at tiles that block light.
+ *
+ * Reuses the vision ray cast so that light and sight agree on what can be seen through a gap.
+ */
+void MarkLightReaches(Point position, uint8_t radius)
+{
+	const int left = std::max(0, position.x - radius);
+	const int right = std::min(MAXDUNX - 1, position.x + radius);
+	const int top = std::max(0, position.y - radius);
+	const int bottom = std::min(MAXDUNY - 1, position.y + radius);
+	for (int x = left; x <= right; ++x) {
+		std::memset(&lightReaches[x][top], 0, bottom - top + 1);
+	}
+	DoVision(position, radius,
+	    [](Point point) { lightReaches[point.x][point.y] = true; },
+	    [](Point) {},
+	    [](Point point) { return TileAllowsLight(point); },
+	    [](Point point) { return InDungeonBounds(point); });
+}
+
 void DoVisionFlags(Point position, MapExplorationType doAutomap, bool visible)
 {
 	if (doAutomap != MAP_EXP_NONE) {
@@ -118,6 +142,9 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset)
 {
 	assert(radius >= 0 && radius <= NumLightRadiuses);
 	assert(InDungeonBounds(position));
+
+	// Light does not pass walls: it only reaches the tiles visible from the light itself.
+	MarkLightReaches(position, static_cast<uint8_t>(std::min<int>(radius + 1, static_cast<int>(NumLightRadiuses) - 1)));
 
 	DisplacementOf<int8_t> light = {};
 	DisplacementOf<int8_t> block = {};
@@ -169,6 +196,8 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset)
 				const Point temp = position + (Displacement { x, y }).Rotate(-i);
 				const uint8_t v = LightFalloffs[radius][linearDistance];
 				if (!InDungeonBounds(temp))
+					continue;
+				if (!lightReaches[temp.x][temp.y])
 					continue;
 				if (v < GetLight(temp))
 					SetLight(temp, v);
