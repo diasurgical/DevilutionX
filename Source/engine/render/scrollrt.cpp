@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 #ifdef USE_SDL3
 #include <SDL3/SDL_keyboard.h>
@@ -50,6 +51,7 @@
 #include "levels/gendung.h"
 #include "levels/tile_properties.hpp"
 #include "lighting.h"
+#include "vision.hpp"
 #include "lua/lua_event.hpp"
 #include "minitext.h"
 #include "missiles.h"
@@ -707,7 +709,6 @@ void UpdateRenderLights()
 		for (int y = 0; y < MAXDUNY; y++) {
 			// The per-pixel shadow test replaces the tile mask, so it needs the unoccluded light.
 			renderLights[x][y] = perPixelShadows ? dLight[x][y] : static_cast<uint8_t>(RenderLightLevel({ x, y }));
-			renderVisibility[x][y] = IsTileLit({ x, y });
 		}
 	}
 	if (!perPixelShadows)
@@ -715,6 +716,15 @@ void UpdateRenderLights()
 	const Light &light = Lights[MyPlayer->lightId];
 	lightmapShadows.lightPosition = LightSubTilePosition(light.position.tile, light.position.offset);
 	lightmapShadows.tileVisible = renderVisibility;
+
+	// Tiles the light could reach at all. Cast past the light radius so that only walls end the
+	// light: the falloff already fades the light out, and a radius cut would be tile shaped.
+	std::memset(renderVisibility, 0, sizeof(renderVisibility));
+	DoVision(light.position.tile, NumLightRadiuses - 1,
+	    [](Point position) { renderVisibility[position.x][position.y] = true; },
+	    [](Point) {},
+	    [](Point position) { return TileAllowsLight(position); },
+	    [](Point position) { return InDungeonBounds(position); });
 }
 
 /**

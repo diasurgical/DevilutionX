@@ -49,6 +49,10 @@ extern bool DisableLighting;
 extern bool UpdateLighting;
 
 void DoUnLight(Point position, uint8_t radius);
+/**
+ * @brief Whether light passes the tile: it is in the dungeon and does not block light.
+ */
+bool TileAllowsLight(Point position);
 void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded = true);
 /**
  * @brief Position of a light in 1/32 tile units.
