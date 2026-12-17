@@ -560,10 +560,13 @@ void ApplyShadowShare(uint8_t *lightmap, uint16_t pitch, int height, const std::
 			const Point position = LightmapPixelPosition(tileOrigin, bufferOrigin, { x, y });
 			const int deltaX = position.x - shadows.lightPosition.x;
 			const int deltaY = position.y - shadows.lightPosition.y;
-			// The falloff table measures in 1/8 tiles, the positions here in 1/32 tiles.
-			const int distance = static_cast<int>(std::sqrt(deltaX * deltaX + deltaY * deltaY) / 4);
-			const uint8_t lit = distance < 128 ? LightFalloffs[shadows.lightRadius][distance] : static_cast<uint8_t>(LightsMax);
-			const int kept = ShadowedLevel(lit);
+			const int distanceSquared = deltaX * deltaX + deltaY * deltaY;
+			// The falloff is already flat dark (and so is a shadow) from (radius + 1) * 8 eighths of a
+			// tile on: past the reach the distance decides nothing, so it is not measured.
+			const int reach = (shadows.lightRadius + 1) * 32; // 1/32 tiles
+			const int kept = distanceSquared >= reach * reach
+			    ? ShadowedLevel(LightsMax)
+			    : ShadowedLevel(LightFalloffs[shadows.lightRadius][static_cast<int>(std::sqrt(distanceSquared) / 4)]);
 			row[x] = static_cast<uint8_t>(row[x] + (kept - static_cast<int>(row[x])) * pixelShare / 255);
 		}
 	}
