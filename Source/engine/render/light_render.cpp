@@ -494,7 +494,11 @@ void RenderCell(uint8_t quad[4], Point position, uint8_t lightLevel, uint8_t *li
 						continue;
 					}
 					const uint8_t shade = shading[tile.x][tile.y];
-					if (shade == 2 || (shade == 1 && IsLightShadowed(shadows.lightPosition, position)))
+					// A wall is a surface, not a position: its face is lit or dark as a whole, the light
+					// does not stop half way into it.
+					const bool shadowed = shade == 1
+					    && (TileBlocksLight(tile) ? !shadows.tileVisible[tile.x][tile.y] : IsLightShadowed(shadows.lightPosition, position));
+					if (shade == 2 || shadowed)
 						maskRow[x] = 1;
 				}
 			}

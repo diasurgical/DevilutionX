@@ -727,6 +727,22 @@ void UpdateRenderLights()
 			renderVisibility[x][y] = !IsLightShadowed(lightmapShadows.lightPosition, { x * 32, y * 32 });
 		}
 	}
+	// A wall tile's centre is inside the wall: its face takes the light of the floor in front of it.
+	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
+		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
+			if (!TileHasAny({ x, y }, TileProperties::BlockLight))
+				continue;
+			for (int deltaX = -1; deltaX <= 1 && !renderVisibility[x][y]; deltaX++) {
+				for (int deltaY = -1; deltaY <= 1; deltaY++) {
+					const Point neighbour { x + deltaX, y + deltaY };
+					if (!InDungeonBounds(neighbour) || TileHasAny(neighbour, TileProperties::BlockLight) || !renderVisibility[neighbour.x][neighbour.y])
+						continue;
+					renderVisibility[x][y] = true;
+					break;
+				}
+			}
+		}
+	}
 }
 
 /**
