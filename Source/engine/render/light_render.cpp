@@ -482,7 +482,27 @@ Point LightmapPixelPosition(Point tileOrigin, Point bufferOrigin, Point pixel)
 	return { tileOrigin.x * 32 + (rowOffset + columnOffset) / 2, tileOrigin.y * 32 + (rowOffset - columnOffset) / 2 };
 }
 
-// Marks the pixels the player's shadow covers, one byte per lightmap pixel.
+// Which tile a (2 * row + column) or (2 * row - column) coordinate falls in, past the tile at the
+// buffer origin. The position is truncated before it is divided, so the ranges are not symmetric
+// about the tile: TileIndexBounds is the inverse of TileIndex.
+int TileIndex(int coordinate)
+{
+	return FloorDiv(coordinate / 2 + 16, 32);
+}
+
+void TileIndexBounds(int index, int &lowest, int &highest)
+{
+	if (index < 0) {
+		lowest = 64 * index - 33;
+		highest = 64 * index + 30;
+		return;
+	}
+	lowest = index == 0 ? -33 : 64 * index - 32;
+	highest = 64 * index + 31;
+}
+
+// Marks the pixels the light's shadow covers. The mask only depends on the light position, the
+// view and the visibility mask, so it is kept between frames while nothing moves.
 void BuildShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, const LightmapShadows &shadows,
     Point tileOrigin, Point bufferOrigin)
 {
@@ -502,23 +522,37 @@ void BuildShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, con
 	for (int y = 0; y < height; y++) {
 		uint8_t *maskRow = mask.data() + static_cast<size_t>(y) * pitch;
 		const std::vector<uint8_t> &rowSamples = (y & 1) == 0 ? sampled : sampledAbove;
-		for (int x = 0; x < pitch; x++) {
-			const Point position = LightmapPixelPosition(tileOrigin, bufferOrigin, { x, y });
-			const Point tile { FloorDiv(position.x + 16, 32), FloorDiv(position.y + 16, 32) };
+		const int rowOffset = 2 * (y - bufferOrigin.y);
+		for (int x = 0; x < pitch;) {
+			// A pixel is in the tile its (2 * row + column) and (2 * row - column) coordinates
+			// name: both stay put over a run of pixels along the row.
+			const int i = TileIndex(rowOffset + x - bufferOrigin.x);
+			const int j = TileIndex(rowOffset - x + bufferOrigin.x);
+			int uLowest, uHighest, vLowest, vHighest;
+			TileIndexBounds(i, uLowest, uHighest);
+			TileIndexBounds(j, vLowest, vHighest);
+			const int end = std::min<int>(pitch, std::min(uHighest - rowOffset + bufferOrigin.x, bufferOrigin.x + rowOffset - vLowest) + 1);
+			const Point tile { tileOrigin.x + i, tileOrigin.y + j };
 			const uint8_t zone = InDungeonBounds(tile) ? zones[tile.x][tile.y] : 2;
-			bool blocked = false;
-			// A wall is a surface, not a position: its face is lit or dark as a whole, the light
-			// does not stop half way into it. An open tile on the edge takes a line test.
-			if (zone == 1) {
-				if (TileBlocksLight(tile))
-					blocked = !shadows.tileVisible[tile.x][tile.y];
-				else if ((y & 1) == 0 && (x & 1) == 0)
-					blocked = sampled[x / 2] = IsLightShadowed(shadows.lightPosition, position);
-				else
-					blocked = rowSamples[x / 2] != 0;
+			if (zone == 2) {
+				std::memset(maskRow + x, 1, end - x);
+			} else if (zone == 1) {
+				// A wall is a surface, not a position: its face is lit or dark as a whole, the
+				// light does not stop half way into it. An open tile on the edge takes a line test.
+				const bool wall = TileBlocksLight(tile);
+				for (int column = x; column < end; column++) {
+					bool blocked;
+					if (wall)
+						blocked = !shadows.tileVisible[tile.x][tile.y];
+					else if ((y & 1) == 0 && (column & 1) == 0)
+						blocked = sampled[column / 2] = IsLightShadowed(shadows.lightPosition, LightmapPixelPosition(tileOrigin, bufferOrigin, { column, y }));
+					else
+						blocked = rowSamples[column / 2] != 0;
+					if (blocked)
+						maskRow[column] = 1;
+				}
 			}
-			if (zone == 2 || blocked)
-				maskRow[x] = 1;
+			x = end;
 		}
 		if ((y & 1) == 0)
 			std::swap(sampled, sampledAbove);
