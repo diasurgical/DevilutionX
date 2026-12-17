@@ -714,6 +714,7 @@ void UpdateRenderLights()
 		return;
 	const Light &light = Lights[MyPlayer->lightId];
 	lightmapShadows.lightPosition = LightSubTilePosition(light.position.tile, light.position.offset);
+	lightmapShadows.lightRadius = light.radius;
 	lightmapShadows.tileVisible = renderVisibility;
 
 	// Tiles the light can reach at all. Only walls end the light: the falloff fades it out, and a

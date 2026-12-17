@@ -1,4 +1,5 @@
 #include <vector>
+#include <cstdio>
 
 #include <gtest/gtest.h>
 
@@ -168,6 +169,7 @@ TEST(LightingTest, LightmapIsShadowedPerPixel)
 	}
 	LightmapShadows shadows;
 	shadows.lightPosition = { Center.x * 32, Center.y * 32 };
+	shadows.lightRadius = 10;
 	shadows.tileVisible = tileVisible;
 
 	constexpr int Width = 256;
@@ -188,8 +190,24 @@ TEST(LightingTest, LightmapIsShadowedPerPixel)
 		return lightmap.getLightingAt(outBuffer.data() + pixel.y * Width + pixel.x)[0];
 	};
 
-	EXPECT_EQ(lightAt(1), 0) << "The tile in front of the wall is lit";
-	EXPECT_EQ(lightAt(5), LightsMax) << "The tile behind the wall is dark";
+	const uint8_t lit = lightAt(1);
+	const uint8_t shadowed = lightAt(5);
+	EXPECT_EQ(lit, 0) << "The tile in front of the wall is lit";
+	EXPECT_GT(shadowed, lit) << "The tile behind the wall is shadowed";
+	EXPECT_LT(shadowed, LightsMax) << "A shadow keeps some of the light: it is not black";
+
+	// Across the edge of the shadow the level is a gradient, not a cut.
+	int distinct = 0;
+	uint8_t previous = 0;
+	for (int x = bufferOrigin.x + 2 * 32; x <= bufferOrigin.x + 5 * 32; x++) {
+		const int y = bufferOrigin.y + 3 * 16;
+		const uint8_t level = lightmap.getLightingAt(outBuffer.data() + y * Width + x)[0];
+		if (level != previous) {
+			distinct++;
+			previous = level;
+		}
+	}
+	EXPECT_GT(distinct, 3) << "The shadow edge is soft";
 }
 
 
@@ -220,6 +238,7 @@ TEST(LightingTest, WallTileIsLitAcrossItsFace)
 	bool tileVisible[MAXDUNX][MAXDUNY] = {};
 	LightmapShadows shadows;
 	shadows.lightPosition = LightSubTilePosition(player, { 0, 0 });
+	shadows.lightRadius = 10;
 	shadows.tileVisible = tileVisible;
 	for (int x = origin.x - 4; x <= origin.x + 27; x++)
 		for (int y = origin.y - 4; y <= origin.y + 27; y++)
