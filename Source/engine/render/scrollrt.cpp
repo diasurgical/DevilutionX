@@ -706,14 +706,15 @@ void UpdateRenderLights()
 	const bool perPixelShadows = UsePerPixelShadows();
 	for (int x = 0; x < MAXDUNX; x++) {
 		for (int y = 0; y < MAXDUNY; y++) {
-			// The per-pixel shadow test replaces the tile mask, so it needs the unoccluded light.
-			renderLights[x][y] = perPixelShadows ? dLight[x][y] : static_cast<uint8_t>(RenderLightLevel({ x, y }));
+			// The player's light is added per pixel by the lightmap, so the tile light is the rest.
+			renderLights[x][y] = perPixelShadows ? dLightOthers[x][y] : static_cast<uint8_t>(RenderLightLevel({ x, y }));
 		}
 	}
 	if (!perPixelShadows)
 		return;
 	const Light &light = Lights[MyPlayer->lightId];
 	lightmapShadows.lightPosition = LightSubTilePosition(light.position.tile, light.position.offset);
+	lightmapShadows.lightRadius = light.radius;
 	lightmapShadows.tileVisible = renderVisibility;
 
 	// Tiles the light can reach at all. Only walls end the light: the falloff fades it out, and a

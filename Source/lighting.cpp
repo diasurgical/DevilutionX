@@ -154,7 +154,7 @@ Point LightSubTilePosition(Point tile, DisplacementOf<int8_t> offset)
 	return { tile.x * 32 + offset.deltaX * 4, tile.y * 32 + offset.deltaY * 4 };
 }
 
-void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded)
+void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded, uint8_t (*target)[MAXDUNY])
 {
 	assert(radius >= 0 && radius <= NumLightRadiuses);
 	assert(InDungeonBounds(position));
@@ -197,10 +197,10 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, b
 
 	// Allow for dim lights in crypt and nest
 	if (IsAnyOf(leveltype, DTYPE_NEST, DTYPE_CRYPT)) {
-		if (GetLight(position) > LightFalloffs[radius][0])
-			SetLight(position, LightFalloffs[radius][0]);
+		if (target[position.x][position.y] > LightFalloffs[radius][0])
+			target[position.x][position.y] = LightFalloffs[radius][0];
 	} else {
-		SetLight(position, 0);
+		target[position.x][position.y] = 0;
 	}
 
 	for (int i = 0; i < 4; i++) {
@@ -217,8 +217,8 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, b
 					continue;
 				if (lineOfSight && !lightReaches[temp.x][temp.y])
 					continue;
-				if (v < GetLight(temp))
-					SetLight(temp, v);
+				if (v < target[temp.x][temp.y])
+					target[temp.x][temp.y] = v;
 			}
 		}
 		RotateRadius(offset, dist, light, block);
@@ -286,6 +286,7 @@ void ToggleLighting()
 
 void InitLighting()
 {
+	memset(dLightOthers, LightsMax, sizeof(dLightOthers));
 	ActiveLightCount = 0;
 	UpdateLighting = false;
 	UpdateVision = false;
@@ -428,6 +429,8 @@ void ProcessLightList()
 			light.hasChanged = false;
 		}
 	}
+	// The lightmap adds the player's light per pixel, so it needs the tile light without it.
+	memcpy(dLightOthers, dPreLight, sizeof(dLightOthers));
 	for (int i = 0; i < ActiveLightCount; i++) {
 		const Light &light = Lights[ActiveLights[i]];
 		if (light.isInvalid) {
@@ -441,6 +444,8 @@ void ProcessLightList()
 		// The player's own light stays unoccluded: it is shadowed per pixel by the lightmap.
 		const bool occluded = MyPlayer == nullptr || ActiveLights[i] != MyPlayer->lightId;
 		DoLighting(light.position.tile, light.radius, light.position.offset, occluded);
+		if (occluded)
+			DoLighting(light.position.tile, light.radius, light.position.offset, occluded, dLightOthers);
 	}
 
 	UpdateLighting = false;
