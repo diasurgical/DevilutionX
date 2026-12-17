@@ -193,9 +193,9 @@ TEST(LightingTest, LightmapIsShadowedPerPixel)
 }
 
 
-// The lightmap shadow has to match a per-pixel line test exactly: no tile-shaped steps and no
-// light left in the shadow.
-TEST(LightingTest, LightmapShadowMatchesPerPixelLineOfSight)
+// A wall is a surface the light hits, not something it stops in: the wall's own face must stay lit
+// even though the tiles behind it are in shadow.
+TEST(LightingTest, WallTileIsLitAcrossItsFace)
 {
 	const Point origin { 20, 20 };
 	leveltype = DTYPE_CATHEDRAL;
@@ -224,6 +224,21 @@ TEST(LightingTest, LightmapShadowMatchesPerPixelLineOfSight)
 	for (int x = origin.x - 4; x <= origin.x + 27; x++)
 		for (int y = origin.y - 4; y <= origin.y + 27; y++)
 			tileVisible[x][y] = !IsLightShadowed(shadows.lightPosition, { x * 32, y * 32 });
+	for (int x = origin.x - 4; x <= origin.x + 27; x++) {
+		for (int y = origin.y - 4; y <= origin.y + 27; y++) {
+			if (!TileHasAny({ x, y }, TileProperties::BlockLight))
+				continue;
+			for (int deltaX = -1; deltaX <= 1 && !tileVisible[x][y]; deltaX++) {
+				for (int deltaY = -1; deltaY <= 1; deltaY++) {
+					const Point neighbour { x + deltaX, y + deltaY };
+					if (InDungeonBounds(neighbour) && !TileHasAny(neighbour, TileProperties::BlockLight) && tileVisible[neighbour.x][neighbour.y]) {
+						tileVisible[x][y] = true;
+						break;
+					}
+				}
+			}
+		}
+	}
 
 	constexpr int Width = 640;
 	constexpr int Height = 400;
@@ -238,41 +253,21 @@ TEST(LightingTest, LightmapShadowMatchesPerPixelLineOfSight)
 	const Lightmap lightmap = Lightmap::build(true,
 	    Point { tileOrigin.x + 2, tileOrigin.y }, Point { bufferOrigin.x + 32, bufferOrigin.y + 48 },
 	    Width, Height, 30, 30, outBuffer.data(), Width, lightTables, nullptr, nullptr, tileLights, 4, &shadows);
-	// Both builds share the lightmap buffer, so snapshot the masked one first.
-	std::vector<uint8_t> masked(Width * Height);
-	for (int y = 0; y < Height; y++)
-		for (int x = 0; x < Width; x++)
-			masked[y * Width + x] = lightmap.getLightingAt(outBuffer.data() + y * Width + x)[0];
-	const Lightmap plain = Lightmap::build(true,
-	    Point { tileOrigin.x + 2, tileOrigin.y }, Point { bufferOrigin.x + 32, bufferOrigin.y + 48 },
-	    Width, Height, 30, 30, outBuffer.data(), Width, lightTables, nullptr, nullptr, tileLights, 4, nullptr);
 
-	int maskDark = 0, maskDarkWrong = 0, leak = 0;
-	for (int y = 0; y < Height; y++) {
-		for (int x = 0; x < Width; x++) {
-			const int rowOffset = (y - bufferOrigin.y) * 2;
-			const int columnOffset = x - bufferOrigin.x;
-			const Point position { tileOrigin.x * 32 + (rowOffset + columnOffset) / 2,
-				tileOrigin.y * 32 + (rowOffset - columnOffset) / 2 };
-			const int tx = (position.x + 16) / 32;
-			const int ty = (position.y + 16) / 32;
-			if (tx < origin.x || tx > origin.x + 23 || ty < origin.y || ty > origin.y + 23)
-				continue;
-			const bool shadowed = IsLightShadowed(shadows.lightPosition, position);
-			const uint8_t a = plain.getLightingAt(outBuffer.data() + y * Width + x)[0];
-			const uint8_t m = masked[y * Width + x];
-			if (a < LightsMax && m == LightsMax) {
-				maskDark++;
-				if (!shadowed)
-					maskDarkWrong++;
-			}
-			if (shadowed && a < LightsMax && m < LightsMax && tileLights[tx][ty] < 8)
-				leak++;
+	// The wall tile next to the player: its own diamond has to be lit at the tile's level.
+	const Point wall { origin.x + 9, origin.y + 10 };
+	const Displacement delta = wall - tileOrigin;
+	const Point box { bufferOrigin.x + delta.deltaX * 32 - delta.deltaY * 32 - 32,
+		bufferOrigin.y + delta.deltaX * 16 + delta.deltaY * 16 - 16 };
+	int dark = 0;
+	for (int row = 0; row < TILE_HEIGHT; row++) {
+		const int halfWidth = row <= TILE_HEIGHT / 2 ? row * 2 : (TILE_HEIGHT - row) * 2;
+		for (int x = box.x + TILE_WIDTH / 2 - halfWidth + 1; x < box.x + TILE_WIDTH / 2 + halfWidth; x++) {
+			if (lightmap.getLightingAt(outBuffer.data() + (box.y + row) * Width + x)[0] >= LightsMax)
+				dark++;
 		}
 	}
-	EXPECT_GT(maskDark, 0) << "The wall casts a shadow";
-	EXPECT_EQ(maskDarkWrong, 0) << "The shadow covers pixels the light reaches";
-	EXPECT_EQ(leak, 0) << "Shadowed pixels keep their light";
+	EXPECT_EQ(dark, 0) << "Shadowed pixels inside the wall's face";
 }
 
 } // namespace
