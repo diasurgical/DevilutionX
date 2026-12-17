@@ -154,7 +154,7 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, b
 	assert(radius >= 0 && radius <= NumLightRadiuses);
 	assert(InDungeonBounds(position));
 
-	const bool lineOfSight = occluded && *GetOptions().Graphics.lineOfSightLighting;
+	const bool lineOfSight = occluded && *GetOptions().Graphics.perPixelLighting && *GetOptions().Graphics.lineOfSightLighting;
 	// Light does not pass walls: it only reaches the tiles visible from the light itself.
 	if (lineOfSight)
 		MarkLightReaches(position, static_cast<uint8_t>(std::min<int>(radius + 1, static_cast<int>(NumLightRadiuses) - 1)));
