@@ -103,8 +103,6 @@ extern DVL_API_FOR_TEST MICROS DPieceMicros[MAXTILES];
 extern DVL_API_FOR_TEST int8_t dTransVal[MAXDUNX][MAXDUNY];
 /** Current realtime lighting. Per tile. */
 extern DVL_API_FOR_TEST uint8_t dLight[MAXDUNX][MAXDUNY];
-/** Light from everything but the player's own light: the lightmap adds that one per pixel. Per tile. */
-extern uint8_t dLightOthers[MAXDUNX][MAXDUNY];
 /** Precalculated static lights. dLight uses this as a base before applying lights. Per tile. */
 extern uint8_t dPreLight[MAXDUNX][MAXDUNY];
 /** Holds various information about dungeon tiles, @see DungeonFlag */
