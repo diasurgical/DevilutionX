@@ -57,7 +57,6 @@ MICROS DPieceMicros[MAXTILES];
 int8_t dTransVal[MAXDUNX][MAXDUNY];
 uint8_t dLight[MAXDUNX][MAXDUNY];
 uint8_t dPreLight[MAXDUNX][MAXDUNY];
-uint8_t dLightOthers[MAXDUNX][MAXDUNY];
 DungeonFlag dFlags[MAXDUNX][MAXDUNY];
 int8_t dPlayer[MAXDUNX][MAXDUNY];
 int16_t dMonster[MAXDUNX][MAXDUNY];
