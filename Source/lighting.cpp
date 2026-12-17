@@ -81,7 +81,6 @@ DVL_ALWAYS_INLINE uint8_t GetLight(Point position)
 	return dLight[position.x][position.y];
 }
 
-
 // Tiles reached by the light currently being applied, rebuilt for each light in DoLighting.
 bool lightReaches[MAXDUNX][MAXDUNY];
 
@@ -106,11 +105,7 @@ void MarkLightReaches(Point position, uint8_t radius)
 	for (int x = left; x <= right; ++x) {
 		std::memset(&lightReaches[x][top], 0, bottom - top + 1);
 	}
-	DoVision(position, radius,
-	    [](Point point) { lightReaches[point.x][point.y] = true; },
-	    [](Point) {},
-	    [](Point point) { return TileAllowsLight(point); },
-	    [](Point point) { return InDungeonBounds(point); });
+	DoVision(position, radius, [](Point point) { lightReaches[point.x][point.y] = true; }, [](Point) {}, [](Point point) { return TileAllowsLight(point); }, [](Point point) { return InDungeonBounds(point); });
 }
 
 void DoVisionFlags(Point position, MapExplorationType doAutomap, bool visible)
