@@ -465,28 +465,11 @@ void RenderCell(uint8_t quad[4], Point position, uint8_t lightLevel, uint8_t *li
 		static Point cachedBufferOrigin;
 		static uint16_t cachedPitch;
 		static int cachedHeight;
-		static uint8_t cachedRadius;
 		static bool cachedVisible[MAXDUNX][MAXDUNY];
 
 		const bool reuse = !shadowMask.empty() && cachedLight == shadows.lightPosition && cachedTileOrigin == tileOrigin
 		    && cachedBufferOrigin == bufferOrigin && cachedPitch == pitch && cachedHeight == height
-		    && cachedRadius == shadows.lightRadius
 		    && std::memcmp(cachedVisible, shadows.tileVisible, sizeof(cachedVisible)) == 0;
-
-		// The light fades out at its reach and beyond it no pixel can be shadowed, so every pass
-		// stays inside the box the reach covers instead of walking the whole lightmap.
-		const int reach = (shadows.lightRadius + 1) * 32; // In 1/32 tiles, where the falloff ends.
-		const int lightX = shadows.lightPosition.x - tileOrigin.x * 32;
-		const int lightY = shadows.lightPosition.y - tileOrigin.y * 32;
-		const int reachX = (reach * 181 + 127) / 128; // The reach circle's half width in pixels, 1.42 tiles.
-		const int reachY = (reach * 181 + 255) / 256; // And its half height, 0.71 tiles.
-		const int left = std::max<int>(0, bufferOrigin.x + lightX - lightY - reachX);
-		const int right = std::min<int>(pitch - 1, bufferOrigin.x + lightX - lightY + reachX);
-		const int top = std::max<int>(0, bufferOrigin.y + (lightX + lightY) / 2 - reachY);
-		const int bottom = std::min<int>(height - 1, bufferOrigin.y + (lightX + lightY) / 2 + reachY);
-		if (left > right || top > bottom)
-			return;
-		const int reachSquared = reach * reach;
 
 		if (!reuse) {
 			shadowMask.assign(static_cast<size_t>(pitch) * height, 0);
@@ -508,18 +491,14 @@ void RenderCell(uint8_t quad[4], Point position, uint8_t lightLevel, uint8_t *li
 				}
 			}
 
-			for (int y = top; y <= bottom; y++) {
+			for (int y = 0; y < height; y++) {
 				uint8_t *maskRow = shadowMask.data() + static_cast<size_t>(y) * pitch;
 				const int rowOffset = (y - bufferOrigin.y) * 2;
-				for (int x = left; x <= right; x++) {
+				for (int x = 0; x < pitch; x++) {
 					// The lightmap is drawn in isometric cells: recover the tile of the pixel.
 					const int columnOffset = x - bufferOrigin.x;
 					const Point position { tileOrigin.x * 32 + (rowOffset + columnOffset) / 2,
 						tileOrigin.y * 32 + (rowOffset - columnOffset) / 2 };
-					const int deltaX = position.x - shadows.lightPosition.x;
-					const int deltaY = position.y - shadows.lightPosition.y;
-					if (deltaX * deltaX + deltaY * deltaY > reachSquared)
-						continue; // Past the light's reach the lightmap is left as the light left it.
 					const Point tile { FloorDiv(position.x + 16, 32), FloorDiv(position.y + 16, 32) };
 					if (!InDungeonBounds(tile)) {
 						maskRow[x] = 1;
@@ -540,7 +519,6 @@ void RenderCell(uint8_t quad[4], Point position, uint8_t lightLevel, uint8_t *li
 			cachedBufferOrigin = bufferOrigin;
 			cachedPitch = pitch;
 			cachedHeight = height;
-			cachedRadius = shadows.lightRadius;
 			std::memcpy(cachedVisible, shadows.tileVisible, sizeof(cachedVisible));
 		}
 
@@ -548,39 +526,35 @@ void RenderCell(uint8_t quad[4], Point position, uint8_t lightLevel, uint8_t *li
 		// light, and the shadow keeps part of the light its spot already had.
 		constexpr int Blur = 4; // Pixels the shadow edge is spread over.
 		static std::vector<uint8_t> shadowShare;
-		shadowShare.resize(static_cast<size_t>(pitch) * height);
+		shadowShare.assign(static_cast<size_t>(pitch) * height, 0);
 		static std::vector<int> line;
 		line.resize(std::max<int>(pitch, height) + 2);
-		const int blurLeft = std::max(0, left - Blur);
-		const int blurRight = std::min<int>(pitch - 1, right + Blur);
-		const int blurTop = std::max(0, top - Blur);
-		const int blurBottom = std::min(height - 1, bottom + Blur);
-		for (int y = blurTop; y <= blurBottom; y++) {
+		for (int y = 0; y < height; y++) {
 			const uint8_t *maskRow = shadowMask.data() + static_cast<size_t>(y) * pitch;
-			line[blurLeft] = 0;
-			for (int x = blurLeft; x <= blurRight; x++)
+			line[0] = 0;
+			for (int x = 0; x < pitch; x++)
 				line[x + 1] = line[x] + maskRow[x];
-			for (int x = blurLeft; x <= blurRight; x++) {
-				const int windowLeft = std::max(blurLeft, x - Blur);
-				const int windowRight = std::min(blurRight, x + Blur);
-				shadowShare[static_cast<size_t>(y) * pitch + x] = static_cast<uint8_t>((line[windowRight + 1] - line[windowLeft]) * 255 / (2 * Blur + 1));
+			for (int x = 0; x < pitch; x++) {
+				const int left = std::max(0, x - Blur);
+				const int right = std::min(pitch - 1, x + Blur);
+				shadowShare[static_cast<size_t>(y) * pitch + x] = static_cast<uint8_t>((line[right + 1] - line[left]) * 255 / (2 * Blur + 1));
 			}
 		}
-		for (int x = blurLeft; x <= blurRight; x++) {
-			line[blurTop] = 0;
-			for (int y = blurTop; y <= blurBottom; y++)
+		for (int x = 0; x < pitch; x++) {
+			line[0] = 0;
+			for (int y = 0; y < height; y++)
 				line[y + 1] = line[y] + shadowShare[static_cast<size_t>(y) * pitch + x];
-			for (int y = top; y <= bottom; y++) {
-				const int windowTop = std::max(blurTop, y - Blur);
-				const int windowBottom = std::min(blurBottom, y + Blur);
-				shadowShare[static_cast<size_t>(y) * pitch + x] = static_cast<uint8_t>((line[windowBottom + 1] - line[windowTop]) / (2 * Blur + 1));
+			for (int y = 0; y < height; y++) {
+				const int top = std::max(0, y - Blur);
+				const int bottom = std::min(height - 1, y + Blur);
+				shadowShare[static_cast<size_t>(y) * pitch + x] = static_cast<uint8_t>((line[bottom + 1] - line[top]) / (2 * Blur + 1));
 			}
 		}
 
-		for (int y = top; y <= bottom; y++) {
+		for (int y = 0; y < height; y++) {
 			uint8_t *row = lightmap + y * pitch;
 			const int rowOffset = (y - bufferOrigin.y) * 2;
-			for (int x = left; x <= right; x++) {
+			for (int x = 0; x < pitch; x++) {
 				const int share = shadowShare[static_cast<size_t>(y) * pitch + x];
 				if (share == 0)
 					continue;
@@ -597,7 +571,6 @@ void RenderCell(uint8_t quad[4], Point position, uint8_t lightLevel, uint8_t *li
 			}
 		}
 	}
-
 
 void BuildLightmap(Point tilePosition, Point targetBufferPosition, uint16_t viewportWidth, uint16_t viewportHeight,
     int rows, int columns, const uint8_t tileLights[MAXDUNX][MAXDUNY], uint_fast8_t microTileLen,
