@@ -85,7 +85,6 @@ DVL_ALWAYS_INLINE uint8_t GetLight(Point position)
 // Tiles reached by the light currently being applied, rebuilt for each light in DoLighting.
 bool lightReaches[MAXDUNX][MAXDUNY];
 
-
 bool TileAllowsLight(Point position)
 {
 	if (!InDungeonBounds(position))
@@ -98,17 +97,17 @@ bool TileAllowsLight(Point position)
  *
  * Reuses the vision ray cast so that light and sight agree on what can be seen through a gap.
  */
-void MarkLightReaches(Point position, uint8_t radius, bool (*reach)[MAXDUNY])
+void MarkLightReaches(Point position, uint8_t radius)
 {
 	const int left = std::max(0, position.x - radius);
 	const int right = std::min(MAXDUNX - 1, position.x + radius);
 	const int top = std::max(0, position.y - radius);
 	const int bottom = std::min(MAXDUNY - 1, position.y + radius);
 	for (int x = left; x <= right; ++x) {
-		std::memset(&reach[x][top], 0, bottom - top + 1);
+		std::memset(&lightReaches[x][top], 0, bottom - top + 1);
 	}
 	DoVision(position, radius,
-	    [reach](Point point) { reach[point.x][point.y] = true; },
+	    [](Point point) { lightReaches[point.x][point.y] = true; },
 	    [](Point) {},
 	    [](Point point) { return TileAllowsLight(point); },
 	    [](Point point) { return InDungeonBounds(point); });
@@ -127,9 +126,6 @@ void DoVisionFlags(Point position, MapExplorationType doAutomap, bool visible)
 }
 
 } // namespace
-
-// The tiles each light reaches, kept for the renderer: it draws every light per pixel.
-bool lightReachMasks[MAXLIGHTS][MAXDUNX][MAXDUNY];
 
 void DoUnLight(Point position, uint8_t radius)
 {
@@ -158,18 +154,15 @@ Point LightSubTilePosition(Point tile, DisplacementOf<int8_t> offset)
 	return { tile.x * 32 + offset.deltaX * 4, tile.y * 32 + offset.deltaY * 4 };
 }
 
-void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded, uint8_t (*target)[MAXDUNY],
-    bool (*reach)[MAXDUNY])
+void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded)
 {
-	if (reach == nullptr)
-		reach = lightReaches;
 	assert(radius >= 0 && radius <= NumLightRadiuses);
 	assert(InDungeonBounds(position));
 
 	const bool lineOfSight = occluded && *GetOptions().Graphics.lineOfSightLighting;
 	// Light does not pass walls: it only reaches the tiles visible from the light itself.
 	if (lineOfSight)
-		MarkLightReaches(position, static_cast<uint8_t>(std::min<int>(radius + 1, static_cast<int>(NumLightRadiuses) - 1)), reach);
+		MarkLightReaches(position, static_cast<uint8_t>(std::min<int>(radius + 1, static_cast<int>(NumLightRadiuses) - 1)));
 
 	DisplacementOf<int8_t> light = {};
 	DisplacementOf<int8_t> block = {};
@@ -204,10 +197,10 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, b
 
 	// Allow for dim lights in crypt and nest
 	if (IsAnyOf(leveltype, DTYPE_NEST, DTYPE_CRYPT)) {
-		if (target[position.x][position.y] > LightFalloffs[radius][0])
-			target[position.x][position.y] = LightFalloffs[radius][0];
+		if (GetLight(position) > LightFalloffs[radius][0])
+			SetLight(position, LightFalloffs[radius][0]);
 	} else {
-		target[position.x][position.y] = 0;
+		SetLight(position, 0);
 	}
 
 	for (int i = 0; i < 4; i++) {
@@ -222,10 +215,10 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, b
 				const uint8_t v = LightFalloffs[radius][linearDistance];
 				if (!InDungeonBounds(temp))
 					continue;
-				if (lineOfSight && !reach[temp.x][temp.y])
+				if (lineOfSight && !lightReaches[temp.x][temp.y])
 					continue;
-				if (v < target[temp.x][temp.y])
-					target[temp.x][temp.y] = v;
+				if (v < GetLight(temp))
+					SetLight(temp, v);
 			}
 		}
 		RotateRadius(offset, dist, light, block);
@@ -447,8 +440,7 @@ void ProcessLightList()
 			continue; // Monster hidden in a wall, don't spoil the surprise
 		// The player's own light stays unoccluded: it is shadowed per pixel by the lightmap.
 		const bool occluded = MyPlayer == nullptr || ActiveLights[i] != MyPlayer->lightId;
-		DoLighting(light.position.tile, light.radius, light.position.offset, occluded, dLight,
-		    occluded ? lightReachMasks[ActiveLights[i]] : nullptr);
+		DoLighting(light.position.tile, light.radius, light.position.offset, occluded);
 	}
 
 	UpdateLighting = false;

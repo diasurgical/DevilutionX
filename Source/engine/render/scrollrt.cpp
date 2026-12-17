@@ -700,34 +700,21 @@ bool UsePerPixelShadows()
 // Tiles the player's vision reaches; the lightmap falls back to it away from its edges.
 bool renderVisibility[MAXDUNX][MAXDUNY];
 LightmapShadows lightmapShadows;
-LightmapLight renderLightsList[MAXLIGHTS]; // The lights other than the player's, per pixel.
 
 void UpdateRenderLights()
 {
 	const bool perPixelShadows = UsePerPixelShadows();
 	for (int x = 0; x < MAXDUNX; x++) {
 		for (int y = 0; y < MAXDUNY; y++) {
-			// Every light is added per pixel by the lightmap, so the tile light is the baked one.
-			renderLights[x][y] = perPixelShadows ? dPreLight[x][y] : static_cast<uint8_t>(RenderLightLevel({ x, y }));
+			// The per-pixel shadow test replaces the tile mask, so it needs the unoccluded light.
+			renderLights[x][y] = perPixelShadows ? dLight[x][y] : static_cast<uint8_t>(RenderLightLevel({ x, y }));
 		}
 	}
 	if (!perPixelShadows)
 		return;
 	const Light &light = Lights[MyPlayer->lightId];
 	lightmapShadows.lightPosition = LightSubTilePosition(light.position.tile, light.position.offset);
-	lightmapShadows.lightRadius = light.radius;
 	lightmapShadows.tileVisible = renderVisibility;
-	lightmapShadows.otherCount = 0;
-	for (int i = 0; i < ActiveLightCount && lightmapShadows.otherCount < MAXLIGHTS; i++) {
-		const Light &other = Lights[ActiveLights[i]];
-		if (other.isInvalid || ActiveLights[i] == MyPlayer->lightId)
-			continue;
-		if (TileHasAny(other.position.tile, TileProperties::Solid))
-			continue; // Monster hidden in a wall
-		lightmapShadows.others = renderLightsList;
-		renderLightsList[lightmapShadows.otherCount++] = { LightSubTilePosition(other.position.tile, other.position.offset), other.radius,
-			lightReachMasks[ActiveLights[i]] };
-	}
 
 	// Tiles the light can reach at all. Only walls end the light: the falloff fades it out, and a
 	// radius cut would be tile shaped. The vision ray fan is too sparse for this range and would

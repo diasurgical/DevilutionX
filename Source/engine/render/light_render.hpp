@@ -12,28 +12,13 @@
 namespace devilution {
 
 /**
- * @brief A light the lightmap draws: the falloff is computed per pixel, the shadow is the
- * tile-level reach the light already has.
- */
-struct LightmapLight {
-	Point position;
-	uint8_t radius;
-	const bool (*reach)[MAXDUNY];
-};
-
-/**
- * @brief The player's light, which casts a pixel shadow, and the other lights drawn alongside it.
+ * @brief Inputs for the per-pixel shadow test applied to the lightmap.
  */
 struct LightmapShadows {
 	/** @brief Light position, in 1/32 tile units. */
 	Point lightPosition;
-	/** @brief Light radius, the index into the falloff table. */
-	uint8_t lightRadius;
 	/** @brief Tiles reached by the tile-level visibility mask. */
 	const bool (*tileVisible)[MAXDUNY];
-	/** @brief The other lights. */
-	const LightmapLight *others = nullptr;
-	int otherCount = 0;
 };
 
 /**
