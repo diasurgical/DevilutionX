@@ -14,4 +14,3 @@ set(DEFAULT_AUDIO_RESAMPLING_QUALITY 2)
 
 # Per-pixel lighting is too slow on the PSP.
 set(DEFAULT_PER_PIXEL_LIGHTING false)
-set(DEFAULT_LINE_OF_SIGHT_LIGHTING false)
