@@ -493,19 +493,35 @@ void BuildShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, con
 	}
 
 	mask.assign(static_cast<size_t>(pitch) * height, 0);
+	// The edge of sight is blurred over a few pixels anyway, so its line tests are done every
+	// second pixel of every second row and shared by the 2 x 2 pixels around the sample.
+	static std::vector<uint8_t> sampled;
+	static std::vector<uint8_t> sampledAbove;
+	sampled.assign((pitch + 1) / 2, 0);
+	sampledAbove.assign((pitch + 1) / 2, 0);
 	for (int y = 0; y < height; y++) {
 		uint8_t *maskRow = mask.data() + static_cast<size_t>(y) * pitch;
+		const std::vector<uint8_t> &rowSamples = (y & 1) == 0 ? sampled : sampledAbove;
 		for (int x = 0; x < pitch; x++) {
 			const Point position = LightmapPixelPosition(tileOrigin, bufferOrigin, { x, y });
 			const Point tile { FloorDiv(position.x + 16, 32), FloorDiv(position.y + 16, 32) };
 			const uint8_t zone = InDungeonBounds(tile) ? zones[tile.x][tile.y] : 2;
+			bool blocked = false;
 			// A wall is a surface, not a position: its face is lit or dark as a whole, the light
 			// does not stop half way into it. An open tile on the edge takes a line test.
-			const bool blocked = zone == 1
-			    && (TileBlocksLight(tile) ? !shadows.tileVisible[tile.x][tile.y] : IsLightShadowed(shadows.lightPosition, position));
+			if (zone == 1) {
+				if (TileBlocksLight(tile))
+					blocked = !shadows.tileVisible[tile.x][tile.y];
+				else if ((y & 1) == 0 && (x & 1) == 0)
+					blocked = sampled[x / 2] = IsLightShadowed(shadows.lightPosition, position);
+				else
+					blocked = rowSamples[x / 2] != 0;
+			}
 			if (zone == 2 || blocked)
 				maskRow[x] = 1;
 		}
+		if ((y & 1) == 0)
+			std::swap(sampled, sampledAbove);
 	}
 }
 
