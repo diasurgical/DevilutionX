@@ -1,5 +1,5 @@
-#include <vector>
 #include <cstdio>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -78,7 +78,6 @@ TEST(LightingTest, OpenAreaIsUnchanged)
 	}
 }
 
-
 TEST(LightingTest, WallCornerIsLit)
 {
 	ResetDungeon();
@@ -95,7 +94,6 @@ TEST(LightingTest, WallCornerIsLit)
 	EXPECT_LT(LightAt(-5, -5), LightsMax) << "The wall corner tile is lit";
 }
 
-
 TEST(LightingTest, OptionOffRestoresLightThroughWalls)
 {
 	ResetDungeon();
@@ -106,7 +104,6 @@ TEST(LightingTest, OptionOffRestoresLightThroughWalls)
 
 	EXPECT_LT(LightAt(4, 0), LightsMax) << "With the option off the light passes the wall as it used to";
 }
-
 
 TEST(LightingTest, LineOfSightIsBlockedByWalls)
 {
@@ -147,7 +144,6 @@ TEST(LightingTest, LightSubTilePositionNormalisesNegativeOffsets)
 	EXPECT_EQ(position.x, 9 * 32 + 16);
 	EXPECT_EQ(position.y, 20 * 32 + 8);
 }
-
 
 // Pixels on the far side of a wall lose their light in the lightmap; pixels in front keep it.
 TEST(LightingTest, LightmapIsShadowedPerPixel)
@@ -209,7 +205,6 @@ TEST(LightingTest, LightmapIsShadowedPerPixel)
 	}
 	EXPECT_GT(distinct, 3) << "The shadow edge is soft";
 }
-
 
 // A wall is a surface the light hits, not something it stops in: the wall's own face must stay lit
 // even though the tiles behind it are in shadow.
