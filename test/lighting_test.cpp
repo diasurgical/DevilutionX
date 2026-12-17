@@ -205,11 +205,17 @@ TEST(LightingTest, PlayerLightShadowIsSoftAndKeepsLight)
 	EXPECT_GE(soft, 2) << "The shadow edge is soft";
 
 	// A torch behind the wall lights the shadow the player casts.
+	static bool torchReach[MAXDUNX][MAXDUNY] = {};
 	for (int x = Center.x + 4; x <= Center.x + 8; ++x)
 		for (int y = Center.y - 6; y <= Center.y + 6; ++y)
-			tileLights[x][y] = 2;
+			torchReach[x][y] = true;
+	static const LightmapLight torch[] = { { { (Center.x + 6) * 32, Center.y * 32 }, 8, torchReach } };
+	shadows.others = torch;
+	shadows.otherCount = 1;
 	const Lightmap torchLit = build(tileLights);
-	EXPECT_LE(lightAt(torchLit, { Center.x + 5, Center.y }), 2) << "Light from another source reaches into the player's shadow";
+	EXPECT_LE(lightAt(torchLit, { Center.x + 5, Center.y }), 3) << "Light from another source reaches into the player's shadow";
+	shadows.others = nullptr;
+	shadows.otherCount = 0;
 }
 
 TEST(LightingTest, WallTileIsLitAcrossItsFace)

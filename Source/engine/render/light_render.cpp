@@ -510,7 +510,20 @@ void RenderCell(uint8_t quad[4], Point position, uint8_t lightLevel, uint8_t *li
 					if (distance >= 128)
 						continue;
 					const uint8_t level = LightFalloffs[shadows.lightRadius][distance];
-					field[static_cast<size_t>(row) * columns + column] = ShadowedLevel(level, BlockedShare(tile, position, shadows));
+					uint8_t lit = ShadowedLevel(level, BlockedShare(tile, position, shadows));
+					// The other lights are drawn per pixel too, so their light is not tile shaped.
+					for (int i = 0; i < shadows.otherCount; i++) {
+						const LightmapLight &light = shadows.others[i];
+						if (!light.reach[tile.x][tile.y])
+							continue;
+						const int lightX = position.x - light.position.x;
+						const int lightY = position.y - light.position.y;
+						const int lightDistance = static_cast<int>(std::sqrt(lightX * lightX + lightY * lightY) / 4);
+						if (lightDistance >= 128)
+							continue;
+						lit = std::min(lit, LightFalloffs[light.radius][lightDistance]);
+					}
+					field[static_cast<size_t>(row) * columns + column] = lit;
 				}
 			}
 		}
