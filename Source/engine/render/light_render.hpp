@@ -17,6 +17,8 @@ namespace devilution {
 struct LightmapShadows {
 	/** @brief Light position, in 1/32 tile units. */
 	Point lightPosition;
+	/** @brief Light radius, the index into the falloff table. */
+	uint8_t lightRadius;
 	/** @brief Tiles reached by the tile-level visibility mask. */
 	const bool (*tileVisible)[MAXDUNY];
 };
