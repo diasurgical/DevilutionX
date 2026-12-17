@@ -186,7 +186,7 @@ public:
 	{
 		return value;
 	}
-	void SetValue(bool value);
+	virtual void SetValue(bool value);
 
 	[[nodiscard]] OptionEntryType GetType() const override;
 	[[nodiscard]] std::string_view GetValueDescription() const override;
@@ -196,6 +196,19 @@ public:
 private:
 	bool defaultValue;
 	bool value;
+};
+
+/**
+ * @brief Per-pixel lighting; line of sight lighting is only offered with it.
+ */
+class OptionEntryPerPixelLighting : public OptionEntryBoolean {
+public:
+	using OptionEntryBoolean::OptionEntryBoolean;
+	void SetValue(bool value) override;
+	void LoadFromIni(std::string_view category) override;
+
+private:
+	void UpdateDependentOptions() const;
 };
 
 class OptionEntryListBase : public OptionEntryBase {
@@ -564,7 +577,7 @@ struct GraphicsOptions : OptionCategoryBase {
 	/** @brief Zoom on start. */
 	OptionEntryBoolean zoom;
 	/** @brief Subtile lighting for smoother light gradients. */
-	OptionEntryBoolean perPixelLighting;
+	OptionEntryPerPixelLighting perPixelLighting;
 	/** @brief Walls block light: only the tiles the hero can see are lit. */
 	OptionEntryBoolean lineOfSightLighting;
 	/** @brief Enable color cycling animations. */
