@@ -1,5 +1,4 @@
 #include <vector>
-#include <cstdio>
 
 #include <gtest/gtest.h>
 
@@ -150,74 +149,52 @@ TEST(LightingTest, LightSubTilePositionNormalisesNegativeOffsets)
 
 
 // Pixels on the far side of a wall lose their light in the lightmap; pixels in front keep it.
-// The player's light is a bulb: the shadow it casts has a soft edge and keeps part of the light,
-// and light from another source still reaches into it.
-TEST(LightingTest, PlayerLightShadowIsSoftAndKeepsLight)
+TEST(LightingTest, LightmapIsShadowedPerPixel)
 {
 	ResetDungeon();
-	Wall(Center.x + 3, Center.y - 1, Center.y + 1); // a short wall: the shadow is a wedge
-	uint8_t tileLights[MAXDUNX][MAXDUNY];
-	std::fill(&tileLights[0][0], &tileLights[0][0] + MAXDUNX * MAXDUNY, static_cast<uint8_t>(LightsMax));
+	Wall(Center.x + 3, Center.y - 12, Center.y + 12);
+	for (int x = Center.x - 16; x <= Center.x + 16; ++x) {
+		for (int y = Center.y - 16; y <= Center.y + 16; ++y) {
+			dLight[x][y] = 0;
+			dFlags[x][y] = x <= Center.x + 3 ? DungeonFlag::Lit : DungeonFlag::None;
+		}
+	}
 
 	bool tileVisible[MAXDUNX][MAXDUNY] = {};
-	for (int x = Center.x - 16; x <= Center.x + 16; ++x)
-		for (int y = Center.y - 16; y <= Center.y + 16; ++y)
+	for (int x = Center.x - 16; x <= Center.x + 16; ++x) {
+		for (int y = Center.y - 16; y <= Center.y + 16; ++y) {
 			tileVisible[x][y] = IsTileLit({ x, y });
+		}
+	}
 	LightmapShadows shadows;
 	shadows.lightPosition = { Center.x * 32, Center.y * 32 };
-	shadows.lightRadius = 10;
 	shadows.tileVisible = tileVisible;
 
-	constexpr int Width = 320;
-	constexpr int Height = 240;
+	constexpr int Width = 256;
+	constexpr int Height = 200;
 	std::vector<uint8_t> outBuffer(Width * (Height + 64), 0);
+	uint8_t tileLights[MAXDUNX][MAXDUNY] = {};
 	const Point tileOrigin = Center;
-	const Point bufferOrigin { 96, 96 };
+	const Point bufferOrigin { 64, 80 };
+	// build() shifts its inputs by two tiles and one buffer tile before building cells.
 	std::array<std::array<uint8_t, LightTableSize>, NumLightingLevels> lightTables {};
-	const auto build = [&](uint8_t tileLights[MAXDUNX][MAXDUNY]) {
-		return Lightmap::build(/*perPixelLighting=*/true,
-		    Point { tileOrigin.x + 2, tileOrigin.y }, Point { bufferOrigin.x + 32, bufferOrigin.y + 48 },
-		    Width, Height, 24, 16, outBuffer.data(), Width, lightTables, nullptr, nullptr, tileLights, 4, &shadows);
-	};
-	const Lightmap lightmap = build(tileLights);
+	const Lightmap lightmap = Lightmap::build(/*perPixelLighting=*/true,
+	    Point { tileOrigin.x + 2, tileOrigin.y }, Point { bufferOrigin.x + 32, bufferOrigin.y + 48 },
+	    Width, Height, 24, 12, outBuffer.data(), Width, lightTables, nullptr, nullptr, tileLights, 4, &shadows);
 
-	// Tile space to buffer: one tile east is 32 pixels right and 16 down.
-	const auto lightAt = [&](const Lightmap &map, Point tile) {
-		const Point pixel { bufferOrigin.x + (tile.x - tileOrigin.x) * 32 + (tile.y - tileOrigin.y) * -32,
-			bufferOrigin.y + (tile.x - tileOrigin.x) * 16 + (tile.y - tileOrigin.y) * 16 };
-		return map.getLightingAt(outBuffer.data() + pixel.y * Width + pixel.x)[0];
+	// One tile east is 32 pixels right and 16 down.
+	const auto lightAt = [&](int deltaX) {
+		const Point pixel { bufferOrigin.x + deltaX * 32, bufferOrigin.y + deltaX * 16 };
+		return lightmap.getLightingAt(outBuffer.data() + pixel.y * Width + pixel.x)[0];
 	};
 
-	const uint8_t lit = lightAt(lightmap, { Center.x + 1, Center.y });
-	const uint8_t shadowed = lightAt(lightmap, { Center.x + 5, Center.y });
-	EXPECT_LT(lit, 3) << "The tile in front of the wall is lit";
-	EXPECT_GT(shadowed, lit) << "The tile behind the wall is shadowed";
-	EXPECT_LT(shadowed, LightsMax) << "A shadow keeps some of the light: it is not black";
-
-	// Across the edge of the shadow the level is a gradient, not a jump: the light is a bulb, and
-	// the further the shadow falls the wider its soft edge gets.
-	int soft = 0;
-	for (int x = Center.x + 1; x <= Center.x + 8; x++) {
-		const uint8_t level = lightAt(lightmap, { x, Center.y + 3 });
-		if (level > lit && level < shadowed)
-			soft++;
-	}
-	EXPECT_GE(soft, 2) << "The shadow edge is soft";
-
-	// A torch behind the wall lights the shadow the player casts.
-	static bool torchReach[MAXDUNX][MAXDUNY] = {};
-	for (int x = Center.x + 4; x <= Center.x + 8; ++x)
-		for (int y = Center.y - 6; y <= Center.y + 6; ++y)
-			torchReach[x][y] = true;
-	static const LightmapLight torch[] = { { { (Center.x + 6) * 32, Center.y * 32 }, 8, torchReach } };
-	shadows.others = torch;
-	shadows.otherCount = 1;
-	const Lightmap torchLit = build(tileLights);
-	EXPECT_LE(lightAt(torchLit, { Center.x + 5, Center.y }), 3) << "Light from another source reaches into the player's shadow";
-	shadows.others = nullptr;
-	shadows.otherCount = 0;
+	EXPECT_EQ(lightAt(1), 0) << "The tile in front of the wall is lit";
+	EXPECT_EQ(lightAt(5), LightsMax) << "The tile behind the wall is dark";
 }
 
+
+// A wall is a surface the light hits, not something it stops in: the wall's own face must stay lit
+// even though the tiles behind it are in shadow.
 TEST(LightingTest, WallTileIsLitAcrossItsFace)
 {
 	const Point origin { 20, 20 };
@@ -243,7 +220,6 @@ TEST(LightingTest, WallTileIsLitAcrossItsFace)
 	bool tileVisible[MAXDUNX][MAXDUNY] = {};
 	LightmapShadows shadows;
 	shadows.lightPosition = LightSubTilePosition(player, { 0, 0 });
-	shadows.lightRadius = 10;
 	shadows.tileVisible = tileVisible;
 	for (int x = origin.x - 4; x <= origin.x + 27; x++)
 		for (int y = origin.y - 4; y <= origin.y + 27; y++)
@@ -267,8 +243,10 @@ TEST(LightingTest, WallTileIsLitAcrossItsFace)
 	constexpr int Width = 640;
 	constexpr int Height = 400;
 	std::vector<uint8_t> outBuffer(Width * (Height + 128), 0);
-	uint8_t tileLights[MAXDUNX][MAXDUNY];
-	std::fill(&tileLights[0][0], &tileLights[0][0] + MAXDUNX * MAXDUNY, static_cast<uint8_t>(LightsMax));
+	uint8_t tileLights[MAXDUNX][MAXDUNY] = {};
+	for (int x = 0; x < MAXDUNX; x++)
+		for (int y = 0; y < MAXDUNY; y++)
+			tileLights[x][y] = dLight[x][y];
 	std::array<std::array<uint8_t, LightTableSize>, NumLightingLevels> lightTables {};
 	const Point tileOrigin { player.x, player.y };
 	const Point bufferOrigin { 320, 200 };
