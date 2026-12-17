@@ -49,7 +49,11 @@ extern bool DisableLighting;
 extern bool UpdateLighting;
 
 void DoUnLight(Point position, uint8_t radius);
-void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded = true);
+/**
+ * @brief Lights the tiles around position, into dLight unless another target is given.
+ */
+void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded = true,
+    uint8_t (*target)[MAXDUNY] = dLight);
 /**
  * @brief Position of a light in 1/32 tile units.
  */
