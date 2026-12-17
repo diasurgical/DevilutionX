@@ -487,7 +487,12 @@ void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapS
 							visible++;
 					}
 				}
-				shading[x][y] = visible == 9 ? 0 : (visible == 0 ? 2 : 1);
+				if (visible == 9)
+					shading[x][y] = 0;
+				else if (visible == 0)
+					shading[x][y] = 2;
+				else
+					shading[x][y] = 1;
 			}
 		}
 
