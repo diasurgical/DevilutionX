@@ -724,7 +724,7 @@ void UpdateRenderLights()
 	constexpr int Reach = NumLightRadiuses;
 	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
 		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
-			renderVisibility[x][y] = !IsLightShadowed(lightmapShadows.lightPosition, { x * 32 + 16, y * 32 + 16 });
+			renderVisibility[x][y] = !IsLightShadowed(lightmapShadows.lightPosition, { x * 32, y * 32 });
 		}
 	}
 }
