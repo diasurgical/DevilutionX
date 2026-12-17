@@ -112,10 +112,10 @@ TEST(LightingTest, LineOfSightIsBlockedByWalls)
 	ResetDungeon();
 	Wall(Center.x + 3, Center.y - 12, Center.y + 12);
 
-	const Point light { Center.x * 32 + 16, Center.y * 32 + 16 };
-	EXPECT_FALSE(IsLightShadowed(light, { (Center.x + 2) * 32 + 16, Center.y * 32 + 16 }));
-	EXPECT_TRUE(IsLightShadowed(light, { (Center.x + 5) * 32 + 16, Center.y * 32 + 16 }));
-	EXPECT_FALSE(IsLightShadowed(light, { (Center.x + 3) * 32 + 16, Center.y * 32 + 16 }))
+	const Point light { Center.x * 32, Center.y * 32 };
+	EXPECT_FALSE(IsLightShadowed(light, { (Center.x + 2) * 32, Center.y * 32 }));
+	EXPECT_TRUE(IsLightShadowed(light, { (Center.x + 5) * 32, Center.y * 32 }));
+	EXPECT_FALSE(IsLightShadowed(light, { (Center.x + 3) * 32, Center.y * 32 }))
 	    << "A wall is lit by the light it blocks";
 }
 
@@ -125,9 +125,9 @@ TEST(LightingTest, LineOfSightPassesDoorway)
 	Wall(Center.x + 3, Center.y - 12, Center.y - 1);
 	Wall(Center.x + 3, Center.y + 1, Center.y + 12);
 
-	const Point light { Center.x * 32 + 16, Center.y * 32 + 16 };
-	EXPECT_FALSE(IsLightShadowed(light, { (Center.x + 5) * 32 + 16, Center.y * 32 + 16 }));
-	EXPECT_TRUE(IsLightShadowed(light, { (Center.x + 5) * 32 + 16, (Center.y + 6) * 32 + 16 }));
+	const Point light { Center.x * 32, Center.y * 32 };
+	EXPECT_FALSE(IsLightShadowed(light, { (Center.x + 5) * 32, Center.y * 32 }));
+	EXPECT_TRUE(IsLightShadowed(light, { (Center.x + 5) * 32, (Center.y + 6) * 32 }));
 }
 
 TEST(LightingTest, LineOfSightStopsBetweenDiagonalWalls)
@@ -136,8 +136,8 @@ TEST(LightingTest, LineOfSightStopsBetweenDiagonalWalls)
 	dPiece[Center.x + 1][Center.y] = 1;
 	dPiece[Center.x][Center.y + 1] = 1;
 
-	const Point light { Center.x * 32 + 16, Center.y * 32 + 16 };
-	EXPECT_TRUE(IsLightShadowed(light, { (Center.x + 1) * 32 + 16, (Center.y + 1) * 32 + 16 }));
+	const Point light { Center.x * 32, Center.y * 32 };
+	EXPECT_TRUE(IsLightShadowed(light, { (Center.x + 1) * 32, (Center.y + 1) * 32 }));
 }
 
 TEST(LightingTest, LightSubTilePositionNormalisesNegativeOffsets)
@@ -167,7 +167,7 @@ TEST(LightingTest, LightmapIsShadowedPerPixel)
 		}
 	}
 	LightmapShadows shadows;
-	shadows.lightPosition = { Center.x * 32 + 16, Center.y * 32 + 16 };
+	shadows.lightPosition = { Center.x * 32, Center.y * 32 };
 	shadows.tileVisible = tileVisible;
 
 	constexpr int Width = 256;
@@ -190,6 +190,89 @@ TEST(LightingTest, LightmapIsShadowedPerPixel)
 
 	EXPECT_EQ(lightAt(1), 0) << "The tile in front of the wall is lit";
 	EXPECT_EQ(lightAt(5), LightsMax) << "The tile behind the wall is dark";
+}
+
+
+// The lightmap shadow has to match a per-pixel line test exactly: no tile-shaped steps and no
+// light left in the shadow.
+TEST(LightingTest, LightmapShadowMatchesPerPixelLineOfSight)
+{
+	const Point origin { 20, 20 };
+	leveltype = DTYPE_CATHEDRAL;
+	MakeLightTable();
+	SOLData[0] = TileProperties::None;
+	SOLData[1] = TileProperties::Solid | TileProperties::BlockLight;
+	for (int x = origin.x - 2; x <= origin.x + 25; x++) {
+		for (int y = origin.y - 2; y <= origin.y + 25; ++y) {
+			const bool floor = x >= origin.x && x <= origin.x + 23 && y >= origin.y && y <= origin.y + 23;
+			dPiece[x][y] = floor ? 0 : 1;
+			dLight[x][y] = LightsMax;
+			dPreLight[x][y] = LightsMax;
+			dFlags[x][y] = DungeonFlag::None;
+		}
+	}
+	for (int y = origin.y + 7; y <= origin.y + 12; ++y)
+		dPiece[origin.x + 9][y] = 1;
+	const Point player { origin.x + 6, origin.y + 10 };
+	DoLighting(player, 10, {}, false);
+	DoVision(player, 10, MAP_EXP_NONE, true);
+
+	bool tileVisible[MAXDUNX][MAXDUNY] = {};
+	LightmapShadows shadows;
+	shadows.lightPosition = LightSubTilePosition(player, { 0, 0 });
+	shadows.tileVisible = tileVisible;
+	for (int x = origin.x - 4; x <= origin.x + 27; x++)
+		for (int y = origin.y - 4; y <= origin.y + 27; y++)
+			tileVisible[x][y] = !IsLightShadowed(shadows.lightPosition, { x * 32, y * 32 });
+
+	constexpr int Width = 640;
+	constexpr int Height = 400;
+	std::vector<uint8_t> outBuffer(Width * (Height + 128), 0);
+	uint8_t tileLights[MAXDUNX][MAXDUNY] = {};
+	for (int x = 0; x < MAXDUNX; x++)
+		for (int y = 0; y < MAXDUNY; y++)
+			tileLights[x][y] = dLight[x][y];
+	std::array<std::array<uint8_t, LightTableSize>, NumLightingLevels> lightTables {};
+	const Point tileOrigin { player.x, player.y };
+	const Point bufferOrigin { 320, 200 };
+	const Lightmap lightmap = Lightmap::build(true,
+	    Point { tileOrigin.x + 2, tileOrigin.y }, Point { bufferOrigin.x + 32, bufferOrigin.y + 48 },
+	    Width, Height, 30, 30, outBuffer.data(), Width, lightTables, nullptr, nullptr, tileLights, 4, &shadows);
+	// Both builds share the lightmap buffer, so snapshot the masked one first.
+	std::vector<uint8_t> masked(Width * Height);
+	for (int y = 0; y < Height; y++)
+		for (int x = 0; x < Width; x++)
+			masked[y * Width + x] = lightmap.getLightingAt(outBuffer.data() + y * Width + x)[0];
+	const Lightmap plain = Lightmap::build(true,
+	    Point { tileOrigin.x + 2, tileOrigin.y }, Point { bufferOrigin.x + 32, bufferOrigin.y + 48 },
+	    Width, Height, 30, 30, outBuffer.data(), Width, lightTables, nullptr, nullptr, tileLights, 4, nullptr);
+
+	int maskDark = 0, maskDarkWrong = 0, leak = 0;
+	for (int y = 0; y < Height; y++) {
+		for (int x = 0; x < Width; x++) {
+			const int rowOffset = (y - bufferOrigin.y) * 2;
+			const int columnOffset = x - bufferOrigin.x;
+			const Point position { tileOrigin.x * 32 + (rowOffset + columnOffset) / 2,
+				tileOrigin.y * 32 + (rowOffset - columnOffset) / 2 };
+			const int tx = (position.x + 16) / 32;
+			const int ty = (position.y + 16) / 32;
+			if (tx < origin.x || tx > origin.x + 23 || ty < origin.y || ty > origin.y + 23)
+				continue;
+			const bool shadowed = IsLightShadowed(shadows.lightPosition, position);
+			const uint8_t a = plain.getLightingAt(outBuffer.data() + y * Width + x)[0];
+			const uint8_t m = masked[y * Width + x];
+			if (a < LightsMax && m == LightsMax) {
+				maskDark++;
+				if (!shadowed)
+					maskDarkWrong++;
+			}
+			if (shadowed && a < LightsMax && m < LightsMax && tileLights[tx][ty] < 8)
+				leak++;
+		}
+	}
+	EXPECT_GT(maskDark, 0) << "The wall casts a shadow";
+	EXPECT_EQ(maskDarkWrong, 0) << "The shadow covers pixels the light reaches";
+	EXPECT_EQ(leak, 0) << "Shadowed pixels keep their light";
 }
 
 } // namespace

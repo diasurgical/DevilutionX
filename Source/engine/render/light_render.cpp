@@ -488,7 +488,7 @@ void RenderCell(uint8_t quad[4], Point position, uint8_t lightLevel, uint8_t *li
 					const int columnOffset = x - bufferOrigin.x;
 					const Point position { tileOrigin.x * 32 + (rowOffset + columnOffset) / 2,
 						tileOrigin.y * 32 + (rowOffset - columnOffset) / 2 };
-					const Point tile { FloorDiv(position.x, 32), FloorDiv(position.y, 32) };
+					const Point tile { FloorDiv(position.x + 16, 32), FloorDiv(position.y + 16, 32) };
 					if (!InDungeonBounds(tile)) {
 						maskRow[x] = 1;
 						continue;
@@ -607,17 +607,17 @@ bool IsLightShadowed(Point from, Point to)
 		return false;
 
 	const int samples = (steps + 3) / 4; // One sample per 1/8 tile.
-	const Point target { FloorDiv(to.x, 32), FloorDiv(to.y, 32) };
+	const Point target { FloorDiv(to.x + 16, 32), FloorDiv(to.y + 16, 32) };
 	// Stepping is done in 24.8 fixed point so the loop needs no division.
 	const int stepX = (deltaX << 8) / samples;
 	const int stepY = (deltaY << 8) / samples;
 	int x = from.x << 8;
 	int y = from.y << 8;
-	Point previous { FloorDiv(from.x, 32), FloorDiv(from.y, 32) };
+	Point previous { FloorDiv(from.x + 16, 32), FloorDiv(from.y + 16, 32) };
 	for (int i = 1; i < samples; i++) {
 		x += stepX;
 		y += stepY;
-		const Point tile { FloorDiv(x >> 8, 32), FloorDiv(y >> 8, 32) };
+		const Point tile { FloorDiv((x >> 8) + 16, 32), FloorDiv((y >> 8) + 16, 32) };
 		if (tile == previous)
 			continue;
 		// Light cannot pass between two diagonally touching walls.
