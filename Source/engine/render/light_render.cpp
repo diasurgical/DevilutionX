@@ -1,6 +1,7 @@
 #include "engine/render/light_render.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -8,6 +9,7 @@
 #include <vector>
 
 #include "engine/displacement.hpp"
+#include "engine/light_tables.hpp"
 #include "engine/lighting_defs.hpp"
 #include "engine/point.hpp"
 #include "engine/render/overlapped_memset.hpp"
@@ -33,6 +35,15 @@ bool TileBlocksLight(Point tile)
 	if (!InDungeonBounds(tile))
 		return true;
 	return TileHasAny(tile, TileProperties::BlockLight);
+}
+
+/**
+ * @brief The light a shadowed spot keeps: walls bounce part of the light back.
+ */
+uint8_t ShadowedLevel(uint8_t level)
+{
+	constexpr int Bounce = 35; // Percent of the brightness a shadow keeps.
+	return static_cast<uint8_t>(std::min<int>(LightsMax - 1, LightsMax - (LightsMax - level) * Bounce / 100));
 }
 
 void RenderFullTile(Point position, uint8_t lightLevel, uint8_t *lightmap, uint16_t pitch)
@@ -511,12 +522,52 @@ void RenderCell(uint8_t quad[4], Point position, uint8_t lightLevel, uint8_t *li
 			std::memcpy(cachedVisible, shadows.tileVisible, sizeof(cachedVisible));
 		}
 
+		// The shadow is a bulb's penumbra, not a laser cut: the mask is blurred into a share of the
+		// light, and the shadow keeps part of the light its spot already had.
+		constexpr int Blur = 4; // Pixels the shadow edge is spread over.
+		static std::vector<uint8_t> shadowShare;
+		shadowShare.assign(static_cast<size_t>(pitch) * height, 0);
+		static std::vector<int> line;
+		line.resize(std::max<int>(pitch, height) + 2);
+		for (int y = 0; y < height; y++) {
+			const uint8_t *maskRow = shadowMask.data() + static_cast<size_t>(y) * pitch;
+			line[0] = 0;
+			for (int x = 0; x < pitch; x++)
+				line[x + 1] = line[x] + maskRow[x];
+			for (int x = 0; x < pitch; x++) {
+				const int left = std::max(0, x - Blur);
+				const int right = std::min(pitch - 1, x + Blur);
+				shadowShare[static_cast<size_t>(y) * pitch + x] = static_cast<uint8_t>((line[right + 1] - line[left]) * 255 / (2 * Blur + 1));
+			}
+		}
+		for (int x = 0; x < pitch; x++) {
+			line[0] = 0;
+			for (int y = 0; y < height; y++)
+				line[y + 1] = line[y] + shadowShare[static_cast<size_t>(y) * pitch + x];
+			for (int y = 0; y < height; y++) {
+				const int top = std::max(0, y - Blur);
+				const int bottom = std::min(height - 1, y + Blur);
+				shadowShare[static_cast<size_t>(y) * pitch + x] = static_cast<uint8_t>((line[bottom + 1] - line[top]) / (2 * Blur + 1));
+			}
+		}
+
 		for (int y = 0; y < height; y++) {
 			uint8_t *row = lightmap + y * pitch;
-			const uint8_t *maskRow = shadowMask.data() + static_cast<size_t>(y) * pitch;
+			const int rowOffset = (y - bufferOrigin.y) * 2;
 			for (int x = 0; x < pitch; x++) {
-				if (maskRow[x] != 0)
-					row[x] = LightsMax;
+				const int share = shadowShare[static_cast<size_t>(y) * pitch + x];
+				if (share == 0)
+					continue;
+				const int columnOffset = x - bufferOrigin.x;
+				const Point position { tileOrigin.x * 32 + (rowOffset + columnOffset) / 2,
+					tileOrigin.y * 32 + (rowOffset - columnOffset) / 2 };
+				const int deltaX = position.x - shadows.lightPosition.x;
+				const int deltaY = position.y - shadows.lightPosition.y;
+				// The cone table measures in 1/8 tiles, the positions here in 1/32 tiles.
+				const int distance = static_cast<int>(std::sqrt(deltaX * deltaX + deltaY * deltaY) / 4);
+				const uint8_t lit = distance < 128 ? LightFalloffs[shadows.lightRadius][distance] : static_cast<uint8_t>(LightsMax);
+				const int kept = ShadowedLevel(lit);
+				row[x] = static_cast<uint8_t>(row[x] + (kept - static_cast<int>(row[x])) * share / 255);
 			}
 		}
 	}
