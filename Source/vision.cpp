@@ -48,12 +48,15 @@ const DisplacementOf<int8_t> VisionRays[23][15] = {
 };
 
 /**
- * @brief Whether the ray gets past the gap between two diagonally touching walls.
+ * @brief Marks a wall that a ray stopped at: it is the surface the ray hits.
+ *
+ * The tiles beside the ray are walls, so nothing behind them is visible; a room's wall corner
+ * would otherwise never be seen.
  */
-bool RayCrossesDiagonalGap(Point rayPoint, const Displacement &quadrant, tl::function_ref<bool(Point)> passesLightFn)
+void MarkStoppedAtWall(Point rayPoint, tl::function_ref<bool(Point)> passesLightFn, tl::function_ref<void(Point)> markVisibleFn)
 {
-	return passesLightFn(rayPoint + Displacement { -quadrant.deltaX, 0 })
-	    || passesLightFn(rayPoint + Displacement { 0, -quadrant.deltaY });
+	if (!passesLightFn(rayPoint))
+		markVisibleFn(rayPoint);
 }
 } // namespace
 
@@ -106,14 +109,17 @@ void DoVision(Point position, uint8_t radius,
 				// any additional adjacent visibility checks, and the
 				// tile, hit by the ray, is always considered visible.
 				//
-				// If diagonally adjacent tiles do not pass the
-				// light further, we are done with this ray. A wall
-				// at the ray point is still the surface the ray
-				// hits, so it is visible before the ray stops.
-				if (relRayPoint.deltaX > 0 && relRayPoint.deltaY > 0 && !RayCrossesDiagonalGap(rayPoint, quadrant, passesLightFn)) {
-					if (!passesLightFn(rayPoint))
-						markVisibleFn(rayPoint);
-					break;
+				if (relRayPoint.deltaX > 0 && relRayPoint.deltaY > 0) {
+					const Displacement adjacent1 = { -quadrant.deltaX, 0 };
+					const Displacement adjacent2 = { 0, -quadrant.deltaY };
+
+					// If diagonally adjacent tiles do not pass the
+					// light further, we are done with this ray.
+					const bool passesLight = (passesLightFn(rayPoint + adjacent1) || passesLightFn(rayPoint + adjacent2));
+					if (!passesLight) {
+						MarkStoppedAtWall(rayPoint, passesLightFn, markVisibleFn);
+						break;
+					}
 				}
 				markVisibleFn(rayPoint);
 
