@@ -641,6 +641,7 @@ void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapS
 	    && std::memcmp(cachedVisible, shadows.tileVisible, sizeof(cachedVisible)) == 0;
 	if (!reuse) {
 		BuildShadowMask(shadowMask, pitch, height, shadows, tileOrigin, bufferOrigin);
+		BlurShadowRows(shadowShare, shadowMask, pitch, height);
 		cachedLight = shadows.lightPosition;
 		cachedTileOrigin = tileOrigin;
 		cachedBufferOrigin = bufferOrigin;
@@ -649,7 +650,6 @@ void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapS
 		std::memcpy(cachedVisible, shadows.tileVisible, sizeof(cachedVisible));
 	}
 
-	BlurShadowRows(shadowShare, shadowMask, pitch, height);
 	ApplyShadowShare(lightmap, pitch, height, shadowShare, shadows, tileOrigin, bufferOrigin);
 }
 void BuildLightmap(Point tilePosition, Point targetBufferPosition, uint16_t viewportWidth, uint16_t viewportHeight,
