@@ -14,6 +14,7 @@
 
 #include "automap.h"
 #include "engine/displacement.hpp"
+#include "engine/light_tables.hpp"
 #include "engine/lighting_defs.hpp"
 #include "engine/load_file.hpp"
 #include "engine/point.hpp"
@@ -92,19 +93,22 @@ bool TileAllowsLight(Point position)
 }
 
 /**
- * @brief Marks the tiles lit by a light at `position`, stopping at tiles that block light.
+ * @brief Marks the tiles a light reaches: all of them in its range, or only those it can see when
+ * it is occluded, stopping at tiles that block light.
  *
  * Reuses the vision ray cast so that light and sight agree on what can be seen through a gap.
  */
-void MarkLightReaches(Point position, uint8_t radius)
+void MarkLightReaches(Point position, uint8_t radius, bool occluded)
 {
 	const int left = std::max(0, position.x - radius);
 	const int right = std::min(MAXDUNX - 1, position.x + radius);
 	const int top = std::max(0, position.y - radius);
 	const int bottom = std::min(MAXDUNY - 1, position.y + radius);
 	for (int x = left; x <= right; ++x) {
-		std::memset(&lightReaches[x][top], 0, bottom - top + 1);
+		std::memset(&lightReaches[x][top], occluded ? 0 : 1, bottom - top + 1);
 	}
+	if (!occluded)
+		return;
 	DoVision(position, radius, [](Point point) { lightReaches[point.x][point.y] = true; }, [](Point) {}, [](Point point) { return TileAllowsLight(point); }, [](Point point) { return InDungeonBounds(point); });
 }
 
@@ -118,6 +122,26 @@ void DoVisionFlags(Point position, MapExplorationType doAutomap, bool visible)
 	if (visible)
 		dFlags[position.x][position.y] |= DungeonFlag::Lit;
 	dFlags[position.x][position.y] |= DungeonFlag::Visible;
+}
+
+// Spreads one quadrant of the light's falloff: the tiles the light reaches take the falloff level
+// where it is brighter than the light they already have.
+void SpreadLightQuadrant(Point position, int quadrant, uint8_t radius, const DisplacementOf<int8_t> &offset,
+    const DisplacementOf<int8_t> &block, int xBound, int yBound)
+{
+	for (int y = 0; y < yBound; y++) {
+		for (int x = 1; x < xBound; x++) {
+			const int linearDistance = LightConeInterpolations[offset.deltaX][offset.deltaY][x + block.deltaX][y + block.deltaY];
+			if (linearDistance >= 128)
+				continue;
+			const Point temp = position + (Displacement { x, y }).Rotate(-quadrant);
+			if (!InDungeonBounds(temp) || !lightReaches[temp.x][temp.y])
+				continue;
+			const uint8_t v = LightFalloffs[radius][linearDistance];
+			if (v < GetLight(temp))
+				SetLight(temp, v);
+		}
+	}
 }
 
 } // namespace
@@ -154,10 +178,9 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, b
 	assert(radius >= 0 && radius <= NumLightRadiuses);
 	assert(InDungeonBounds(position));
 
-	const bool lineOfSight = occluded && *GetOptions().Graphics.perPixelLighting && *GetOptions().Graphics.lineOfSightLighting;
 	// Light does not pass walls: it only reaches the tiles visible from the light itself.
-	if (lineOfSight)
-		MarkLightReaches(position, static_cast<uint8_t>(std::min<int>(radius + 1, static_cast<int>(NumLightRadiuses) - 1)));
+	const bool lineOfSight = occluded && *GetOptions().Graphics.perPixelLighting && *GetOptions().Graphics.lineOfSightLighting;
+	MarkLightReaches(position, static_cast<uint8_t>(std::min<int>(radius + 1, static_cast<int>(NumLightRadiuses) - 1)), lineOfSight);
 
 	DisplacementOf<int8_t> light = {};
 	DisplacementOf<int8_t> block = {};
@@ -201,21 +224,7 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, b
 	for (int i = 0; i < 4; i++) {
 		const int yBound = i > 0 && i < 3 ? maxY : minY;
 		const int xBound = i < 2 ? maxX : minX;
-		for (int y = 0; y < yBound; y++) {
-			for (int x = 1; x < xBound; x++) {
-				const int linearDistance = LightConeInterpolations[offset.deltaX][offset.deltaY][x + block.deltaX][y + block.deltaY];
-				if (linearDistance >= 128)
-					continue;
-				const Point temp = position + (Displacement { x, y }).Rotate(-i);
-				const uint8_t v = LightFalloffs[radius][linearDistance];
-				if (!InDungeonBounds(temp))
-					continue;
-				if (lineOfSight && !lightReaches[temp.x][temp.y])
-					continue;
-				if (v < GetLight(temp))
-					SetLight(temp, v);
-			}
-		}
+		SpreadLightQuadrant(position, i, radius, offset, block, xBound, yBound);
 		RotateRadius(offset, dist, light, block);
 	}
 }
@@ -434,7 +443,7 @@ void ProcessLightList()
 		if (TileHasAny(light.position.tile, TileProperties::Solid))
 			continue; // Monster hidden in a wall, don't spoil the surprise
 		// The player's own light stays unoccluded: it is shadowed per pixel by the lightmap.
-		const bool occluded = MyPlayer == nullptr || ActiveLights[i] != MyPlayer->lightId;
+		const bool occluded = MyPlayer == nullptr || &light != &Lights[MyPlayer->lightId];
 		DoLighting(light.position.tile, light.radius, light.position.offset, occluded);
 	}
 

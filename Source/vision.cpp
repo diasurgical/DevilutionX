@@ -46,6 +46,24 @@ const DisplacementOf<int8_t> VisionRays[23][15] = {
 	{ { 0, 1 }, { 0, 2 }, { 0, 3 }, { 0, 4 }, { 0, 5 }, { 0, 6 }, { 0, 7 }, { 0, 8 }, { 0, 9 }, {  0, 10 }, {  0, 11 }, {  0, 12 }, {  0, 13 }, {  0, 14 }, {  0, 15 } },
 	// clang-format on
 };
+
+/**
+ * @brief Whether a ray reaches the tile past the gap beside two diagonally touching walls.
+ *
+ * A wall at the ray point itself is the surface the ray hits, so it is marked visible before the
+ * ray stops: a room's wall corner would otherwise never be seen.
+ */
+bool RayCrossesDiagonalGap(Point rayPoint, const Displacement &quadrant,
+    tl::function_ref<bool(Point)> passesLightFn, tl::function_ref<void(Point)> markVisibleFn)
+{
+	const bool gapOpen = passesLightFn(rayPoint + Displacement { -quadrant.deltaX, 0 })
+	    || passesLightFn(rayPoint + Displacement { 0, -quadrant.deltaY });
+	if (gapOpen)
+		return true;
+	if (!passesLightFn(rayPoint))
+		markVisibleFn(rayPoint);
+	return false;
+}
 } // namespace
 
 void DoVision(Point position, uint8_t radius,
@@ -97,22 +115,11 @@ void DoVision(Point position, uint8_t radius,
 				// any additional adjacent visibility checks, and the
 				// tile, hit by the ray, is always considered visible.
 				//
-				if (relRayPoint.deltaX > 0 && relRayPoint.deltaY > 0) {
-					const Displacement adjacent1 = { -quadrant.deltaX, 0 };
-					const Displacement adjacent2 = { 0, -quadrant.deltaY };
-
-					// If diagonally adjacent tiles do not pass the
-					// light further, we are done with this ray.
-					const bool passesLight = (passesLightFn(rayPoint + adjacent1) || passesLightFn(rayPoint + adjacent2));
-					if (!passesLight) {
-						// The tiles beside the ray are walls, so nothing behind them is visible. A wall at the ray
-						// point itself is still the surface the ray hits; a room's wall corner would otherwise
-						// never be visible.
-						if (!passesLightFn(rayPoint))
-							markVisibleFn(rayPoint);
-						break;
-					}
-				}
+				// If diagonally adjacent tiles do not pass the
+				// light further, we are done with this ray.
+				if (relRayPoint.deltaX > 0 && relRayPoint.deltaY > 0
+				    && !RayCrossesDiagonalGap(rayPoint, quadrant, passesLightFn, markVisibleFn))
+					break;
 				markVisibleFn(rayPoint);
 
 				// If the tile does not pass the light further, we are
