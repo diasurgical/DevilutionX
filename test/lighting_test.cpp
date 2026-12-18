@@ -284,5 +284,54 @@ TEST(LightingTest, WallTileIsLitAcrossItsFace)
 	EXPECT_EQ(dark, 0) << "Shadowed pixels inside the wall's face";
 }
 
+
+// The light fades into the shadow instead of ending at an edge: past the light's reach the shading
+// deepens with distance until it covers everything the line of sight is tested over.
+TEST(LightingTest, LightFadesIntoShadowPastItsReach)
+{
+	const Point origin { 25, 25 };
+	leveltype = DTYPE_CATHEDRAL;
+	MakeLightTable();
+	SOLData[0] = TileProperties::None;
+	SOLData[1] = TileProperties::Solid | TileProperties::BlockLight;
+	for (int x = origin.x - 2; x <= origin.x + 30; ++x) {
+		for (int y = origin.y - 2; y <= origin.y + 30; ++y)
+			dPiece[x][y] = 0;
+	}
+
+	bool tileVisible[MAXDUNX][MAXDUNY];
+	for (int x = 0; x < MAXDUNX; ++x) {
+		for (int y = 0; y < MAXDUNY; ++y)
+			tileVisible[x][y] = true; // everything is in line of sight
+	}
+	LightmapShadows shadows;
+	shadows.lightPosition = { origin.x * 32, origin.y * 32 };
+	shadows.lightRadius = 10;
+	shadows.tileVisible = tileVisible;
+
+	constexpr int Width = 640;
+	constexpr int Height = 400;
+	std::vector<uint8_t> outBuffer(Width * (Height + 64), 0);
+	uint8_t tileLights[MAXDUNX][MAXDUNY] = {}; // fully lit floor
+	const Point bufferOrigin { 64, 80 };
+	std::array<std::array<uint8_t, LightTableSize>, NumLightingLevels> lightTables {};
+	const Lightmap lightmap = Lightmap::build(/*perPixelLighting=*/true,
+	    Point { origin.x + 2, origin.y }, Point { bufferOrigin.x + 32, bufferOrigin.y + 48 },
+	    Width, Height, 48, 48, outBuffer.data(), Width, lightTables, nullptr, nullptr, tileLights, 4, &shadows);
+
+	// One tile east is 32 pixels right and 16 down.
+	const auto levelAt = [&](int tilesEast) {
+		const Point pixel { bufferOrigin.x + tilesEast * 32, bufferOrigin.y + tilesEast * 16 };
+		return lightmap.getLightingAt(outBuffer.data() + pixel.y * Width + pixel.x)[0];
+	};
+
+	EXPECT_EQ(levelAt(10), 0) << "Inside the light's reach nothing is shadowed";
+	const uint8_t at13 = levelAt(13);
+	const uint8_t at15 = levelAt(15);
+	EXPECT_GT(at13, 0) << "The shadow reaches in past the light's reach";
+	EXPECT_LT(at13, at15) << "The shading deepens with distance";
+	EXPECT_EQ(at15, levelAt(16)) << "No step where the line of sighted area ends";
+}
+
 } // namespace
 } // namespace devilution
