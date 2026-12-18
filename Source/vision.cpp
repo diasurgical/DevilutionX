@@ -46,18 +46,6 @@ const DisplacementOf<int8_t> VisionRays[23][15] = {
 	{ { 0, 1 }, { 0, 2 }, { 0, 3 }, { 0, 4 }, { 0, 5 }, { 0, 6 }, { 0, 7 }, { 0, 8 }, { 0, 9 }, {  0, 10 }, {  0, 11 }, {  0, 12 }, {  0, 13 }, {  0, 14 }, {  0, 15 } },
 	// clang-format on
 };
-
-/**
- * @brief Marks a wall that a ray stopped at: it is the surface the ray hits.
- *
- * The tiles beside the ray are walls, so nothing behind them is visible; a room's wall corner
- * would otherwise never be seen.
- */
-void MarkStoppedAtWall(Point rayPoint, tl::function_ref<bool(Point)> passesLightFn, tl::function_ref<void(Point)> markVisibleFn)
-{
-	if (!passesLightFn(rayPoint))
-		markVisibleFn(rayPoint);
-}
 } // namespace
 
 void DoVision(Point position, uint8_t radius,
@@ -117,7 +105,10 @@ void DoVision(Point position, uint8_t radius,
 					// light further, we are done with this ray.
 					const bool passesLight = (passesLightFn(rayPoint + adjacent1) || passesLightFn(rayPoint + adjacent2));
 					if (!passesLight) {
-						MarkStoppedAtWall(rayPoint, passesLightFn, markVisibleFn);
+						// A wall at the ray point is still the surface the ray hits; a room's wall
+						// corner would otherwise never be visible.
+						if (!passesLightFn(rayPoint))
+							markVisibleFn(rayPoint);
 						break;
 					}
 				}
