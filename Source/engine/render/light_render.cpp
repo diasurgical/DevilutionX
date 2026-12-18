@@ -595,6 +595,15 @@ void ApplyShadowShare(uint8_t *lightmap, uint16_t pitch, int height, const std::
 		for (int x = 0; x < pitch; x++)
 			columns[x] += rowPixels[x];
 	}
+	// The falloff is already flat dark (and so is a shadow) from (radius + 1) * 8 eighths of a tile
+	// on: past the reach the distance decides nothing, so it is not measured.
+	const int reach = (shadows.lightRadius + 1) * 32; // 1/32 tiles
+	// Past the reach the shadow deepens with distance until it covers everything the line of sight is
+	// tested over, so the light fades into the shadow instead of ending at that area's edge. The box
+	// ends NumLightRadiuses tiles from the light's tile, up to a tile closer from its position.
+	const int rampSpan = std::max(1, static_cast<int>(NumLightRadiuses - 1) * 32 - reach);
+	const unsigned rampScale = (255U << 16) / static_cast<unsigned>(rampSpan);
+	const int shadowFloor = ShadowedLevel(LightsMax);
 	for (int y = 0; y < height; y++) {
 		uint8_t *row = lightmap + y * pitch;
 		const uint8_t *added = y + 1 + Blur < height ? rows.data() + static_cast<size_t>(y + 1 + Blur) * pitch : nullptr;
@@ -605,19 +614,25 @@ void ApplyShadowShare(uint8_t *lightmap, uint16_t pitch, int height, const std::
 				columns[x] += added[x];
 			if (removed != nullptr)
 				columns[x] -= removed[x];
-			if (pixelShare == 0)
+			// The ramp only darkens, so a pixel already at the shadow's darkness cannot change.
+			if (pixelShare == 0 && row[x] >= shadowFloor)
 				continue;
 			const Point position = LightmapPixelPosition(tileOrigin, bufferOrigin, { x, y });
 			const int deltaX = position.x - shadows.lightPosition.x;
 			const int deltaY = position.y - shadows.lightPosition.y;
+			int share = pixelShare;
+			if (pixelShare < 255) {
+				const int distance = std::max(std::abs(deltaX), std::abs(deltaY));
+				const unsigned over = std::min(static_cast<unsigned>(std::max(0, distance - reach)), static_cast<unsigned>(rampSpan));
+				share = std::max(pixelShare, static_cast<int>((over * rampScale) >> 16));
+			}
+			if (share == 0)
+				continue;
 			const int distanceSquared = deltaX * deltaX + deltaY * deltaY;
-			// The falloff is already flat dark (and so is a shadow) from (radius + 1) * 8 eighths of a
-			// tile on: past the reach the distance decides nothing, so it is not measured.
-			const int reach = (shadows.lightRadius + 1) * 32; // 1/32 tiles
 			const int kept = distanceSquared >= reach * reach
 			    ? ShadowedLevel(LightsMax)
 			    : ShadowedLevel(LightFalloffs[shadows.lightRadius][static_cast<int>(std::sqrt(distanceSquared) / 4)]);
-			row[x] = static_cast<uint8_t>(row[x] + (kept - static_cast<int>(row[x])) * pixelShare / 255);
+			row[x] = static_cast<uint8_t>(row[x] + (kept - static_cast<int>(row[x])) * share / 255);
 		}
 	}
 }
