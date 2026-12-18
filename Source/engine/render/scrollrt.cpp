@@ -5,6 +5,7 @@
  */
 #include "engine/render/scrollrt.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -33,6 +34,8 @@
 #include "engine/backbuffer_state.hpp"
 #include "engine/displacement.hpp"
 #include "engine/dx.h"
+#include "engine/light_tables.hpp"
+#include "engine/lighting_defs.hpp"
 #include "engine/point.hpp"
 #include "engine/render/clx_render.hpp"
 #include "engine/render/dun_render.hpp"
@@ -701,6 +704,43 @@ bool UsePerPixelShadows()
 bool renderVisibility[MAXDUNX][MAXDUNY];
 LightmapShadows lightmapShadows;
 
+// Tiles the light can reach at all. Only walls end the light: the falloff fades it out, and a radius
+// cut would be tile shaped. The vision ray fan is too sparse for this range and would leave gaps
+// that the lightmap darkens as whole tiles, so the line is tested per tile.
+void MarkLightVisibility(Point lightTile)
+{
+	constexpr int Reach = NumLightRadiuses;
+	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
+		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++)
+			renderVisibility[x][y] = !IsLightShadowed(lightmapShadows.lightPosition, { x * 32, y * 32 });
+	}
+}
+
+// Whether an open tile the light reaches borders the wall at tile.
+bool HasVisibleFloorAround(Point tile)
+{
+	for (int deltaX = -1; deltaX <= 1; deltaX++) {
+		for (int deltaY = -1; deltaY <= 1; deltaY++) {
+			const Point neighbour { tile.x + deltaX, tile.y + deltaY };
+			if (InDungeonBounds(neighbour) && !TileHasAny(neighbour, TileProperties::BlockLight) && renderVisibility[neighbour.x][neighbour.y])
+				return true;
+		}
+	}
+	return false;
+}
+
+// A wall tile's centre is inside the wall: its face takes the light of the floor in front of it.
+void MarkVisibleWallFaces(Point lightTile)
+{
+	constexpr int Reach = NumLightRadiuses;
+	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
+		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
+			if (TileHasAny({ x, y }, TileProperties::BlockLight) && !renderVisibility[x][y])
+				renderVisibility[x][y] = HasVisibleFloorAround({ x, y });
+		}
+	}
+}
+
 void UpdateRenderLights()
 {
 	const bool perPixelShadows = UsePerPixelShadows();
@@ -717,33 +757,9 @@ void UpdateRenderLights()
 	lightmapShadows.lightRadius = light.radius;
 	lightmapShadows.tileVisible = renderVisibility;
 
-	// Tiles the light can reach at all. Only walls end the light: the falloff fades it out, and a
-	// radius cut would be tile shaped. The vision ray fan is too sparse for this range and would
-	// leave gaps that the lightmap darkens as whole tiles, so the line is tested per tile.
 	std::memset(renderVisibility, 0, sizeof(renderVisibility));
-	const Point lightTile = light.position.tile;
-	constexpr int Reach = NumLightRadiuses;
-	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
-		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
-			renderVisibility[x][y] = !IsLightShadowed(lightmapShadows.lightPosition, { x * 32, y * 32 });
-		}
-	}
-	// A wall tile's centre is inside the wall: its face takes the light of the floor in front of it.
-	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
-		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
-			if (!TileHasAny({ x, y }, TileProperties::BlockLight))
-				continue;
-			for (int deltaX = -1; deltaX <= 1 && !renderVisibility[x][y]; deltaX++) {
-				for (int deltaY = -1; deltaY <= 1; deltaY++) {
-					const Point neighbour { x + deltaX, y + deltaY };
-					if (!InDungeonBounds(neighbour) || TileHasAny(neighbour, TileProperties::BlockLight) || !renderVisibility[neighbour.x][neighbour.y])
-						continue;
-					renderVisibility[x][y] = true;
-					break;
-				}
-			}
-		}
-	}
+	MarkLightVisibility(light.position.tile);
+	MarkVisibleWallFaces(light.position.tile);
 }
 
 /**
