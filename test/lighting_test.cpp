@@ -284,7 +284,6 @@ TEST(LightingTest, WallTileIsLitAcrossItsFace)
 	EXPECT_EQ(dark, 0) << "Shadowed pixels inside the wall's face";
 }
 
-
 // The light fades into the shadow instead of ending at an edge: past the light's reach the shading
 // deepens with distance until it covers everything the line of sight is tested over.
 TEST(LightingTest, LightFadesIntoShadowPastItsReach)
