@@ -822,8 +822,7 @@ Lightmap Lightmap::build(bool perPixelLighting, Point tilePosition, Point target
     const LightmapShadows *shadows)
 {
 	if (perPixelLighting) {
-		BuildLightmap(tilePosition, targetBufferPosition, viewportWidth, viewportHeight, rows, columns, tileLights, microTileLen,
-		    shadows);
+		BuildLightmap(tilePosition, targetBufferPosition, viewportWidth, viewportHeight, rows, columns, tileLights, microTileLen, shadows);
 	}
 	return Lightmap(outBuffer, outPitch, LightmapBuffer, viewportWidth, lightTables, fullyLitLightTable, fullyDarkLightTable);
 }
