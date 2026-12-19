@@ -104,13 +104,7 @@ void DoVision(Point position, uint8_t radius,
 					// If diagonally adjacent tiles do not pass the
 					// light further, we are done with this ray.
 					const bool passesLight = (passesLightFn(rayPoint + adjacent1) || passesLightFn(rayPoint + adjacent2));
-					if (!passesLight) {
-						// A wall at the ray point is still the surface the ray hits; a room's wall
-						// corner would otherwise never be visible.
-						if (!passesLightFn(rayPoint))
-							markVisibleFn(rayPoint);
-						break;
-					}
+					if (!passesLight) break;
 				}
 				markVisibleFn(rayPoint);
 
