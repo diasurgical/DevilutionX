@@ -38,6 +38,7 @@ set(tests
   game_controls_test
   inv_test
   items_test
+  lighting_test
   lua_events_test
   math_test
   missiles_test
@@ -224,7 +225,17 @@ target_link_dependencies(format_int_test PRIVATE libdevilutionx_format_int langu
 target_link_dependencies(ini_test PRIVATE libdevilutionx_ini app_fatal_for_testing)
 target_link_dependencies(mod_identity_test PRIVATE libdevilutionx_mod_identity app_fatal_for_testing)
 target_include_directories(mod_identity_test PRIVATE "${PROJECT_SOURCE_DIR}/3rdParty/PicoSHA2")
-target_link_dependencies(light_render_benchmark PRIVATE libdevilutionx_light_render DevilutionX::SDL libdevilutionx_surface libdevilutionx_paths app_fatal_for_testing)
+target_link_dependencies(light_render_benchmark
+  PRIVATE
+  libdevilutionx_light_render
+  libdevilutionx_dun_tile_data
+  libdevilutionx_light_tables
+  DevilutionX::SDL
+  libdevilutionx_surface
+  libdevilutionx_paths
+  app_fatal_for_testing
+  language_for_testing
+)
 target_link_dependencies(palette_blending_test PRIVATE libdevilutionx_palette_blending DevilutionX::SDL libdevilutionx_strings GTest::gmock app_fatal_for_testing)
 target_link_dependencies(palette_blending_benchmark
   PRIVATE

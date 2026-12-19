@@ -5,9 +5,11 @@
  */
 #include "engine/render/scrollrt.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 #ifdef USE_SDL3
 #include <SDL3/SDL_keyboard.h>
@@ -32,6 +34,8 @@
 #include "engine/backbuffer_state.hpp"
 #include "engine/displacement.hpp"
 #include "engine/dx.h"
+#include "engine/light_tables.hpp"
+#include "engine/lighting_defs.hpp"
 #include "engine/point.hpp"
 #include "engine/render/clx_render.hpp"
 #include "engine/render/dun_render.hpp"
@@ -676,6 +680,89 @@ void DrawCell(const Surface &out, const Lightmap lightmap, Point tilePosition, P
 }
 
 /**
+ * @brief Light level used for rendering; tiles outside the player's line of sight are fully dark.
+ */
+int RenderLightLevel(Point tilePosition)
+{
+	// The town is fully lit and has no vision rays; everywhere else only visible tiles are drawn.
+	if (leveltype == DTYPE_TOWN || !*GetOptions().Graphics.perPixelLighting || !*GetOptions().Graphics.lineOfSightLighting)
+		return dLight[tilePosition.x][tilePosition.y];
+	return IsTileLit(tilePosition) ? dLight[tilePosition.x][tilePosition.y] : LightsMax;
+}
+
+// Light grid handed to the lightmap builder, masked by the player's line of sight.
+uint8_t renderLights[MAXDUNX][MAXDUNY];
+
+// Whether the lightmap shades the player's light per pixel instead of per tile.
+bool UsePerPixelShadows()
+{
+	return *GetOptions().Graphics.perPixelLighting && *GetOptions().Graphics.lineOfSightLighting
+	    && leveltype != DTYPE_TOWN && MyPlayer != nullptr && MyPlayer->lightId != NO_LIGHT;
+}
+
+// Tiles the player's vision reaches; the lightmap falls back to it away from its edges.
+bool renderVisibility[MAXDUNX][MAXDUNY];
+LightmapShadows lightmapShadows;
+
+// Tiles the light can reach at all. Only walls end the light: the falloff fades it out, and a radius
+// cut would be tile shaped. The vision ray fan is too sparse for this range and would leave gaps
+// that the lightmap darkens as whole tiles, so the line is tested per tile.
+void MarkLightVisibility(Point lightTile)
+{
+	constexpr int Reach = NumLightRadiuses;
+	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
+		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++)
+			renderVisibility[x][y] = !IsLightShadowed(lightmapShadows.lightPosition, { x * 32, y * 32 });
+	}
+}
+
+// Whether an open tile the light reaches borders the wall at tile.
+bool HasVisibleFloorAround(Point tile)
+{
+	for (int deltaX = -1; deltaX <= 1; deltaX++) {
+		for (int deltaY = -1; deltaY <= 1; deltaY++) {
+			const Point neighbour { tile.x + deltaX, tile.y + deltaY };
+			if (InDungeonBounds(neighbour) && !TileHasAny(neighbour, TileProperties::BlockLight) && renderVisibility[neighbour.x][neighbour.y])
+				return true;
+		}
+	}
+	return false;
+}
+
+// A wall tile's centre is inside the wall: its face takes the light of the floor in front of it.
+void MarkVisibleWallFaces(Point lightTile)
+{
+	constexpr int Reach = NumLightRadiuses;
+	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
+		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
+			if (TileHasAny({ x, y }, TileProperties::BlockLight) && !renderVisibility[x][y])
+				renderVisibility[x][y] = HasVisibleFloorAround({ x, y });
+		}
+	}
+}
+
+void UpdateRenderLights()
+{
+	const bool perPixelShadows = UsePerPixelShadows();
+	for (int x = 0; x < MAXDUNX; x++) {
+		for (int y = 0; y < MAXDUNY; y++) {
+			// The per-pixel shadow test replaces the tile mask, so it needs the unoccluded light.
+			renderLights[x][y] = perPixelShadows ? dLight[x][y] : static_cast<uint8_t>(RenderLightLevel({ x, y }));
+		}
+	}
+	if (!perPixelShadows)
+		return;
+	const Light &light = Lights[MyPlayer->lightId];
+	lightmapShadows.lightPosition = LightSubTilePosition(light.position.tile, light.position.offset);
+	lightmapShadows.lightRadius = light.radius;
+	lightmapShadows.tileVisible = renderVisibility;
+
+	std::memset(renderVisibility, 0, sizeof(renderVisibility));
+	MarkLightVisibility(light.position.tile);
+	MarkVisibleWallFaces(light.position.tile);
+}
+
+/**
  * @brief Render a floor tile.
  * @param out Target buffer
  * @param lightmap Per-pixel light buffer
@@ -684,7 +771,7 @@ void DrawCell(const Surface &out, const Lightmap lightmap, Point tilePosition, P
  */
 void DrawFloorTile(const Surface &out, const Lightmap &lightmap, Point tilePosition, Point targetBufferPosition)
 {
-	const int lightTableIndex = dLight[tilePosition.x][tilePosition.y];
+	const int lightTableIndex = RenderLightLevel(tilePosition);
 
 	const uint8_t *tbl = LightTables[lightTableIndex].data();
 #ifdef _DEBUG
@@ -787,7 +874,7 @@ void DrawMonsterHelper(const Surface &out, Point tilePosition, Point targetBuffe
 void DrawDungeon(const Surface &out, const Lightmap &lightmap, Point tilePosition, Point targetBufferPosition)
 {
 	assert(InDungeonBounds(tilePosition));
-	const int lightTableIndex = dLight[tilePosition.x][tilePosition.y];
+	const int lightTableIndex = RenderLightLevel(tilePosition);
 
 	DrawCell(out, lightmap, tilePosition, targetBufferPosition, lightTableIndex);
 
@@ -1076,7 +1163,7 @@ void DrawDirtTile(const Surface &out, const Lightmap &lightmap, Point tilePositi
 		return;
 	}
 
-	const int lightTableIndex = dLight[sample.x][sample.y];
+	const int lightTableIndex = RenderLightLevel(sample);
 
 	// Let the normal dungeon tile renderer compose the full tile
 	DrawCell(out, lightmap, sample, targetBufferPosition, lightTableIndex);
@@ -1248,6 +1335,7 @@ void DrawGame(const Surface &fullOut, Point position, Displacement offset)
 	}
 
 	UpdateMissilesRendererData();
+	UpdateRenderLights();
 
 	// Draw areas moving in and out of the screen
 	if (MyPlayer->isWalking()) {
@@ -1282,7 +1370,7 @@ void DrawGame(const Surface &fullOut, Point position, Displacement offset)
 	Lightmap lightmap = Lightmap::build(*GetOptions().Graphics.perPixelLighting, position, Point {} + offset,
 	    gnScreenWidth, gnViewportHeight, rows, columns,
 	    out.at(0, 0), out.pitch(), LightTables, FullyLitLightTable, FullyDarkLightTable,
-	    dLight, MicroTileLen);
+	    renderLights, MicroTileLen, UsePerPixelShadows() ? &lightmapShadows : nullptr);
 
 	DrawFloor(out, lightmap, position, Point {} + offset, rows, columns);
 	DrawTileContent(out, lightmap, position, Point {} + offset, rows, columns);

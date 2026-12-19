@@ -319,6 +319,24 @@ void OptionEntryBoolean::SaveToIni(std::string_view category) const
 {
 	ini->set(category, key, value);
 }
+void OptionEntryPerPixelLighting::SetValue(bool value)
+{
+	OptionEntryBoolean::SetValue(value);
+	UpdateDependentOptions();
+}
+void OptionEntryPerPixelLighting::LoadFromIni(std::string_view category)
+{
+	OptionEntryBoolean::LoadFromIni(category);
+	UpdateDependentOptions();
+}
+void OptionEntryPerPixelLighting::UpdateDependentOptions() const
+{
+	// Line of sight lighting only shapes the per-pixel lightmap, so it is not offered without it.
+	if (**this)
+		GetOptions().Graphics.lineOfSightLighting.flags &= ~OptionEntryFlags::Invisible;
+	else
+		GetOptions().Graphics.lineOfSightLighting.flags |= OptionEntryFlags::Invisible;
+}
 void OptionEntryBoolean::SetValue(bool newValue)
 {
 	this->value = newValue;
@@ -837,7 +855,8 @@ GraphicsOptions::GraphicsOptions()
           false
 #endif
           )
-    , perPixelLighting("Per-pixel Lighting", OptionEntryFlags::None, N_("Per-pixel Lighting"), N_("Subtile lighting for smoother light gradients."), DEFAULT_PER_PIXEL_LIGHTING)
+    , perPixelLighting("Per-pixel Lighting", OptionEntryFlags::RecreateUI, N_("Per-pixel Lighting"), N_("Subtile lighting for smoother light gradients."), DEFAULT_PER_PIXEL_LIGHTING)
+    , lineOfSightLighting("Line of Sight Lighting", OptionEntryFlags::None, N_("Line of Sight Lighting"), N_("Walls block light: only the tiles the hero can see are lit."), false)
     , colorCycling("Color Cycling", OptionEntryFlags::None, N_("Color Cycling"), N_("Color cycling effect used for water, lava, and acid animation."), true)
     , alternateNestArt("Alternate nest art", OptionEntryFlags::OnlyHellfire | OptionEntryFlags::CantChangeInGame, N_("Alternate nest art"), N_("The game will use an alternative palette for Hellfire’s nest tileset."), false)
 #if SDL_VERSION_ATLEAST(2, 0, 0)
@@ -869,6 +888,7 @@ std::vector<OptionEntryBase *> GraphicsOptions::GetEntries()
 		&zoom,
 		&showFPS,
 		&perPixelLighting,
+		&lineOfSightLighting,
 		&colorCycling,
 		&alternateNestArt,
 #if SDL_VERSION_ATLEAST(2, 0, 0)

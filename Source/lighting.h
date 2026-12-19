@@ -49,7 +49,11 @@ extern bool DisableLighting;
 extern bool UpdateLighting;
 
 void DoUnLight(Point position, uint8_t radius);
-void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset);
+void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded = true);
+/**
+ * @brief Position of a light in 1/32 tile units.
+ */
+Point LightSubTilePosition(Point tile, DisplacementOf<int8_t> offset);
 void DoUnVision(Point position, uint8_t radius);
 void DoVision(Point position, uint8_t radius, MapExplorationType doAutomap, bool visible);
 std::expected<void, std::string> LoadTrns();
