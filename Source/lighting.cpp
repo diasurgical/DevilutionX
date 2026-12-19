@@ -124,26 +124,6 @@ void DoVisionFlags(Point position, MapExplorationType doAutomap, bool visible)
 	dFlags[position.x][position.y] |= DungeonFlag::Visible;
 }
 
-// Spreads one quadrant of the light's falloff: the tiles the light reaches take the falloff level
-// where it is brighter than the light they already have.
-void SpreadLightQuadrant(Point position, int quadrant, uint8_t radius, const DisplacementOf<int8_t> &offset,
-    const DisplacementOf<int8_t> &block, int xBound, int yBound)
-{
-	for (int y = 0; y < yBound; y++) {
-		for (int x = 1; x < xBound; x++) {
-			const int linearDistance = LightConeInterpolations[offset.deltaX][offset.deltaY][x + block.deltaX][y + block.deltaY];
-			if (linearDistance >= 128)
-				continue;
-			const Point temp = position + (Displacement { x, y }).Rotate(-quadrant);
-			if (!InDungeonBounds(temp) || !lightReaches[temp.x][temp.y])
-				continue;
-			const uint8_t v = LightFalloffs[radius][linearDistance];
-			if (v < GetLight(temp))
-				SetLight(temp, v);
-		}
-	}
-}
-
 } // namespace
 
 void DoUnLight(Point position, uint8_t radius)
@@ -224,7 +204,19 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, b
 	for (int i = 0; i < 4; i++) {
 		const int yBound = i > 0 && i < 3 ? maxY : minY;
 		const int xBound = i < 2 ? maxX : minX;
-		SpreadLightQuadrant(position, i, radius, offset, block, xBound, yBound);
+		for (int y = 0; y < yBound; y++) {
+			for (int x = 1; x < xBound; x++) {
+				const int linearDistance = LightConeInterpolations[offset.deltaX][offset.deltaY][x + block.deltaX][y + block.deltaY];
+				if (linearDistance >= 128)
+					continue;
+				const Point temp = position + (Displacement { x, y }).Rotate(-i);
+				const uint8_t v = LightFalloffs[radius][linearDistance];
+				if (!InDungeonBounds(temp) || !lightReaches[temp.x][temp.y])
+					continue;
+				if (v < GetLight(temp))
+					SetLight(temp, v);
+			}
+		}
 		RotateRadius(offset, dist, light, block);
 	}
 }
