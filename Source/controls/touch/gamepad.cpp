@@ -70,7 +70,9 @@ void InitializeVirtualGamepad()
 	int padButtonSpacing = inputMargin / 3;
 
 #ifdef USE_SDL3
-	const float dpi = SDL_GetWindowDisplayScale(ghMainWnd);
+	// SDL_GetWindowDisplayScale returns the pixel density scale factor, not DPI,
+	// and SDL3 has no DPI API. Keep the resolution-relative defaults above.
+	const float dpi = 0.0F;
 #else
 	float dpi = 0.0F;
 	float hdpi;

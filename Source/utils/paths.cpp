@@ -16,7 +16,7 @@
 #include "utils/log.hpp"
 #include "utils/sdl_ptrs.h"
 
-#ifdef __IPHONEOS__
+#if defined(__IPHONEOS__) || (defined(USE_SDL3) && defined(SDL_PLATFORM_IOS))
 #include "platform/ios/ios_paths.h"
 #endif
 
@@ -106,7 +106,7 @@ const std::string &PrefPath()
 	if (!prefPath) {
 #if defined(__DJGPP__)
 		prefPath = std::string();
-#elif defined(__IPHONEOS__)
+#elif defined(__IPHONEOS__) || (defined(USE_SDL3) && defined(SDL_PLATFORM_IOS))
 		prefPath = FromSDL(IOSGetPrefPath());
 #elif defined(PSP) || defined(__wii__)
 		prefPath = BasePath();
@@ -129,7 +129,7 @@ const std::string &ConfigPath()
 	if (!configPath) {
 #if defined(__DJGPP__)
 		configPath = std::string();
-#elif defined(__IPHONEOS__)
+#elif defined(__IPHONEOS__) || (defined(USE_SDL3) && defined(SDL_PLATFORM_IOS))
 		configPath = FromSDL(IOSGetPrefPath());
 #elif defined(PSP) || defined(__wii__)
 		configPath = BasePath();
