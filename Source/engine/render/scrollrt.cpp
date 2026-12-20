@@ -704,9 +704,10 @@ bool UsePerPixelShadows()
 bool renderVisibility[MAXDUNX][MAXDUNY];
 LightmapShadows lightmapShadows;
 
-// Tiles the light can reach at all. Only walls end the light: the falloff fades it out, and a radius
-// cut would be tile shaped. The vision ray fan is too sparse for this range and would leave gaps
-// that the lightmap darkens as whole tiles, so the line is tested per tile.
+// Tiles the hero's light reaches, for the per-pixel shadow pass: the lightmap shadows whole
+// tiles outside this mask and tests the edge tiles per pixel. Walls are the only limit; the
+// falloff already fades the light out, and a radius would cut in whole-tile steps. DoVision's
+// 23-ray fan also misses tiles at this radius, which would show as dark tiles.
 void MarkLightVisibility(Point lightTile)
 {
 	constexpr int Reach = NumLightRadiuses;
