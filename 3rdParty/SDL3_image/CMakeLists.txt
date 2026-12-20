@@ -52,3 +52,16 @@ FetchContent_Declare_ExcludeFromAll(SDL_image
   URL_HASH SHA256=a725bd6d04261fdda0dd8d950659e1dc15a8065d025275ef460d32ae7dcfc182
 )
 FetchContent_MakeAvailable_ExcludeFromAll(SDL_image)
+
+# The iOS toolchain forces -fobjc-arc, but SDL3_image's ImageIO backend uses manual reference counting.
+# On iOS, the ImageIO backend also needs ImageIO and CoreServices, which upstream only links on macOS.
+if(APPLE)
+  foreach(_sdlimage_target SDL3_image-static SDL3_image-shared)
+    if(TARGET ${_sdlimage_target})
+      target_compile_options(${_sdlimage_target} PRIVATE "$<$<COMPILE_LANGUAGE:OBJC>:-fno-objc-arc>")
+      if(IOS)
+        target_link_libraries(${_sdlimage_target} PRIVATE "-framework ImageIO" "-framework CoreServices")
+      endif()
+    endif()
+  endforeach()
+endif()
