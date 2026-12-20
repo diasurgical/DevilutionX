@@ -11,6 +11,8 @@
 #endif
 #endif
 
+#cmakedefine REMAP_KEYBOARD_KEYS @REMAP_KEYBOARD_KEYS@
+
 namespace devilution {
 
 // Re-maps a keyboard key as per the REMAP_KEYBOARD_KEYS define.
