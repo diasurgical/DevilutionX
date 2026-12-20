@@ -23,8 +23,8 @@ struct LightmapShadows {
 	const bool (*tileVisible)[MAXDUNY];
 };
 
-/** @brief Tiles whose sprite casts a shadow, e.g. a barrel. Filled in before the shadow pass. */
-extern bool spriteBlocksLight[MAXDUNX][MAXDUNY];
+/** @brief Height of the sprite on each tile, in quarter tiles. Filled in before the shadow pass. */
+extern uint8_t spriteHeight[MAXDUNX][MAXDUNY];
 
 /**
  * @brief Whether a wall blocks the straight line between two positions.

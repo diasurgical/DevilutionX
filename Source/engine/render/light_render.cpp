@@ -21,8 +21,8 @@
 
 namespace devilution {
 
-// Tiles whose sprite casts a shadow, e.g. a barrel. Filled in before the shadow pass.
-bool spriteBlocksLight[MAXDUNX][MAXDUNY];
+// Height of the sprite on each tile, in quarter tiles. Filled in before the shadow pass.
+uint8_t spriteHeight[MAXDUNX][MAXDUNY];
 
 namespace {
 
@@ -38,10 +38,11 @@ bool TileBlocksLight(Point tile)
 {
 	if (!InDungeonBounds(tile))
 		return true;
-	if (TileHasAny(tile, TileProperties::BlockLight))
-		return true;
-	return spriteBlocksLight[tile.x][tile.y];
+	return TileHasAny(tile, TileProperties::BlockLight);
 }
+
+// Height of the hero's light above the floor, in quarter tiles.
+constexpr int LightHeight = 16;
 
 /**
  * @brief The light a shadowed spot keeps: walls bounce part of the light back.
@@ -797,6 +798,10 @@ bool IsLightShadowed(Point from, Point to)
 		if (tile == target)
 			return false;
 		if (TileBlocksLight(tile))
+			return true;
+		// A low sprite only blocks a ray that passes it below the sprite's height.
+		const int height = spriteHeight[tile.x][tile.y];
+		if (height != 0 && height * samples > LightHeight * (samples - i))
 			return true;
 		previous = tile;
 	}
