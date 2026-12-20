@@ -726,7 +726,8 @@ void MarkLightVisibility(Point lightTile)
  */
 bool CastsShadow(const Object &object)
 {
-	return object.IsBarrel() || object.IsChest() || IsAnyOf(object._otype, _object_id::OBJ_SARC, _object_id::OBJ_L5SARC);
+	return !object.IsBroken()
+	    && (object.IsBarrel() || object.IsChest() || IsAnyOf(object._otype, _object_id::OBJ_SARC, _object_id::OBJ_L5SARC));
 }
 
 /**
