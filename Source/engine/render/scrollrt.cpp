@@ -730,7 +730,7 @@ bool CastsShadow(const Object &object)
 }
 
 /**
- * @brief Marks the height of the sprites that cast a shadow.
+ * @brief Marks the height of the sprites that cast a shadow, objects and skeletons.
  */
 void MarkLightBlockingSprites(Point lightTile)
 {
@@ -739,7 +739,10 @@ void MarkLightBlockingSprites(Point lightTile)
 	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
 		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
 			const Object *object = FindObjectAtPosition({ x, y });
-			spriteHeight[x][y] = object != nullptr && CastsShadow(*object) ? static_cast<uint8_t>(object->currentSprite().height() / 8) : 0;
+			if (object != nullptr && CastsShadow(*object))
+				spriteHeight[x][y] = static_cast<uint8_t>(object->currentSprite().height() / 8);
+			else if (dMonster[x][y] > 0 && IsSkel(Monsters[dMonster[x][y] - 1].type().type))
+				spriteHeight[x][y] = static_cast<uint8_t>(Monsters[dMonster[x][y] - 1].animInfo.currentSprite().height() / 8);
 		}
 	}
 }
