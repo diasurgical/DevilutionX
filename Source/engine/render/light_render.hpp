@@ -12,6 +12,20 @@
 namespace devilution {
 
 /**
+ * @brief A sprite whose outline is cast on the floor: its opaque pixels projected from the light.
+ */
+struct SpriteShadow {
+	/** @brief Floor position under the sprite's bottom centre, in 1/32 tile units. */
+	Point base;
+	/** @brief Sprite width in pixels; the sprite is centred on the base. */
+	int width;
+	/** @brief Sprite height in pixels. */
+	int height;
+	/** @brief One byte per pixel, bottom row first: 1 = opaque. */
+	const uint8_t *pixels;
+};
+
+/**
  * @brief Inputs for the per-pixel shadow test applied to the lightmap.
  */
 struct LightmapShadows {
@@ -21,6 +35,8 @@ struct LightmapShadows {
 	uint8_t lightRadius;
 	/** @brief Tiles reached by the tile-level visibility mask. */
 	const bool (*tileVisible)[MAXDUNY];
+	/** @brief Sprites whose outline is cast on the floor. */
+	std::span<const SpriteShadow> sprites;
 };
 
 /** @brief Height of the sprite on each tile, in quarter tiles. Filled in before the shadow pass. */

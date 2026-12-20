@@ -527,6 +527,35 @@ void MarkEdgeRun(uint8_t *maskRow, int begin, int end, int y, Point tile, const 
 	}
 }
 
+// Projects the outline of a sprite from the light onto the floor: a pixel z above the floor is
+// cast to the light's ground position scaled by how high the light is above the pixel.
+void AddSpriteShadows(uint8_t *mask, uint16_t pitch, int height, const LightmapShadows &shadows,
+    Point tileOrigin, Point bufferOrigin)
+{
+	constexpr int LightHeightInPixels = LightHeight * 8; // quarter tiles to screen pixels
+	for (const SpriteShadow &sprite : shadows.sprites) {
+		for (int i = 0; i < sprite.width * sprite.height; i++) {
+			const int z = i / sprite.width; // rows are stored bottom row first
+			if (sprite.pixels[i] == 0 || z >= LightHeightInPixels)
+				continue;
+			const int column = i % sprite.width;
+			const int offset = column - sprite.width / 2;
+			const int groundX = sprite.base.x + offset / 2;
+			const int groundY = sprite.base.y - offset / 2;
+			const double scale = static_cast<double>(LightHeightInPixels) / (LightHeightInPixels - z);
+			const int shadowX = shadows.lightPosition.x + static_cast<int>((groundX - shadows.lightPosition.x) * scale);
+			const int shadowY = shadows.lightPosition.y + static_cast<int>((groundY - shadows.lightPosition.y) * scale);
+			const int u = shadowX - tileOrigin.x * 32;
+			const int v = shadowY - tileOrigin.y * 32;
+			const int x = bufferOrigin.x + u - v;
+			const int y = bufferOrigin.y + FloorDiv(u + v, 2);
+			if (x < 0 || x >= pitch || y < 0 || y >= height)
+				continue;
+			mask[static_cast<size_t>(y) * pitch + x] = 1;
+		}
+	}
+}
+
 // Marks the pixels the light's shadow covers. The mask only depends on the light position, the
 // view and the visibility mask, so it is kept between frames while nothing moves.
 void BuildShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, const LightmapShadows &shadows,
@@ -569,6 +598,8 @@ void BuildShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, con
 		if (sampleRow)
 			std::swap(sampled, sampledAbove);
 	}
+	if (!shadows.sprites.empty())
+		AddSpriteShadows(mask.data(), pitch, height, shadows, tileOrigin, bufferOrigin);
 }
 
 // Spreads the mask over its neighbouring pixels along each row, so a shadow edge is a gradient
@@ -672,9 +703,9 @@ void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapS
 	static int cachedHeight;
 	static bool cachedVisible[MAXDUNX][MAXDUNY];
 
-	const bool reuse = !shadowMask.empty() && cachedLight == shadows.lightPosition && cachedTileOrigin == tileOrigin
-	    && cachedBufferOrigin == bufferOrigin && cachedPitch == pitch && cachedHeight == height
-	    && std::memcmp(cachedVisible, shadows.tileVisible, sizeof(cachedVisible)) == 0;
+	const bool reuse = !shadowMask.empty() && shadows.sprites.empty() && cachedLight == shadows.lightPosition
+	    && cachedTileOrigin == tileOrigin && cachedBufferOrigin == bufferOrigin && cachedPitch == pitch
+	    && cachedHeight == height && std::memcmp(cachedVisible, shadows.tileVisible, sizeof(cachedVisible)) == 0;
 	if (!reuse) {
 		BuildShadowMask(shadowMask, pitch, height, shadows, tileOrigin, bufferOrigin);
 		BlurShadowRows(shadowShare, shadowMask, pitch, height);

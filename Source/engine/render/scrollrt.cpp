@@ -75,6 +75,7 @@
 #include "stores.h"
 #include "towners.h"
 #include "utils/attributes.h"
+#include "utils/clx_decode.hpp"
 #include "utils/display.h"
 #include "utils/format.hpp"
 #include "utils/is_of.hpp"
@@ -721,6 +722,79 @@ void MarkLightVisibility(Point lightTile)
 	}
 }
 
+// Pixels and outline of the sprites that cast a shadow this frame.
+std::vector<uint8_t> shadowSpritePixels;
+std::vector<SpriteShadow> shadowSprites;
+
+/**
+ * @brief Decodes the opaque pixels of a sprite frame into shadowSpritePixels.
+ * @return Offset of the frame in shadowSpritePixels.
+ */
+size_t DecodeSpriteShadow(const ClxSprite &sprite)
+{
+	const size_t count = static_cast<size_t>(sprite.width()) * sprite.height();
+	const size_t start = shadowSpritePixels.size();
+	shadowSpritePixels.resize(start + count, 0);
+	uint8_t *mask = shadowSpritePixels.data() + start;
+	const uint8_t *src = sprite.pixelData();
+	const uint8_t *end = src + sprite.pixelDataSize();
+	size_t pixel = 0;
+	while (src < end && pixel < count) {
+		const uint8_t control = *src++;
+		if (!IsClxOpaque(control)) {
+			pixel += control;
+		} else if (IsClxOpaqueFill(control)) {
+			const uint8_t width = GetClxOpaqueFillWidth(control);
+			src++; // Color of the fill
+			for (uint8_t i = 0; i < width && pixel < count; i++)
+				mask[pixel++] = 1;
+		} else {
+			const uint8_t width = GetClxOpaquePixelsWidth(control);
+			for (uint8_t i = 0; i < width && pixel < count; i++)
+				mask[pixel++] = src[i] != 0 ? 1 : 0;
+			src += width;
+		}
+	}
+	return start;
+}
+
+/**
+ * @brief Collects the skeletons whose sprite casts its outline on the floor.
+ */
+void MarkSpriteShadows(Point lightTile)
+{
+	constexpr int Reach = NumLightRadiuses;
+	shadowSpritePixels.clear();
+	shadowSprites.clear();
+	struct Pending {
+		Point base;
+		int width;
+		int height;
+		size_t offset;
+	};
+	std::vector<Pending> pending;
+	for (size_t i = 0; i < ActiveMonsterCount; i++) {
+		const Monster &monster = Monsters[ActiveMonsters[i]];
+		if (!IsSkel(monster.type().type) || !monster.animInfo.sprites)
+			continue;
+		const Point tile = monster.position.tile;
+		if (std::abs(tile.x - lightTile.x) > Reach || std::abs(tile.y - lightTile.y) > Reach)
+			continue;
+		const ClxSprite sprite = monster.animInfo.currentSprite();
+		Point base { tile.x * 32, tile.y * 32 };
+		if (monster.isWalking()) {
+			const Displacement offset = GetOffsetForWalking(monster.animInfo, monster.direction);
+			base.x += (2 * offset.deltaY + offset.deltaX) / 2;
+			base.y += (2 * offset.deltaY - offset.deltaX) / 2;
+		}
+		const size_t offset = DecodeSpriteShadow(sprite);
+		pending.push_back({ base, sprite.width(), sprite.height(), offset });
+	}
+	const uint8_t *pixels = shadowSpritePixels.data();
+	for (const Pending &entry : pending)
+		shadowSprites.push_back(SpriteShadow { entry.base, entry.width, entry.height, pixels + entry.offset });
+}
+
 /**
  * @brief Whether the object's sprite casts a shadow: barrels, chests and sarcophagi.
  */
@@ -731,7 +805,7 @@ bool CastsShadow(const Object &object)
 }
 
 /**
- * @brief Marks the height of the sprites that cast a shadow, objects and skeletons.
+ * @brief Marks the height of the objects that cast a shadow.
  */
 void MarkLightBlockingSprites(Point lightTile)
 {
@@ -742,8 +816,6 @@ void MarkLightBlockingSprites(Point lightTile)
 			const Object *object = FindObjectAtPosition({ x, y });
 			if (object != nullptr && CastsShadow(*object))
 				spriteHeight[x][y] = static_cast<uint8_t>(object->currentSprite().height() / 8);
-			else if (dMonster[x][y] > 0 && IsSkel(Monsters[dMonster[x][y] - 1].type().type))
-				spriteHeight[x][y] = static_cast<uint8_t>(Monsters[dMonster[x][y] - 1].animInfo.currentSprite().height() / 8);
 		}
 	}
 }
@@ -805,6 +877,8 @@ void UpdateRenderLights()
 	MarkLightBlockingSprites(light.position.tile);
 	MarkLightVisibility(light.position.tile);
 	MarkVisibleWallFaces(light.position.tile);
+	MarkSpriteShadows(light.position.tile);
+	lightmapShadows.sprites = shadowSprites;
 }
 
 /**
