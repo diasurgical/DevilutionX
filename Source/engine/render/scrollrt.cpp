@@ -722,7 +722,15 @@ void MarkLightVisibility(Point lightTile)
 }
 
 /**
- * @brief Marks the height of the sprites that cast a shadow: barrels, pods and urns.
+ * @brief Whether the object's sprite casts a shadow: barrels, chests and sarcophagi.
+ */
+bool CastsShadow(const Object &object)
+{
+	return object.IsBarrel() || object.IsChest() || IsAnyOf(object._otype, _object_id::OBJ_SARC, _object_id::OBJ_L5SARC);
+}
+
+/**
+ * @brief Marks the height of the sprites that cast a shadow.
  */
 void MarkLightBlockingSprites(Point lightTile)
 {
@@ -731,7 +739,7 @@ void MarkLightBlockingSprites(Point lightTile)
 	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
 		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
 			const Object *object = FindObjectAtPosition({ x, y });
-			spriteHeight[x][y] = object != nullptr && object->IsBarrel() ? static_cast<uint8_t>(object->currentSprite().height() / 8) : 0;
+			spriteHeight[x][y] = object != nullptr && CastsShadow(*object) ? static_cast<uint8_t>(object->currentSprite().height() / 8) : 0;
 		}
 	}
 }
