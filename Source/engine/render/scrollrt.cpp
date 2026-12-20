@@ -717,7 +717,9 @@ void MarkLightVisibility(Point lightTile)
 	}
 }
 
-// Whether an open tile the light reaches borders the wall at tile.
+// Whether the light reaches an open tile (e.g. floor tile) next to this wall tile: a wall
+// tile still has to be lit on the side the light hits, even though its own test says
+// "in shadow".
 bool HasVisibleFloorAround(Point tile)
 {
 	for (int deltaX = -1; deltaX <= 1; deltaX++) {
