@@ -797,6 +797,21 @@ add_devilutionx_object_library(libdevilutionx_random
   engine/random.cpp
 )
 
+# The REMAP_KEYBOARD_KEYS variable value has characters that can be
+# misinterpreted by the bash interpeter if used in the
+# target_compile_definitions() command. Instead, use the configure_file()
+# command to dump the value directly into a C header file.
+add_library(libdevilutionx_remap_keyboard INTERFACE)
+configure_file(
+  "${PROJECT_SOURCE_DIR}/Source/controls/remap_keyboard.h.in"
+  "${CMAKE_BINARY_DIR}/include/controls/remap_keyboard.h"
+  @ONLY
+)
+target_include_directories(
+  libdevilutionx_remap_keyboard INTERFACE
+  "${CMAKE_BINARY_DIR}/include"
+)
+
 add_devilutionx_object_library(libdevilutionx_quick_messages
   quick_messages.cpp
 )
@@ -1121,6 +1136,7 @@ target_link_dependencies(libdevilutionx PUBLIC
   libdevilutionx_quests
   libdevilutionx_quick_messages
   libdevilutionx_random
+  libdevilutionx_remap_keyboard
   libdevilutionx_sound
   libdevilutionx_spells
   libdevilutionx_stores
