@@ -21,6 +21,9 @@
 
 namespace devilution {
 
+// Tiles whose sprite casts a shadow, e.g. a barrel. Filled in before the shadow pass.
+bool spriteBlocksLight[MAXDUNX][MAXDUNY];
+
 namespace {
 
 std::vector<uint8_t> LightmapBuffer;
@@ -35,7 +38,9 @@ bool TileBlocksLight(Point tile)
 {
 	if (!InDungeonBounds(tile))
 		return true;
-	return TileHasAny(tile, TileProperties::BlockLight);
+	if (TileHasAny(tile, TileProperties::BlockLight))
+		return true;
+	return spriteBlocksLight[tile.x][tile.y];
 }
 
 /**

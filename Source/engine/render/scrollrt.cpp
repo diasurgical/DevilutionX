@@ -722,6 +722,21 @@ void MarkLightVisibility(Point lightTile)
 }
 
 /**
+ * @brief Marks the tiles whose sprite casts a shadow: barrels, pods and urns are tall enough.
+ */
+void MarkLightBlockingSprites(Point lightTile)
+{
+	constexpr int Reach = NumLightRadiuses;
+	std::memset(spriteBlocksLight, 0, sizeof(spriteBlocksLight));
+	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
+		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
+			const Object *object = FindObjectAtPosition({ x, y });
+			spriteBlocksLight[x][y] = object != nullptr && object->IsBarrel();
+		}
+	}
+}
+
+/**
  * @brief Whether the light reaches an open tile (e.g. floor tile) next to this wall tile.
  *
  * A wall tile still has to be lit on the side the light hits, even though its own test says
@@ -747,7 +762,7 @@ void MarkVisibleWallFaces(Point lightTile)
 	constexpr int Reach = NumLightRadiuses;
 	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
 		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
-			if (TileHasAny({ x, y }, TileProperties::BlockLight) && !renderVisibility[x][y])
+			if ((TileHasAny({ x, y }, TileProperties::BlockLight) || spriteBlocksLight[x][y]) && !renderVisibility[x][y])
 				renderVisibility[x][y] = HasVisibleFloorAround({ x, y });
 		}
 	}
@@ -775,6 +790,7 @@ void UpdateRenderLights()
 	lightmapShadows.tileVisible = renderVisibility;
 
 	std::memset(renderVisibility, 0, sizeof(renderVisibility));
+	MarkLightBlockingSprites(light.position.tile);
 	MarkLightVisibility(light.position.tile);
 	MarkVisibleWallFaces(light.position.tile);
 }
