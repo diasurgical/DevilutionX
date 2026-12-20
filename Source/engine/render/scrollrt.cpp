@@ -704,10 +704,14 @@ bool UsePerPixelShadows()
 bool renderVisibility[MAXDUNX][MAXDUNY];
 LightmapShadows lightmapShadows;
 
-// Tiles the hero's light reaches, for the per-pixel shadow pass: the lightmap shadows whole
-// tiles outside this mask and tests the edge tiles per pixel. Walls are the only limit; the
-// falloff already fades the light out, and a radius would cut in whole-tile steps. DoVision's
-// 23-ray fan also misses tiles at this radius, which would show as dark tiles.
+/**
+ * @brief Marks the tiles the hero's light reaches, for the per-pixel shadow pass: the lightmap
+ * shadows whole tiles outside this mask and tests the edge tiles per pixel.
+ *
+ * Walls are the only limit; the falloff already fades the light out, and a radius would cut in
+ * whole-tile steps. DoVision's 23-ray fan also misses tiles at this radius, which would show as
+ * dark tiles.
+ */
 void MarkLightVisibility(Point lightTile)
 {
 	constexpr int Reach = NumLightRadiuses;
@@ -717,9 +721,12 @@ void MarkLightVisibility(Point lightTile)
 	}
 }
 
-// Whether the light reaches an open tile (e.g. floor tile) next to this wall tile: a wall
-// tile still has to be lit on the side the light hits, even though its own test says
-// "in shadow".
+/**
+ * @brief Whether the light reaches an open tile (e.g. floor tile) next to this wall tile.
+ *
+ * A wall tile still has to be lit on the side the light hits, even though its own test says
+ * "in shadow".
+ */
 bool HasVisibleFloorAround(Point tile)
 {
 	for (int deltaX = -1; deltaX <= 1; deltaX++) {
@@ -732,7 +739,9 @@ bool HasVisibleFloorAround(Point tile)
 	return false;
 }
 
-// A wall tile's centre is inside the wall: its face takes the light of the floor in front of it.
+/**
+ * @brief A wall tile's centre is inside the wall: its face takes the light of the floor in front of it.
+ */
 void MarkVisibleWallFaces(Point lightTile)
 {
 	constexpr int Reach = NumLightRadiuses;
@@ -744,9 +753,11 @@ void MarkVisibleWallFaces(Point lightTile)
 	}
 }
 
-// Prepares the lighting the frame is drawn with: the light level of every tile (tiles the hero
-// cannot see are dark), and with per-pixel shadows the hero's light position, radius and reach,
-// which the lightmap uses to cast his shadow from the right spot.
+/**
+ * @brief Prepares the lighting the frame is drawn with: the light level of every tile (tiles the
+ * hero cannot see are dark) and, with per-pixel shadows, the hero's light position, radius and
+ * reach, which the lightmap uses to cast his shadow from the right spot.
+ */
 void UpdateRenderLights()
 {
 	const bool perPixelShadows = UsePerPixelShadows();
