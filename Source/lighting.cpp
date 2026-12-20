@@ -108,7 +108,7 @@ void MarkLightReaches(Point position, uint8_t radius, bool occluded)
 		std::memset(&lightReaches[x][top], occluded ? 0 : 1, bottom - top + 1);
 	}
 	if (!occluded)
-		return;
+		return; // The hero's light: its shadow comes from the per-pixel lightmap shadow instead.
 	DoVision(position, radius, [](Point point) { lightReaches[point.x][point.y] = true; }, [](Point) {}, [](Point point) { return TileAllowsLight(point); }, [](Point point) { return InDungeonBounds(point); });
 }
 
