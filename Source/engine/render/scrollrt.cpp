@@ -744,6 +744,9 @@ void MarkVisibleWallFaces(Point lightTile)
 	}
 }
 
+// Prepares the lighting the frame is drawn with: the light level of every tile (tiles the hero
+// cannot see are dark), and with per-pixel shadows the hero's light position, radius and reach,
+// which the lightmap uses to cast his shadow from the right spot.
 void UpdateRenderLights()
 {
 	const bool perPixelShadows = UsePerPixelShadows();
