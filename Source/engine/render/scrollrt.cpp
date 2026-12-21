@@ -799,6 +799,9 @@ void MarkSpriteShadows(Point lightTile)
 		const Monster &monster = Monsters[ActiveMonsters[i]];
 		if (!monster.animInfo.sprites)
 			continue;
+		// A hidden monster is not drawn, so its outline must not give it away either.
+		if ((monster.flags & MFLAG_HIDDEN) != 0)
+			continue;
 		const Point tile = monster.position.tile;
 		if (std::abs(tile.x - lightTile.x) > Reach || std::abs(tile.y - lightTile.y) > Reach)
 			continue;
