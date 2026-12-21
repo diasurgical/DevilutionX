@@ -319,8 +319,12 @@ void OptionEntryBoolean::SaveToIni(std::string_view category) const
 {
 	ini->set(category, key, value);
 }
-// Line of sight lighting needs per-pixel lighting, sprite shadows need both: they are not offered
-// while what they depend on is off.
+/**
+ * @brief Hides the lighting options whose parent option is off.
+ *
+ * Line of sight lighting needs per-pixel lighting, sprite shadows need both, and the sprite shadow
+ * tuning options need sprite shadows.
+ */
 void UpdateLightingOptionVisibility()
 {
 	const bool perPixel = *GetOptions().Graphics.perPixelLighting;

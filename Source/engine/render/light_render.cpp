@@ -526,8 +526,12 @@ void MarkEdgeRun(uint8_t *maskRow, int begin, int end, int y, Point tile, const 
 	}
 }
 
-// Projects the outline of a sprite from the light onto the floor: a pixel z above the floor is
-// cast to the light's ground position scaled by how high the light is above the pixel.
+/**
+ * @brief Projects a sprite's outline onto the floor from the light.
+ *
+ * A pixel z above the floor is cast to the light's ground position scaled by how high the light is
+ * above the pixel, so the outline stretches away from the light and grows as it gets closer.
+ */
 void AddSpriteShadows(uint8_t *mask, uint16_t pitch, int height, const LightmapShadows &shadows,
     Point tileOrigin, Point bufferOrigin)
 {
@@ -637,8 +641,12 @@ int ShadowKeptLevel(const LightmapShadows &shadows, int distanceSquared, int rea
 	return ShadowedLevel(LightFalloffs[shadows.lightRadius][static_cast<int>(std::sqrt(distanceSquared) / 4)], bounce);
 }
 
-// Spreads every set pixel of the mask over a square of this radius: a sprite outline is thin, and
-// projected thin lines read as separate rays, so the shadow is drawn a little wider.
+/**
+ * @brief Spreads every set pixel of the mask over a square of this radius.
+ *
+ * A sprite outline is thin, and projected thin lines read as separate rays, so the shadow is drawn
+ * a little wider.
+ */
 void DilateShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, int radius)
 {
 	const std::vector<uint8_t> source = mask;
