@@ -128,6 +128,11 @@ local events = {
   OnPlayerGainExperience = CreateEvent(),
   __doc_OnPlayerGainExperience = "Called when Player gains experience.",
 
+  ---Called when a player dies, before items and gold are dropped. Arguments: player, deathReason (0 = monster or trap, 1 = player, 2 = unknown).
+  ---Return true to cancel the drops (the player keeps everything). In multiplayer every participant must run the same handler.
+  OnPlayerDeath = CreateCancellableEvent(),
+  __doc_OnPlayerDeath = "Called when a player dies, before items and gold are dropped. Arguments: player, deathReason (0 = monster or trap, 1 = player, 2 = unknown). Return true to cancel the drops (the player keeps everything).",
+
   ---Called when the local player uses (right-clicks) a usable item from the inventory or belt. Arguments: player, item.
   ---Return true to cancel the default use behaviour (the item is then not consumed).
   OnItemUse = CreateCancellableEvent(),

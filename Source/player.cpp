@@ -2646,7 +2646,8 @@ void StartPlayerKill(Player &player, DeathReason deathReason)
 		gamemenu_off();
 	}
 
-	const bool dropGold = !gbIsMultiplayer || !(player.isOnLevel(16) || player.isOnArenaLevel());
+	const bool keepItemsOnDeath = lua::OnPlayerDeath(&player, static_cast<int>(deathReason));
+	const bool dropGold = !keepItemsOnDeath && (!gbIsMultiplayer || !(player.isOnLevel(16) || player.isOnArenaLevel()));
 	const bool dropItems = dropGold && deathReason == DeathReason::MonsterOrTrap;
 	const bool dropEar = dropGold && deathReason == DeathReason::Player;
 
@@ -2693,7 +2694,15 @@ void StartPlayerKill(Player &player, DeathReason deathReason)
 			RedrawComponent(PanelDrawComponent::Health);
 
 			if (!player.HoldItem.isEmpty()) {
-				DeadItem(player, std::move(player.HoldItem), { 0, 0 });
+				// The cursor is reset when the town level loads, which would discard a held item,
+				// so a kept item is stowed in the inventory or belt now. It is dropped only if there is no room.
+				const bool keptHeldItem = keepItemsOnDeath
+				    && (player.HoldItem._itype == ItemType::Gold
+				            ? GoldAutoPlace(player, player.HoldItem)
+				            : (AutoPlaceItemInInventory(player, player.HoldItem, true) || AutoPlaceItemInBelt(player, player.HoldItem, true, true)));
+				if (!keptHeldItem) {
+					DeadItem(player, std::move(player.HoldItem), { 0, 0 });
+				}
 				NewCursor(CURSOR_HAND);
 			}
 			if (dropGold) {
