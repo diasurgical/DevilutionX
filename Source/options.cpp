@@ -319,6 +319,21 @@ void OptionEntryBoolean::SaveToIni(std::string_view category) const
 {
 	ini->set(category, key, value);
 }
+// Line of sight lighting needs per-pixel lighting, sprite shadows need both: they are not offered
+// while what they depend on is off.
+void UpdateLightingOptionVisibility()
+{
+	const bool perPixel = *GetOptions().Graphics.perPixelLighting;
+	const bool lineOfSight = *GetOptions().Graphics.lineOfSightLighting;
+	for (const auto &[option, visible] : std::initializer_list<std::pair<OptionEntryBase *, bool>> {
+	         { &GetOptions().Graphics.lineOfSightLighting, perPixel },
+	         { &GetOptions().Graphics.spriteShadows, perPixel && lineOfSight } }) {
+		if (visible)
+			option->flags &= ~OptionEntryFlags::Invisible;
+		else
+			option->flags |= OptionEntryFlags::Invisible;
+	}
+}
 void OptionEntryPerPixelLighting::SetValue(bool value)
 {
 	OptionEntryBoolean::SetValue(value);
@@ -331,15 +346,17 @@ void OptionEntryPerPixelLighting::LoadFromIni(std::string_view category)
 }
 void OptionEntryPerPixelLighting::UpdateDependentOptions() const
 {
-	// Line of sight lighting and sprite shadows only shape the per-pixel lightmap, so they are not
-	// offered without it.
-	for (OptionEntryBase *option : { static_cast<OptionEntryBase *>(&GetOptions().Graphics.lineOfSightLighting),
-	         static_cast<OptionEntryBase *>(&GetOptions().Graphics.spriteShadows) }) {
-		if (**this)
-			option->flags &= ~OptionEntryFlags::Invisible;
-		else
-			option->flags |= OptionEntryFlags::Invisible;
-	}
+	UpdateLightingOptionVisibility();
+}
+void OptionEntryLineOfSightLighting::SetValue(bool value)
+{
+	OptionEntryBoolean::SetValue(value);
+	UpdateLightingOptionVisibility();
+}
+void OptionEntryLineOfSightLighting::LoadFromIni(std::string_view category)
+{
+	OptionEntryBoolean::LoadFromIni(category);
+	UpdateLightingOptionVisibility();
 }
 void OptionEntryBoolean::SetValue(bool newValue)
 {
