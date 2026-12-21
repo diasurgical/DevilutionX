@@ -580,6 +580,8 @@ struct GraphicsOptions : OptionCategoryBase {
 	OptionEntryPerPixelLighting perPixelLighting;
 	/** @brief Walls block light: only the tiles the hero can see are lit. */
 	OptionEntryBoolean lineOfSightLighting;
+	/** @brief Monsters and objects cast shadows from their sprite outline. */
+	OptionEntryBoolean spriteShadows;
 	/** @brief Enable color cycling animations. */
 	OptionEntryBoolean colorCycling;
 	/** @brief Use alternate nest palette. */
