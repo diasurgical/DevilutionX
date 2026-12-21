@@ -727,9 +727,10 @@ void MarkLightVisibility(Point lightTile)
  */
 bool SkipsShadow(const Object &object)
 {
-	// Shortcut: a closed door is part of the wall, so it casts no shadow of its own. Add other
-	// excluded types here as they turn up.
-	return object.isDoor() && object._oVar4 == 0; // DOOR_CLOSED
+	// Shortcut: a closed door is part of the wall and a mushroom patch is flat on the ground, so
+	// neither casts a shadow of its own. Add other excluded types here as they turn up.
+	return (object.isDoor() && object._oVar4 == 0) // DOOR_CLOSED
+	    || object._otype == _object_id::OBJ_MUSHPATCH;
 }
 
 // Pixels and outline of the sprites that cast a shadow this frame.
