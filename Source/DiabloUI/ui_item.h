@@ -260,12 +260,13 @@ private:
 
 class UiEdit : public UiItemBase {
 public:
-	UiEdit(std::string_view hint, char *value, std::size_t maxLength, bool allowEmpty, SDL_Rect rect, UiFlags flags = UiFlags::None)
+	UiEdit(std::string_view hint, char *value, std::size_t maxLength, bool allowEmpty, SDL_Rect rect, UiFlags flags = UiFlags::None, bool masked = false)
 	    : UiItemBase(UiType::Edit, rect, flags)
 	    , m_hint(hint)
 	    , m_value(value)
 	    , m_max_length(maxLength)
 	    , m_allowEmpty(allowEmpty)
+	    , m_masked(masked)
 	{
 	}
 
@@ -275,6 +276,7 @@ public:
 	std::size_t m_max_length;
 	TextInputCursorState m_cursor;
 	bool m_allowEmpty;
+	bool m_masked;
 };
 
 //=============================================================================

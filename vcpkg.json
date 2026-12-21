@@ -29,6 +29,15 @@
 				"sdl2-image"
 			]
 		},
+		"sftp-sync": {
+			"description": "Native SFTP save synchronization",
+			"dependencies": [
+				{
+					"name": "libssh2",
+					"features": [ "openssl" ]
+				}
+			]
+		},
 		"encryption": {
 			"description": "Build libsodium for packet encryption",
 			"dependencies": [

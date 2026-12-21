@@ -10679,3 +10679,323 @@ msgstr ""
 #: Source/utils/format_int.cpp:28 Source/utils/format_int.cpp:64
 msgid ","
 msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Save synchronization"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Save synchronization successful."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Save sets are identical."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Save changes are pending."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Save conflict. Neither version was overwritten."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Save synchronization cancelled."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Unable to read or write local save synchronization data."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "SFTP connection or transfer failed."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "SSH host key does not match. Connection refused."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "SFTP authentication failed."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Check the SFTP settings and trusted host key."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "SFTP directory locked or not writable."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Server snapshot failed integrity verification."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Save recovery required. See the synchronization documentation."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Save synchronization failed."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Synchronizing saves..."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Not synchronized in this session"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Never"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "SFTP connection successful."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Enable save synchronization"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "SFTP server"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Port"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Username"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Password / key passphrase"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Not set"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Set"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "SSH private key file"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Server directory"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Trusted host key (SHA-256)"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Automatically download"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Automatically upload"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Test connection"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Synchronize now"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Last successful synchronization"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Synchronization status"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Conflicts stop automatic overwrites."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Invalid SFTP port."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "Credential not saved securely. It is available for this session only."
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "On"
+msgstr ""
+
+#: Source/save_sync/service.cpp Source/save_sync/settings_ui.cpp
+msgid "No trusted SSH host key. Test the connection to set it up."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "SSH host key retrieved."
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Trust server host key?"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "First connection: the server's identity is not verified. An attacker could impersonate it. Compare the fingerprint with a trusted source, or accept this risk."
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Trust this host key"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Retrieve server host key"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Host key saved. Enter your password and test the connection."
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Invalid SSH host key fingerprint."
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Show trusted host key"
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Saves synchronized. Server backup cleanup could not be completed."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Saves synchronized, but the SFTP lock could not be released."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "SFTP lock could not be released. Check the sync-lock directory on the server."
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Save conflict"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Local: last modified"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Server: snapshot time"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Choose the entire save set, including the shared stash. Both sets are backed up first. Files absent from the chosen set will no longer be active."
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Keep local version"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Use server version"
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Time unknown"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Synchronization locked"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Game closed unexpectedly, or another device is syncing. Only release if DevilutionX is closed on all other devices."
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Retry synchronization"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Release lock"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Server generations to keep"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Unlimited"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Generations (0 = unlimited)"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Enter 2 to 100 generations, or 0 to keep all."
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Older server backups will be removed after successful synchronization."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Connecting to SFTP server..."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Testing SFTP connection..."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Checking for save updates..."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Downloading saves..."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Uploading saves..."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Verifying save data..."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Cleaning up server backups..."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Recovering sync lock..."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Finishing synchronization..."
+msgstr ""
+
+#: Source/save_sync/service.cpp
+msgid "Cancelling synchronization..."
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "No server saves found"
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Upload all local saves, including the shared stash? Only continue on the device with your latest saves."
+msgstr ""
+
+#: Source/save_sync/settings_ui.cpp
+msgid "Upload local saves"
+msgstr ""

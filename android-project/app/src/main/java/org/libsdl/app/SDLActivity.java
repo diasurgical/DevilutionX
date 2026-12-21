@@ -59,6 +59,8 @@ import java.util.Locale;
 */
 public class SDLActivity extends Activity implements View.OnSystemUiVisibilityChangeListener {
     private static final String TAG = "SDL";
+    // Set only while DevilutionX is editing an SFTP credential.
+    public static volatile boolean secureTextInput = false;
     private static final int SDL_MAJOR_VERSION = 2;
     private static final int SDL_MINOR_VERSION = 32;
     private static final int SDL_MICRO_VERSION = 8;
@@ -1945,6 +1947,12 @@ class DummyEdit extends View implements View.OnKeyListener {
                              InputType.TYPE_TEXT_FLAG_MULTI_LINE;
         outAttrs.imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI |
                               EditorInfo.IME_FLAG_NO_FULLSCREEN /* API 11 */;
+        if (SDLActivity.secureTextInput) {
+            outAttrs.inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD |
+                                 InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+            if (Build.VERSION.SDK_INT >= 26)
+                outAttrs.imeOptions |= EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
+        }
 
         return ic;
     }

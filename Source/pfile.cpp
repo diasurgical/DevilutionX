@@ -32,6 +32,7 @@
 #include "mpq/mpq_common.hpp"
 #include "pack.h"
 #include "qol/stash.h"
+#include "save_sync/service.hpp"
 #include "tables/playerdat.hpp"
 #include "utils/endian_read.hpp"
 #include "utils/endian_swap.hpp"
@@ -764,20 +765,28 @@ bool pfile_ui_save_create(_uiheroinfo *heroinfo)
 
 	giNumberOfLevels = gbIsHellfire ? 25 : 17;
 
-	SaveWriter saveWriter = GetSaveWriter(saveNum, /*carryForward=*/false);
-	saveWriter.RemoveHashEntries(GetFileName);
-	CopyUtf8(hero_names[saveNum], heroinfo->name, sizeof(hero_names[saveNum]));
+#ifdef DEVILUTIONX_SFTP_SYNC
+	const auto syncErrors = SaveWriter::ErrorCount();
+#endif
+	{
+		SaveWriter saveWriter = GetSaveWriter(saveNum, /*carryForward=*/false);
+		saveWriter.RemoveHashEntries(GetFileName);
+		CopyUtf8(hero_names[saveNum], heroinfo->name, sizeof(hero_names[saveNum]));
 
-	Player &player = Players[0];
-	CreatePlayer(player, heroinfo->heroclass);
-	CopyUtf8(player._pName, heroinfo->name, PlayerNameLength);
-	PackPlayer(pkplr, player);
-	EncodeHero(saveWriter, &pkplr);
-	Game2UiPlayer(player, heroinfo, false);
-	if (!gbVanilla) {
-		SaveHotkeys(saveWriter, player);
-		SaveHeroItems(saveWriter, player);
+		Player &player = Players[0];
+		CreatePlayer(player, heroinfo->heroclass);
+		CopyUtf8(player._pName, heroinfo->name, PlayerNameLength);
+		PackPlayer(pkplr, player);
+		EncodeHero(saveWriter, &pkplr);
+		Game2UiPlayer(player, heroinfo, false);
+		if (!gbVanilla) {
+			SaveHotkeys(saveWriter, player);
+			SaveHeroItems(saveWriter, player);
+		}
 	}
+#ifdef DEVILUTIONX_SFTP_SYNC
+	save_sync::OnSaveCompleted(syncErrors);
+#endif
 
 	return true;
 }
@@ -836,6 +845,9 @@ void pfile_remove_temp_files()
 
 void pfile_update(bool forceSave)
 {
+#ifdef DEVILUTIONX_SFTP_SYNC
+	save_sync::Poll();
+#endif
 	static Uint32 prevTick;
 
 	if (!gbIsMultiplayer)
@@ -846,8 +858,14 @@ void pfile_update(bool forceSave)
 		return;
 
 	prevTick = tick;
+#ifdef DEVILUTIONX_SFTP_SYNC
+	const auto syncErrors = SaveWriter::ErrorCount();
+#endif
 	pfile_write_hero();
 	sfile_write_stash();
+#ifdef DEVILUTIONX_SFTP_SYNC
+	save_sync::OnSaveCompleted(syncErrors);
+#endif
 }
 
 } // namespace devilution

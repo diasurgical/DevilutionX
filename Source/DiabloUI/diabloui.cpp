@@ -984,7 +984,8 @@ void Render(const UiEdit &uiEdit)
 	const Rectangle rect = MakeRectangle(uiEdit.m_rect).inset({ 43, 1 });
 
 	const Surface &out = Surface(DiabloUiSurface());
-	DrawString(out, uiEdit.m_value, rect,
+	const std::string masked = uiEdit.m_masked ? std::string(std::string_view(uiEdit.m_value).size(), '*') : std::string();
+	DrawString(out, uiEdit.m_masked ? masked.c_str() : uiEdit.m_value, rect,
 	    {
 	        .flags = uiEdit.GetFlags(),
 	        .cursorPosition = static_cast<int>(uiEdit.m_cursor.position),
