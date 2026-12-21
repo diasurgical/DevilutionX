@@ -22,7 +22,6 @@
 namespace devilution {
 
 // Height of the sprite on each tile, in quarter tiles. Filled in before the shadow pass.
-uint8_t spriteHeight[MAXDUNX][MAXDUNY];
 
 namespace {
 
@@ -829,10 +828,6 @@ bool IsLightShadowed(Point from, Point to)
 		if (tile == target)
 			return false;
 		if (TileBlocksLight(tile))
-			return true;
-		// A low sprite only blocks a ray that passes it below the sprite's height.
-		const int height = spriteHeight[tile.x][tile.y];
-		if (height != 0 && height * samples > LightHeight * (samples - i))
 			return true;
 		previous = tile;
 	}

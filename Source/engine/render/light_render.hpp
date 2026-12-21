@@ -39,9 +39,6 @@ struct LightmapShadows {
 	std::span<const SpriteShadow> sprites;
 };
 
-/** @brief Height of the sprite on each tile, in quarter tiles. Filled in before the shadow pass. */
-extern uint8_t spriteHeight[MAXDUNX][MAXDUNY];
-
 /**
  * @brief Whether a wall blocks the straight line between two positions.
  *

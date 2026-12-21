@@ -722,6 +722,15 @@ void MarkLightVisibility(Point lightTile)
 	}
 }
 
+/**
+ * @brief Whether the object's sprite casts a shadow: barrels, chests and sarcophagi.
+ */
+bool CastsShadow(const Object &object)
+{
+	return !object.IsBroken()
+	    && (object.IsBarrel() || object.IsChest() || IsAnyOf(object._otype, _object_id::OBJ_SARC, _object_id::OBJ_L5SARC));
+}
+
 // Pixels and outline of the sprites that cast a shadow this frame.
 std::vector<uint8_t> shadowSpritePixels;
 std::vector<SpriteShadow> shadowSprites;
@@ -759,7 +768,7 @@ size_t DecodeSpriteShadow(const ClxSprite &sprite)
 }
 
 /**
- * @brief Collects the skeletons whose sprite casts its outline on the floor.
+ * @brief Collects the objects and skeletons whose sprite casts its outline on the floor.
  */
 void MarkSpriteShadows(Point lightTile)
 {
@@ -773,6 +782,18 @@ void MarkSpriteShadows(Point lightTile)
 		size_t offset;
 	};
 	std::vector<Pending> pending;
+	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
+		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
+			const Object *object = FindObjectAtPosition({ x, y });
+			if (object == nullptr || !CastsShadow(*object))
+				continue;
+			const ClxSprite sprite = object->currentSprite();
+			const Displacement offset = object->getRenderingOffset(sprite, { x, y });
+			const Point base { x * 32 + (2 * offset.deltaY + offset.deltaX) / 2, y * 32 + (2 * offset.deltaY - offset.deltaX) / 2 };
+			const size_t shadowOffset = DecodeSpriteShadow(sprite);
+			pending.push_back({ base, sprite.width(), sprite.height(), shadowOffset });
+		}
+	}
 	for (size_t i = 0; i < ActiveMonsterCount; i++) {
 		const Monster &monster = Monsters[ActiveMonsters[i]];
 		if (!IsSkel(monster.type().type) || !monster.animInfo.sprites)
@@ -793,31 +814,6 @@ void MarkSpriteShadows(Point lightTile)
 	const uint8_t *pixels = shadowSpritePixels.data();
 	for (const Pending &entry : pending)
 		shadowSprites.push_back(SpriteShadow { entry.base, entry.width, entry.height, pixels + entry.offset });
-}
-
-/**
- * @brief Whether the object's sprite casts a shadow: barrels, chests and sarcophagi.
- */
-bool CastsShadow(const Object &object)
-{
-	return !object.IsBroken()
-	    && (object.IsBarrel() || object.IsChest() || IsAnyOf(object._otype, _object_id::OBJ_SARC, _object_id::OBJ_L5SARC));
-}
-
-/**
- * @brief Marks the height of the objects that cast a shadow.
- */
-void MarkLightBlockingSprites(Point lightTile)
-{
-	constexpr int Reach = NumLightRadiuses;
-	std::memset(spriteHeight, 0, sizeof(spriteHeight));
-	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
-		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
-			const Object *object = FindObjectAtPosition({ x, y });
-			if (object != nullptr && CastsShadow(*object))
-				spriteHeight[x][y] = static_cast<uint8_t>(object->currentSprite().height() / 8);
-		}
-	}
 }
 
 /**
@@ -874,7 +870,6 @@ void UpdateRenderLights()
 	lightmapShadows.tileVisible = renderVisibility;
 
 	std::memset(renderVisibility, 0, sizeof(renderVisibility));
-	MarkLightBlockingSprites(light.position.tile);
 	MarkLightVisibility(light.position.tile);
 	MarkVisibleWallFaces(light.position.tile);
 	MarkSpriteShadows(light.position.tile);
