@@ -722,6 +722,16 @@ void MarkLightVisibility(Point lightTile)
 	}
 }
 
+/**
+ * @brief Whether an object is left out of the sprite shadows.
+ */
+bool SkipsShadow(const Object &object)
+{
+	// Shortcut: a closed door is part of the wall, so it casts no shadow of its own. Add other
+	// excluded types here as they turn up.
+	return object.isDoor() && object._oVar4 == 0; // DOOR_CLOSED
+}
+
 // Pixels and outline of the sprites that cast a shadow this frame.
 std::vector<uint8_t> shadowSpritePixels;
 std::vector<SpriteShadow> shadowSprites;
@@ -776,7 +786,7 @@ void MarkSpriteShadows(Point lightTile)
 	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
 		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
 			const Object *object = FindObjectAtPosition({ x, y });
-			if (object == nullptr)
+			if (object == nullptr || SkipsShadow(*object))
 				continue;
 			const ClxSprite sprite = object->currentSprite();
 			const Displacement offset = object->getRenderingOffset(sprite, { x, y });
