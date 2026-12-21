@@ -873,6 +873,10 @@ void UpdateRenderLights()
 	std::memset(renderVisibility, 0, sizeof(renderVisibility));
 	MarkLightVisibility(light.position.tile);
 	MarkVisibleWallFaces(light.position.tile);
+	lightmapShadows.lightHeight = *GetOptions().Graphics.lightHeight;
+	lightmapShadows.spriteBlur = *GetOptions().Graphics.spriteBlur;
+	lightmapShadows.spriteWiden = *GetOptions().Graphics.spriteWiden;
+	lightmapShadows.spriteBounce = *GetOptions().Graphics.spriteBounce;
 	if (*GetOptions().Graphics.spriteShadows) {
 		MarkSpriteShadows(light.position.tile);
 		lightmapShadows.sprites = shadowSprites;

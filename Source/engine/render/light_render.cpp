@@ -40,13 +40,9 @@ bool TileBlocksLight(Point tile)
 	return TileHasAny(tile, TileProperties::BlockLight);
 }
 
-// Height of the hero's light above the floor, in quarter tiles.
-constexpr int LightHeight = 16;
-
 // Percent of the brightness a shadow keeps: walls bounce part of the light back, sprite shadows
-// are deeper.
+// are deeper (see the Sprite Shadow Bounce option).
 constexpr int WallBounce = 35;
-constexpr int SpriteBounce = 15;
 
 /**
  * @brief The light a shadowed spot keeps.
@@ -535,7 +531,7 @@ void MarkEdgeRun(uint8_t *maskRow, int begin, int end, int y, Point tile, const 
 void AddSpriteShadows(uint8_t *mask, uint16_t pitch, int height, const LightmapShadows &shadows,
     Point tileOrigin, Point bufferOrigin)
 {
-	constexpr int LightHeightInPixels = LightHeight * 8; // quarter tiles to screen pixels
+	const int lightHeightInPixels = std::max(1, shadows.lightHeight) * 8; // quarter tiles to screen pixels
 	for (const SpriteShadow &sprite : shadows.sprites) {
 		for (int i = 0; i < sprite.width * sprite.height; i++) {
 			const int z = i / sprite.width; // rows are stored bottom row first
@@ -545,7 +541,7 @@ void AddSpriteShadows(uint8_t *mask, uint16_t pitch, int height, const LightmapS
 			const int offset = column - sprite.width / 2;
 			const int groundX = sprite.base.x + offset / 2;
 			const int groundY = sprite.base.y - offset / 2;
-			const double scale = static_cast<double>(LightHeightInPixels) / std::max(LightHeightInPixels - z, 1);
+			const double scale = static_cast<double>(lightHeightInPixels) / std::max(lightHeightInPixels - z, 1);
 			const int shadowX = shadows.lightPosition.x + static_cast<int>((groundX - shadows.lightPosition.x) * scale);
 			const int shadowY = shadows.lightPosition.y + static_cast<int>((groundY - shadows.lightPosition.y) * scale);
 			const int u = shadowX - tileOrigin.x * 32;
@@ -739,13 +735,13 @@ void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapS
 	if (!shadows.sprites.empty()) {
 		// A sprite shadow is the sprite's own outline: blurring it would wash out thin shapes, so it
 		// is widened instead, keeping the full darkness.
-		constexpr int SpriteWiden = 2;
+		const int spriteWiden = shadows.spriteWiden;
+		const int spriteBlur = shadows.spriteBlur;
 		spriteMask.assign(static_cast<size_t>(pitch) * height, 0);
 		AddSpriteShadows(spriteMask.data(), pitch, height, shadows, tileOrigin, bufferOrigin);
-		DilateShadowMask(spriteMask, pitch, height, SpriteWiden);
-		constexpr int SpriteBlur = 4;
-		BlurShadowRows(spriteShare, spriteMask, pitch, height, SpriteBlur);
-		ApplyShadowShare(lightmap, pitch, height, spriteShare, shadows, tileOrigin, bufferOrigin, SpriteBounce, SpriteBlur, false);
+		DilateShadowMask(spriteMask, pitch, height, std::max(0, spriteWiden));
+		BlurShadowRows(spriteShare, spriteMask, pitch, height, std::max(0, spriteBlur));
+		ApplyShadowShare(lightmap, pitch, height, spriteShare, shadows, tileOrigin, bufferOrigin, shadows.spriteBounce, std::max(0, spriteBlur), false);
 	}
 }
 void BuildLightmap(Point tilePosition, Point targetBufferPosition, uint16_t viewportWidth, uint16_t viewportHeight,
