@@ -606,22 +606,21 @@ void BuildShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, con
 // Spreads the mask over its neighbouring pixels along each row, so a shadow edge is a gradient
 // and not a cut: the result is each pixel's share of the shadow, 0 (none) to 255 (full). The rows
 // above and below the buffer are kept as zeros, so the vertical blur needs no bounds check.
-void BlurShadowRows(std::vector<uint8_t> &share, const std::vector<uint8_t> &mask, uint16_t pitch, int height)
+void BlurShadowRows(std::vector<uint8_t> &share, const std::vector<uint8_t> &mask, uint16_t pitch, int height, int blur)
 {
-	constexpr int Blur = 4; // Pixels the shadow edge is spread over.
-	share.assign(static_cast<size_t>(pitch) * (height + (2 * Blur) + 1), 0);
+	share.assign(static_cast<size_t>(pitch) * (height + (2 * blur) + 1), 0);
 	for (int y = 0; y < height; y++) {
 		const uint8_t *maskRow = mask.data() + static_cast<size_t>(y) * pitch;
-		uint8_t *shareRow = share.data() + static_cast<size_t>(y + Blur) * pitch;
+		uint8_t *shareRow = share.data() + static_cast<size_t>(y + blur) * pitch;
 		int window = 0;
-		for (int x = 0; x <= Blur && x < pitch; x++)
+		for (int x = 0; x <= blur && x < pitch; x++)
 			window += maskRow[x];
 		for (int x = 0; x < pitch; x++) {
-			shareRow[x] = static_cast<uint8_t>(window * 255 / (2 * Blur + 1));
-			if (x + 1 + Blur < pitch)
-				window += maskRow[x + 1 + Blur];
-			if (x - Blur >= 0)
-				window -= maskRow[x - Blur];
+			shareRow[x] = static_cast<uint8_t>(window * 255 / (2 * blur + 1));
+			if (x + 1 + blur < pitch)
+				window += maskRow[x + 1 + blur];
+			if (x - blur >= 0)
+				window -= maskRow[x - blur];
 		}
 	}
 }
@@ -646,13 +645,12 @@ int ShadowKeptLevel(const LightmapShadows &shadows, int distanceSquared, int rea
 // the window of rows around a pixel, kept as a running sum per column and applied as the rows go
 // by. A shadowed pixel keeps part of the brightness the player's light gives it there.
 void ApplyShadowShare(uint8_t *lightmap, uint16_t pitch, int height, const std::vector<uint8_t> &rows,
-    const LightmapShadows &shadows, Point tileOrigin, Point bufferOrigin, int bounce, bool ramp)
+    const LightmapShadows &shadows, Point tileOrigin, Point bufferOrigin, int bounce, int blur, bool ramp)
 {
-	constexpr int Blur = 4; // Pixels the shadow edge is spread over.
 	static std::vector<int> columns;
 	columns.assign(pitch, 0);
-	for (int row = 0; row <= Blur; row++) {
-		const uint8_t *rowPixels = rows.data() + static_cast<size_t>(row + Blur) * pitch;
+	for (int row = 0; row <= blur; row++) {
+		const uint8_t *rowPixels = rows.data() + static_cast<size_t>(row + blur) * pitch;
 		for (int x = 0; x < pitch; x++)
 			columns[x] += rowPixels[x];
 	}
@@ -667,10 +665,10 @@ void ApplyShadowShare(uint8_t *lightmap, uint16_t pitch, int height, const std::
 	const int shadowFloor = ShadowedLevel(LightsMax, bounce);
 	for (int y = 0; y < height; y++) {
 		uint8_t *row = lightmap + y * pitch;
-		const uint8_t *added = rows.data() + static_cast<size_t>(y + (2 * Blur) + 1) * pitch;
+		const uint8_t *added = rows.data() + static_cast<size_t>(y + (2 * blur) + 1) * pitch;
 		const uint8_t *removed = rows.data() + static_cast<size_t>(y) * pitch;
 		for (int x = 0; x < pitch; x++) {
-			const int pixelShare = columns[x] / (2 * Blur + 1);
+			const int pixelShare = columns[x] / (2 * blur + 1);
 			columns[x] += added[x];
 			columns[x] -= removed[x];
 			// The ramp only darkens, so a pixel already at the shadow's darkness cannot change.
@@ -711,7 +709,7 @@ void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapS
 	    && cachedHeight == height && std::memcmp(cachedVisible, shadows.tileVisible, sizeof(cachedVisible)) == 0;
 	if (!reuse) {
 		BuildShadowMask(shadowMask, pitch, height, shadows, tileOrigin, bufferOrigin);
-		BlurShadowRows(shadowShare, shadowMask, pitch, height);
+		BlurShadowRows(shadowShare, shadowMask, pitch, height, 4);
 		cachedLight = shadows.lightPosition;
 		cachedTileOrigin = tileOrigin;
 		cachedBufferOrigin = bufferOrigin;
@@ -720,12 +718,14 @@ void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapS
 		std::memcpy(cachedVisible, shadows.tileVisible, sizeof(cachedVisible));
 	}
 
-	ApplyShadowShare(lightmap, pitch, height, shadowShare, shadows, tileOrigin, bufferOrigin, WallBounce, true);
+	ApplyShadowShare(lightmap, pitch, height, shadowShare, shadows, tileOrigin, bufferOrigin, WallBounce, 4, true);
 	if (!shadows.sprites.empty()) {
+		// A sprite shadow is the sprite's own outline: blurring it would wash out thin shapes.
+		constexpr int SpriteBlur = 0;
 		spriteMask.assign(static_cast<size_t>(pitch) * height, 0);
 		AddSpriteShadows(spriteMask.data(), pitch, height, shadows, tileOrigin, bufferOrigin);
-		BlurShadowRows(spriteShare, spriteMask, pitch, height);
-		ApplyShadowShare(lightmap, pitch, height, spriteShare, shadows, tileOrigin, bufferOrigin, SpriteBounce, false);
+		BlurShadowRows(spriteShare, spriteMask, pitch, height, SpriteBlur);
+		ApplyShadowShare(lightmap, pitch, height, spriteShare, shadows, tileOrigin, bufferOrigin, SpriteBounce, SpriteBlur, false);
 	}
 }
 void BuildLightmap(Point tilePosition, Point targetBufferPosition, uint16_t viewportWidth, uint16_t viewportHeight,
