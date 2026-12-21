@@ -221,6 +221,16 @@ public:
 	void LoadFromIni(std::string_view category) override;
 };
 
+/**
+ * @brief Sprite shadows; their tuning options are only offered with them.
+ */
+class OptionEntrySpriteShadows : public OptionEntryBoolean {
+public:
+	using OptionEntryBoolean::OptionEntryBoolean;
+	void SetValue(bool value) override;
+	void LoadFromIni(std::string_view category) override;
+};
+
 class OptionEntryListBase : public OptionEntryBase {
 public:
 	[[nodiscard]] virtual size_t GetListSize() const = 0;
@@ -591,7 +601,15 @@ struct GraphicsOptions : OptionCategoryBase {
 	/** @brief Walls block light: only the tiles the hero can see are lit. */
 	OptionEntryLineOfSightLighting lineOfSightLighting;
 	/** @brief Monsters and objects cast shadows from their sprite outline. */
-	OptionEntryBoolean spriteShadows;
+	OptionEntrySpriteShadows spriteShadows;
+	/** @brief Height of the hero's light above the floor, in quarter tiles. */
+	OptionEntryInt<int> lightHeight;
+	/** @brief Pixels the sprite shadow edge is softened over. */
+	OptionEntryInt<int> spriteBlur;
+	/** @brief Pixels the sprite shadow outline is widened by. */
+	OptionEntryInt<int> spriteWiden;
+	/** @brief Percent of the light a sprite shadow keeps. */
+	OptionEntryInt<int> spriteBounce;
 	/** @brief Enable color cycling animations. */
 	OptionEntryBoolean colorCycling;
 	/** @brief Use alternate nest palette. */

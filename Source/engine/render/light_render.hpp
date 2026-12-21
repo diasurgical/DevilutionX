@@ -37,6 +37,14 @@ struct LightmapShadows {
 	const bool (*tileVisible)[MAXDUNY];
 	/** @brief Sprites whose outline is cast on the floor. */
 	std::span<const SpriteShadow> sprites;
+	/** @brief Height of the light above the floor, in quarter tiles. */
+	int lightHeight = 16;
+	/** @brief Pixels the sprite shadow edge is softened over. */
+	int spriteBlur = 4;
+	/** @brief Pixels the sprite shadow outline is widened by. */
+	int spriteWiden = 2;
+	/** @brief Percent of the light a sprite shadow keeps. */
+	int spriteBounce = 15;
 };
 
 /**
