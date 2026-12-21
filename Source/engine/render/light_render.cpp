@@ -743,7 +743,7 @@ void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapS
 		spriteMask.assign(static_cast<size_t>(pitch) * height, 0);
 		AddSpriteShadows(spriteMask.data(), pitch, height, shadows, tileOrigin, bufferOrigin);
 		DilateShadowMask(spriteMask, pitch, height, SpriteWiden);
-		constexpr int SpriteBlur = 0;
+		constexpr int SpriteBlur = 4;
 		BlurShadowRows(spriteShare, spriteMask, pitch, height, SpriteBlur);
 		ApplyShadowShare(lightmap, pitch, height, spriteShare, shadows, tileOrigin, bufferOrigin, SpriteBounce, SpriteBlur, false);
 	}
