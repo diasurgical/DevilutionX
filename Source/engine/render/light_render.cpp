@@ -48,7 +48,7 @@ constexpr int LightHeight = 16;
  */
 uint8_t ShadowedLevel(uint8_t level)
 {
-	constexpr int Bounce = 35; // Percent of the brightness a shadow keeps.
+	constexpr int Bounce = 15; // Percent of the brightness a shadow keeps.
 	return static_cast<uint8_t>(std::min<int>(LightsMax - 1, LightsMax - (LightsMax - level) * Bounce / 100));
 }
 
@@ -535,13 +535,13 @@ void AddSpriteShadows(uint8_t *mask, uint16_t pitch, int height, const LightmapS
 	for (const SpriteShadow &sprite : shadows.sprites) {
 		for (int i = 0; i < sprite.width * sprite.height; i++) {
 			const int z = i / sprite.width; // rows are stored bottom row first
-			if (sprite.pixels[i] == 0 || z >= LightHeightInPixels)
+			if (sprite.pixels[i] == 0)
 				continue;
 			const int column = i % sprite.width;
 			const int offset = column - sprite.width / 2;
 			const int groundX = sprite.base.x + offset / 2;
 			const int groundY = sprite.base.y - offset / 2;
-			const double scale = static_cast<double>(LightHeightInPixels) / (LightHeightInPixels - z);
+			const double scale = static_cast<double>(LightHeightInPixels) / std::max(LightHeightInPixels - z, 1);
 			const int shadowX = shadows.lightPosition.x + static_cast<int>((groundX - shadows.lightPosition.x) * scale);
 			const int shadowY = shadows.lightPosition.y + static_cast<int>((groundY - shadows.lightPosition.y) * scale);
 			const int u = shadowX - tileOrigin.x * 32;
