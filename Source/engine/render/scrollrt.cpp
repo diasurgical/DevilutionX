@@ -768,7 +768,6 @@ size_t DecodeSpriteShadow(const ClxSprite &sprite)
 	return start;
 }
 
-
 /**
  * @brief Collects the objects and monsters whose sprite casts its outline on the floor.
  */
