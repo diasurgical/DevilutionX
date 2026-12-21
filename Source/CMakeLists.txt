@@ -692,6 +692,10 @@ if(SUPPORTS_MPQ)
     PRIVATE
     libdevilutionx_sdl2_to_1_2_backports
   )
+  if(PSP)
+    # Reopens MPQ files after sleep mode.
+    target_link_dependencies(libdevilutionx_mpq PUBLIC libdevilutionx_psp)
+  endif()
 else()
   add_library(libdevilutionx_mpq INTERFACE)
 endif()

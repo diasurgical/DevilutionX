@@ -9,8 +9,13 @@
 
 #include <mpqfs/mpqfs.h>
 
+#include "mpq/mpq_io_guard.hpp"
 #include "mpq/mpq_sdl_ds.hpp"
 #include "utils/str_cat.hpp"
+
+#ifdef PSP
+#include "platform/psp/power.hpp"
+#endif
 
 namespace devilution {
 
@@ -39,43 +44,85 @@ std::string FormatMpqfsError(mpqfs_error_code code)
 
 } // namespace
 
-MpqArchive::MpqArchive(std::string path, mpqfs_archive_t *archive)
+MpqArchive::MpqArchive(std::string path, mpqfs_archive_t *archive, std::FILE *file)
     : path_(std::move(path))
     , archive_(archive)
+    , file_(file)
 {
 }
 
 MpqArchive::MpqArchive(MpqArchive &&other) noexcept
     : path_(std::move(other.path_))
     , archive_(other.archive_)
+    , file_(other.file_)
 {
 	other.archive_ = nullptr;
+	other.file_ = nullptr;
 }
 
 MpqArchive &MpqArchive::operator=(MpqArchive &&other) noexcept
 {
 	if (this != &other) {
-		mpqfs_close(archive_);
+		Close();
 		path_ = std::move(other.path_);
 		archive_ = other.archive_;
+		file_ = other.file_;
 		other.archive_ = nullptr;
+		other.file_ = nullptr;
 	}
 	return *this;
 }
 
 MpqArchive::~MpqArchive()
 {
+	Close();
+}
+
+void MpqArchive::Close()
+{
+	// Does not close `file_`: mpqfs only closes files that it opened.
 	mpqfs_close(archive_);
+	archive_ = nullptr;
+	if (file_ != nullptr) {
+#ifdef PSP
+		// A file that could not be reopened after sleep has already been released.
+		if (psp::UnregisterReopenableFile(file_))
+#endif
+			std::fclose(file_);
+		file_ = nullptr;
+	}
 }
 
 std::expected<MpqArchive, std::string> MpqArchive::Open(const char *path)
 {
+#ifdef PSP
+	// Open the file ourselves so that it can be reopened in place after sleep mode.
+	mpqfs_archive_t *handle = nullptr;
+	std::FILE *file = nullptr;
+	const mpqfs_error_code code = RunMpqIo([&]() {
+		file = std::fopen(path, "rb");
+		if (file == nullptr)
+			return MPQFS_ERR_IO;
+		// On failure, mpqfs closes the file.
+		const mpqfs_error_code rc = mpqfs_open_fp(file, &handle);
+		// Registered before the read gate is released so that a file opened
+		// just before the PSP sleeps is still reopened when it wakes.
+		if (rc == MPQFS_OK)
+			psp::RegisterReopenableFile(file, path);
+		return rc;
+	});
+	if (code != MPQFS_OK) {
+		return std::unexpected(FormatMpqfsError(code));
+	}
+	return MpqArchive(path, handle, file);
+#else
 	mpqfs_archive_t *handle = nullptr;
 	const mpqfs_error_code code = mpqfs_open(path, &handle);
 	if (code != MPQFS_OK) {
 		return std::unexpected(FormatMpqfsError(code));
 	}
 	return MpqArchive(path, handle);
+#endif
 }
 
 std::expected<MpqArchive, std::string> MpqArchive::OpenWithSDL(const char *path)
@@ -96,12 +143,17 @@ std::expected<MpqArchive, std::string> MpqArchive::OpenWithSDL(const char *path)
 
 std::expected<MpqArchive, std::string> MpqArchive::Clone()
 {
+#ifdef PSP
+	// mpqfs_clone would open a file that we cannot reopen after sleep mode.
+	return Open(path_.c_str());
+#else
 	mpqfs_archive_t *clone = nullptr;
 	const mpqfs_error_code code = mpqfs_clone(archive_, &clone);
 	if (code != MPQFS_OK) {
 		return std::unexpected(FormatMpqfsError(code));
 	}
 	return MpqArchive(path_, clone);
+#endif
 }
 
 bool MpqArchive::HasFile(std::string_view filename) const
@@ -163,7 +215,9 @@ std::unique_ptr<std::byte[]> MpqArchive::ReadFile(
 
 	auto result = std::make_unique<std::byte[]>(size);
 	size_t bytesRead = 0;
-	code = mpqfs_read_file_into(archive_, buf, result.get(), size, &bytesRead);
+	code = RunMpqIo([&]() {
+		return mpqfs_read_file_into(archive_, buf, result.get(), size, &bytesRead);
+	});
 	if (code != MPQFS_OK) {
 		error = static_cast<int32_t>(code);
 		return nullptr;

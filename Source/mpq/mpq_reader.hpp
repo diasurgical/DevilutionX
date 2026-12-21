@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <expected>
 #include <memory>
 #include <string>
@@ -42,10 +43,16 @@ public:
 	mpqfs_archive_t *handle() const { return archive_; }
 
 private:
-	MpqArchive(std::string path, mpqfs_archive_t *archive);
+	MpqArchive(std::string path, mpqfs_archive_t *archive, std::FILE *file = nullptr);
+
+	void Close();
 
 	std::string path_;
 	mpqfs_archive_t *archive_ = nullptr;
+
+	// The archive's file, if opened by us rather than by mpqfs.
+	// On PSP, this lets the file be reopened in place after sleep mode.
+	std::FILE *file_ = nullptr;
 };
 
 } // namespace devilution
