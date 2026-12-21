@@ -748,6 +748,19 @@ void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapS
 		spriteMask.assign(static_cast<size_t>(pitch) * height, 0);
 		AddSpriteShadows(spriteMask.data(), pitch, height, shadows, tileOrigin, bufferOrigin);
 		DilateShadowMask(spriteMask, pitch, height, std::max(0, spriteWiden));
+		// A sprite shadow lies on the floor. On a wall tile it would be bled up the whole wall
+		// face, so it stops at the wall instead.
+		for (int y = 0; y < height; y++) {
+			const int rowOffset = 2 * (y - bufferOrigin.y);
+			for (int x = 0; x < pitch; x++) {
+				if (spriteMask[static_cast<size_t>(y) * pitch + x] == 0)
+					continue;
+				const int i = TileIndex(rowOffset + x - bufferOrigin.x);
+				const int j = TileIndex(rowOffset - x + bufferOrigin.x);
+				if (TileBlocksLight({ tileOrigin.x + i, tileOrigin.y + j }))
+					spriteMask[static_cast<size_t>(y) * pitch + x] = 0;
+			}
+		}
 		BlurShadowRows(spriteShare, spriteMask, pitch, height, std::max(0, spriteBlur));
 		ApplyShadowShare(lightmap, pitch, height, spriteShare, shadows, tileOrigin, bufferOrigin, shadows.spriteBounce, std::max(0, spriteBlur), false);
 	}
