@@ -1690,6 +1690,39 @@ std::forward_list<ModOptions::ModEntry> &ModOptions::GetModEntries()
 }
 
 namespace {
+// Metadata for the mods shipped inside the assets (`assets/lua/mods/`), which have no
+// `manifest.ini`. The strings are marked for translation and translated when displayed.
+ModManifest BuiltinModManifest(std::string_view name)
+{
+	ModManifest manifest;
+	if (name == "hf") {
+		// Mirrors `mods/hf/manifest.ini`, so that gettext extracts these strings.
+		manifest.name = N_("Hellfire");
+		manifest.description = N_("Enables the Diablo: Hellfire expansion (new dungeons, quests, monsters, items, and the Monk class).");
+	} else if (name == "clock") {
+		manifest.name = N_("Clock");
+		manifest.description = N_("Displays the current time in the top-right corner of the screen.");
+	} else if (name == "adria_refills_mana") {
+		manifest.name = N_("Adria Refills Mana");
+		manifest.description = N_("Visiting Adria's shop fully restores your mana.");
+	} else if (name == "Floating Numbers - Damage") {
+		manifest.name = N_("Floating Numbers - Damage");
+		manifest.description = N_("Shows floating numbers for the damage dealt to monsters and the damage you take.");
+	} else if (name == "Floating Numbers - XP") {
+		manifest.name = N_("Floating Numbers - XP");
+		manifest.description = N_("Shows a floating number for the experience points you gain.");
+	}
+	return manifest;
+}
+
+ModManifest ReadManifestOrBuiltin(std::string_view name)
+{
+	ModManifest manifest = ReadModManifestByName(name);
+	if (manifest.name.empty() && manifest.description.empty())
+		return BuiltinModManifest(name);
+	return manifest;
+}
+
 // The description shown in the mod settings panel. Prefer the manifest's own description;
 // otherwise synthesise one from whatever metadata the manifest provides (version, author).
 std::string BuildModDescription(const ModManifest &manifest)
@@ -1709,7 +1742,7 @@ std::string BuildModDescription(const ModManifest &manifest)
 } // namespace
 
 ModOptions::ModEntry::ModEntry(std::string_view name)
-    : ModEntry(name, ReadModManifestByName(name))
+    : ModEntry(name, ReadManifestOrBuiltin(name))
 {
 }
 
