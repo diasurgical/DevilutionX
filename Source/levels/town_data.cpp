@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "engine/assets.hpp"
 #include "engine/point.hpp"
 #include "interfac.h"
 #include "utils/log.hpp"
@@ -16,6 +17,9 @@ TownRegistry g_townRegistry;
 
 /** @brief Spawn used when no TownEntryPoint matches (matches legacy hard-coded default). */
 constexpr Point DefaultTownEntryPoint = { 75, 68 };
+
+/** @brief The retail folder that TownAssets::dungeonAssetsDir mirrors. */
+constexpr char DungeonAssetsRoot[] = R"(levels\)";
 
 } // namespace
 
@@ -48,6 +52,8 @@ void TownRegistry::RegisterTown(const TownConfig &config)
 		LogWarn("RegisterTown: overwriting town {} ({})", config.townId, existing->second.name);
 	towns.insert_or_assign(config.townId, config);
 	LogInfo("Registered town {} ({})", config.townId, config.name);
+	if (currentTownId == config.townId)
+		SetAssetRedirect(DungeonAssetsRoot, config.assets.dungeonAssetsDir);
 }
 
 const TownConfig &TownRegistry::GetTown(uint8_t townId) const
@@ -68,6 +74,8 @@ bool TownRegistry::HasTown(uint8_t townId) const
 void TownRegistry::SetCurrentTown(uint8_t townId)
 {
 	currentTownId = townId;
+	const auto town = towns.find(townId);
+	SetAssetRedirect(DungeonAssetsRoot, town != towns.end() ? town->second.assets.dungeonAssetsDir : std::string_view {});
 }
 
 const std::optional<uint8_t> &TownRegistry::GetCurrentTown() const

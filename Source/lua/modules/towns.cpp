@@ -67,6 +67,8 @@ std::optional<uint8_t> LuaRegisterTown(const sol::table &config)
 			townConfig.assets.microTileLen = static_cast<uint_fast8_t>(*v);
 		if (sol::optional<std::string> v = t["loadingScreen"])
 			townConfig.assets.loadingScreenPath = *v;
+		if (sol::optional<std::string> v = t["dungeonAssets"])
+			townConfig.assets.dungeonAssetsDir = *v;
 	}
 
 	if (sol::optional<sol::table> bounds = config["bounds"]) {
@@ -248,12 +250,14 @@ sol::table LuaTownsModule(sol::state_view &lua)
 	    "Registers a town from a config table. Returns its town id, or nil if townId is missing or out of range.\n"
 	    "Required townId: integer 1..255. Registering the same townId again replaces that town. 0 is reserved for Tristram.\n"
 	    "Optional name: display name. Defaults to \"Town\".\n"
-	    "Optional assets: { dungeonCel, megaTile, min, specialCels, sol, palette, microTileLen } — paths for the tile gfx/palette.\n"
+	    "Optional assets: { dungeonCel, megaTile, min, specialCels, sol, palette, microTileLen, loadingScreen, dungeonAssets } — paths for the tile gfx/palette.\n"
 	    "  microTileLen: sub-tile count per mega-tile (16 for town.cel, 10 for L1/L2/L3/L6 CEL, 12 for L4). Default: 16.\n"
 	    "  Omitted path keys keep the Tristram default. On load failure the engine falls back through Tristram's full path chain.\n"
 	    "  Omitting palette uses levels\\towndata\\town.pal regardless of other assets.\n"
 	    "  loadingScreen: path without extension to the town's loading screen: <path>.cel (640x480), <path>.pal,\n"
 	    "  and optionally <path>w.clx for widescreen. Shown on new/loaded games in this town and on arriving in it.\n"
+	    "  dungeonAssets: folder that mirrors levels\\ while this town is current, including inside its dungeons.\n"
+	    "  With \"levels\\\\mytown\\\\\", levels\\l1data\\l1.cel loads levels\\mytown\\l1data\\l1.cel; missing files load the retail file.\n"
 	    "Optional triggers: array of tables with x, y, kind (\"nextlevel\" or \"townwarp\"), and name.\n"
 	    "  name is the place name in the entrance prompt, which becomes \"Down to \" followed by name.\n"
 	    "  Omit name to keep the default label for that warp.\n"
