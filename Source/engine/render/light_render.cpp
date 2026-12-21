@@ -641,6 +641,23 @@ int ShadowKeptLevel(const LightmapShadows &shadows, int distanceSquared, int rea
 	return ShadowedLevel(LightFalloffs[shadows.lightRadius][static_cast<int>(std::sqrt(distanceSquared) / 4)], bounce);
 }
 
+// Spreads every set pixel of the mask over a square of this radius: a sprite outline is thin, and
+// projected thin lines read as separate rays, so the shadow is drawn a little wider.
+void DilateShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, int radius)
+{
+	const std::vector<uint8_t> source = mask;
+	for (int y = 0; y < height; y++) {
+		for (int x = 0; x < pitch; x++) {
+			if (source[static_cast<size_t>(y) * pitch + x] == 0)
+				continue;
+			for (int row = std::max(0, y - radius); row <= std::min(height - 1, y + radius); row++) {
+				for (int column = std::max(0, x - radius); column <= std::min(pitch - 1, x + radius); column++)
+					mask[static_cast<size_t>(row) * pitch + column] = 1;
+			}
+		}
+	}
+}
+
 // Blurs the rows downwards and shades the lightmap in the same pass: the share of the shadow is
 // the window of rows around a pixel, kept as a running sum per column and applied as the rows go
 // by. A shadowed pixel keeps part of the brightness the player's light gives it there.
@@ -720,10 +737,13 @@ void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapS
 
 	ApplyShadowShare(lightmap, pitch, height, shadowShare, shadows, tileOrigin, bufferOrigin, WallBounce, 4, true);
 	if (!shadows.sprites.empty()) {
-		// A sprite shadow is the sprite's own outline: blurring it would wash out thin shapes.
-		constexpr int SpriteBlur = 0;
+		// A sprite shadow is the sprite's own outline: blurring it would wash out thin shapes, so it
+		// is widened instead, keeping the full darkness.
+		constexpr int SpriteWiden = 2;
 		spriteMask.assign(static_cast<size_t>(pitch) * height, 0);
 		AddSpriteShadows(spriteMask.data(), pitch, height, shadows, tileOrigin, bufferOrigin);
+		DilateShadowMask(spriteMask, pitch, height, SpriteWiden);
+		constexpr int SpriteBlur = 0;
 		BlurShadowRows(spriteShare, spriteMask, pitch, height, SpriteBlur);
 		ApplyShadowShare(lightmap, pitch, height, spriteShare, shadows, tileOrigin, bufferOrigin, SpriteBounce, SpriteBlur, false);
 	}
