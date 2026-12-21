@@ -41,7 +41,7 @@ bool TileBlocksLight(Point tile)
 }
 
 // Height of the hero's light above the floor, in quarter tiles.
-constexpr int LightHeight = 24;
+constexpr int LightHeight = 16;
 
 /**
  * @brief The light a shadowed spot keeps: walls bounce part of the light back.

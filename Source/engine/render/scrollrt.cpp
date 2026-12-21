@@ -722,15 +722,6 @@ void MarkLightVisibility(Point lightTile)
 	}
 }
 
-/**
- * @brief Whether the object's sprite casts a shadow: barrels, chests and sarcophagi.
- */
-bool CastsShadow(const Object &object)
-{
-	return !object.IsBroken()
-	    && (object.IsBarrel() || object.IsChest() || IsAnyOf(object._otype, _object_id::OBJ_SARC, _object_id::OBJ_L5SARC));
-}
-
 // Pixels and outline of the sprites that cast a shadow this frame.
 std::vector<uint8_t> shadowSpritePixels;
 std::vector<SpriteShadow> shadowSprites;
@@ -768,7 +759,7 @@ size_t DecodeSpriteShadow(const ClxSprite &sprite)
 }
 
 /**
- * @brief Collects the objects and skeletons whose sprite casts its outline on the floor.
+ * @brief Collects the objects and monsters whose sprite casts its outline on the floor.
  */
 void MarkSpriteShadows(Point lightTile)
 {
@@ -785,7 +776,7 @@ void MarkSpriteShadows(Point lightTile)
 	for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
 		for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
 			const Object *object = FindObjectAtPosition({ x, y });
-			if (object == nullptr || !CastsShadow(*object))
+			if (object == nullptr)
 				continue;
 			const ClxSprite sprite = object->currentSprite();
 			const Displacement offset = object->getRenderingOffset(sprite, { x, y });
@@ -796,7 +787,7 @@ void MarkSpriteShadows(Point lightTile)
 	}
 	for (size_t i = 0; i < ActiveMonsterCount; i++) {
 		const Monster &monster = Monsters[ActiveMonsters[i]];
-		if (!IsSkel(monster.type().type) || !monster.animInfo.sprites)
+		if (!monster.animInfo.sprites)
 			continue;
 		const Point tile = monster.position.tile;
 		if (std::abs(tile.x - lightTile.x) > Reach || std::abs(tile.y - lightTile.y) > Reach)
