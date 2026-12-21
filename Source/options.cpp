@@ -325,14 +325,14 @@ void UpdateLightingOptionVisibility()
 {
 	const bool perPixel = *GetOptions().Graphics.perPixelLighting;
 	const bool lineOfSight = *GetOptions().Graphics.lineOfSightLighting;
-	const bool spriteShadows = *GetOptions().Graphics.spriteShadows;
+	const bool sprites = perPixel && lineOfSight && *GetOptions().Graphics.spriteShadows;
 	for (const auto &[option, visible] : std::initializer_list<std::pair<OptionEntryBase *, bool>> {
 	         { &GetOptions().Graphics.lineOfSightLighting, perPixel },
 	         { &GetOptions().Graphics.spriteShadows, perPixel && lineOfSight },
-	         { &GetOptions().Graphics.lightHeight, spriteShadows },
-	         { &GetOptions().Graphics.spriteBlur, spriteShadows },
-	         { &GetOptions().Graphics.spriteWiden, spriteShadows },
-	         { &GetOptions().Graphics.spriteBounce, spriteShadows } }) {
+	         { &GetOptions().Graphics.lightHeight, sprites },
+	         { &GetOptions().Graphics.spriteBlur, sprites },
+	         { &GetOptions().Graphics.spriteWiden, sprites },
+	         { &GetOptions().Graphics.spriteBounce, sprites } }) {
 		if (visible)
 			option->flags &= ~OptionEntryFlags::Invisible;
 		else
