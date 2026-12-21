@@ -211,6 +211,16 @@ private:
 	void UpdateDependentOptions() const;
 };
 
+/**
+ * @brief Line of sight lighting; sprite shadows are only offered with it.
+ */
+class OptionEntryLineOfSightLighting : public OptionEntryBoolean {
+public:
+	using OptionEntryBoolean::OptionEntryBoolean;
+	void SetValue(bool value) override;
+	void LoadFromIni(std::string_view category) override;
+};
+
 class OptionEntryListBase : public OptionEntryBase {
 public:
 	[[nodiscard]] virtual size_t GetListSize() const = 0;
@@ -579,7 +589,7 @@ struct GraphicsOptions : OptionCategoryBase {
 	/** @brief Subtile lighting for smoother light gradients. */
 	OptionEntryPerPixelLighting perPixelLighting;
 	/** @brief Walls block light: only the tiles the hero can see are lit. */
-	OptionEntryBoolean lineOfSightLighting;
+	OptionEntryLineOfSightLighting lineOfSightLighting;
 	/** @brief Monsters and objects cast shadows from their sprite outline. */
 	OptionEntryBoolean spriteShadows;
 	/** @brief Enable color cycling animations. */
