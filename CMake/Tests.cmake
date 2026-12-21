@@ -51,6 +51,7 @@ set(tests
   shrines_test
   stores_test
   tile_properties_test
+  tile_shadow_test
   timedemo_test
   town_registry_test
   townerdat_test

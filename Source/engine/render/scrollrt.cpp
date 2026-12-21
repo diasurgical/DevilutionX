@@ -768,6 +768,7 @@ size_t DecodeSpriteShadow(const ClxSprite &sprite)
 	return start;
 }
 
+
 /**
  * @brief Collects the objects and monsters whose sprite casts its outline on the floor.
  */
@@ -811,6 +812,44 @@ void MarkSpriteShadows(Point lightTile)
 		}
 		const size_t offset = DecodeSpriteShadow(sprite);
 		pending.push_back({ base, sprite.width(), sprite.height(), offset });
+	}
+	if (leveltype != DTYPE_TOWN) {
+		for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
+			for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
+				const Point tile { x, y };
+				// Solid tiles that do not block light are low obstacles standing on the floor,
+				// like stalagmites; their micro blocks above the base row are the part above the floor.
+				if (!TileHasAny(tile, TileProperties::Solid) || TileHasAny(tile, TileProperties::BlockLight))
+					continue;
+				const uint16_t piece = dPiece[x][y];
+				if (piece == 0 || piece >= MAXTILES)
+					continue;
+				const MICROS &micros = DPieceMicros[piece];
+				int topBlock = 0;
+				for (int block = 2; block < MicroTileLen; block++) {
+					if (micros.mt[block].hasValue())
+						topBlock = block;
+				}
+				if (topBlock == 0)
+					continue;
+				const int width = TILE_WIDTH;
+				const int height = TILE_HEIGHT * (topBlock / 2);
+				const size_t start = shadowSpritePixels.size();
+				shadowSpritePixels.resize(start + static_cast<size_t>(width) * height, 0);
+				uint8_t *mask = shadowSpritePixels.data() + start;
+				for (int block = 2; block < MicroTileLen; block++) {
+					const LevelCelBlock levelCelBlock = micros.mt[block];
+					if (!levelCelBlock.hasValue())
+						continue;
+					MarkTileFrame(GetDunFrame(pDungeonCels.get(), levelCelBlock.frame()), levelCelBlock.type(), mask, width,
+					    (block & 1) * (TILE_WIDTH / 2), ((block / 2) - 1) * TILE_HEIGHT);
+				}
+				// The raised rows sit one tile row above the floor, so the base is the floor point
+				// under their bottom centre, half a tile's height back in both tile axes.
+				const Point base { x * 32 - 16, y * 32 - 16 };
+				pending.push_back({ base, width, height, start });
+			}
+		}
 	}
 	const uint8_t *pixels = shadowSpritePixels.data();
 	for (const Pending &entry : pending)
@@ -1800,6 +1839,76 @@ void OptionShowFPSChanged()
 const auto OptionChangeHandlerShowFPS = (GetOptions().Graphics.showFPS.SetValueChangedCallback(OptionShowFPSChanged), true);
 
 } // namespace
+
+/**
+ * @brief Marks the opaque pixels of one dungeon tile micro frame in a shadow mask.
+ * @param src Frame data in the re-encoded dungeon CEL layout.
+ * @param type Shape and encoding of the frame.
+ * @param mask Shadow mask, rows bottom row first.
+ * @param stride Width of the mask in pixels.
+ * @param col Left column of the micro frame in the mask.
+ * @param row Bottom row of the micro frame in the mask, counted from the bottom.
+ */
+void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride, int col, int row)
+{
+	const auto markRow = [&](int y, int x0, int width) {
+		uint8_t *dst = mask + static_cast<size_t>(row + y) * stride + col + x0;
+		for (int x = 0; x < width; x++)
+			dst[x] = 1;
+	};
+	switch (type) {
+	case TileType::Square:
+		for (int y = 0; y < DunFrameHeight; y++)
+			markRow(y, 0, DunFrameWidth);
+		break;
+	case TileType::TransparentSquare:
+		for (int y = 0; y < DunFrameHeight; y++) {
+			int x = 0;
+			while (x < DunFrameWidth) {
+				const int8_t run = static_cast<int8_t>(*src++);
+				if (run > 0) {
+					markRow(y, x, run);
+					src += run;
+					x += run;
+				} else {
+					x -= run;
+				}
+			}
+		}
+		break;
+	case TileType::LeftTriangle:
+	case TileType::RightTriangle: {
+		const bool left = type == TileType::LeftTriangle;
+		int width = 0;
+		for (int y = 0; y < 16; y++) {
+			width += 2;
+			markRow(y, left ? DunFrameWidth - width : 0, width);
+			src += width;
+		}
+		for (int y = 16; y < DunFrameTriangleHeight; y++) {
+			width -= 2;
+			markRow(y, left ? DunFrameWidth - width : 0, width);
+			src += width;
+		}
+		break;
+	}
+	case TileType::LeftTrapezoid:
+	case TileType::RightTrapezoid: {
+		const bool left = type == TileType::LeftTrapezoid;
+		int width = 0;
+		for (int y = 0; y < 16; y++) {
+			width += 2;
+			markRow(y, left ? DunFrameWidth - width : 0, width);
+			src += width;
+		}
+		for (int y = 16; y < DunFrameHeight; y++) {
+			markRow(y, 0, DunFrameWidth);
+			src += DunFrameWidth;
+		}
+		break;
+	}
+	}
+}
 
 Displacement GetOffsetForWalking(const AnimationInfo &animationInfo, const Direction dir, bool cameraMode /*= false*/)
 {

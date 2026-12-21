@@ -10,6 +10,7 @@
 #include "engine/displacement.hpp"
 #include "engine/point.hpp"
 #include "engine/surface.hpp"
+#include "levels/dun_tile.hpp"
 
 namespace devilution {
 
@@ -28,6 +29,17 @@ Displacement GetOffsetForWalking(const AnimationInfo &animationInfo, Direction d
  * @brief Clear cursor state
  */
 void ClearCursor();
+
+/**
+ * @brief Marks the opaque pixels of one dungeon tile micro frame in a shadow mask.
+ * @param src Frame data in the re-encoded dungeon CEL layout.
+ * @param type Shape and encoding of the frame.
+ * @param mask Shadow mask, bottom row first.
+ * @param stride Width of the mask in pixels.
+ * @param col Left column of the micro frame in the mask.
+ * @param row Bottom row of the micro frame in the mask, counted from the bottom.
+ */
+void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride, int col, int row);
 
 /**
  * @brief Shifting the view area along the logical grid
