@@ -1,4 +1,3 @@
-#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -10,13 +9,20 @@
 namespace devilution {
 namespace {
 
-using Mask = std::array<std::array<uint8_t, DunFrameWidth>, DunFrameHeight>;
+constexpr int Width = TILE_WIDTH;
+constexpr int Height = 96;
 
-Mask Mark(TileType type, const std::vector<uint8_t> &src)
+std::vector<uint8_t> Mark(TileType type, const std::vector<uint8_t> &src, int col, int rowBase)
 {
-	Mask mask {};
-	MarkTileFrame(src.data(), type, &mask[0][0], DunFrameWidth, 0, 0);
+	std::vector<uint8_t> mask(Width * Height, 0);
+	MarkTileFrame(src.data(), type, mask.data(), Width, col, rowBase);
 	return mask;
+}
+
+/** Whether the pixel at height z and column column is in the mask. */
+bool At(const std::vector<uint8_t> &mask, int z, int column)
+{
+	return mask[static_cast<size_t>(z) * Width + column] != 0;
 }
 
 /** Encodes one row of a TransparentSquare: pairs of (opaque run, transparent run). */
@@ -52,72 +58,75 @@ std::vector<uint8_t> TrapezoidData()
 	return src;
 }
 
-TEST(TileShadowTest, SquareIsAllOpaque)
+TEST(TileShadowTest, BaseDiamondIsFloor)
 {
-	const Mask mask = Mark(TileType::Square, std::vector<uint8_t>(DunFrameWidth * DunFrameHeight, 0));
-	for (const auto &row : mask)
-		for (uint8_t pixel : row)
-			EXPECT_EQ(pixel, 1);
-}
-
-TEST(TileShadowTest, TransparentSquareKeepsItsRuns)
-{
-	std::vector<uint8_t> src;
-	EncodeRow(src, { 4, 28 }); // bottom row: columns 0-3
-	for (int y = 1; y < DunFrameHeight - 1; y++)
-		EncodeRow(src, { 0, 32 });
-	EncodeRow(src, { 16, 16 }); // top row: columns 0-15
-	const Mask mask = Mark(TileType::TransparentSquare, src);
-	EXPECT_EQ(mask[0][3], 1);
-	EXPECT_EQ(mask[0][4], 0);
-	EXPECT_EQ(mask[15][30], 0);
-	EXPECT_EQ(mask[DunFrameHeight - 1][15], 1);
-	EXPECT_EQ(mask[DunFrameHeight - 1][16], 0);
+	const std::vector<uint8_t> mask = Mark(TileType::LeftTriangle, TriangleData(), 0, 0);
+	EXPECT_TRUE(mask.empty() || std::all_of(mask.begin(), mask.end(), [](uint8_t value) { return value == 0; }));
+	const std::vector<uint8_t> right = Mark(TileType::RightTriangle, TriangleData(), DunFrameWidth, 0);
+	EXPECT_TRUE(std::all_of(right.begin(), right.end(), [](uint8_t value) { return value == 0; }));
 }
 
 TEST(TileShadowTest, LeftTriangleIsRightAligned)
 {
-	const Mask mask = Mark(TileType::LeftTriangle, TriangleData());
-	EXPECT_EQ(mask[0][30], 1);
-	EXPECT_EQ(mask[0][29], 0);
-	EXPECT_EQ(mask[0][0], 0);
-	EXPECT_EQ(mask[15][0], 1); // full width at the middle
-	EXPECT_EQ(mask[16][0], 0);
-	EXPECT_EQ(mask[16][2], 1);
-	EXPECT_EQ(mask[30][30], 1);
-	EXPECT_EQ(mask[30][29], 0);
-	EXPECT_EQ(mask[31][30], 0); // a triangle is one row short
+	const std::vector<uint8_t> mask = Mark(TileType::LeftTriangle, TriangleData(), 0, DunFrameHeight);
+	EXPECT_TRUE(At(mask, 32, 0)); // widest row, leftmost column
+	EXPECT_TRUE(At(mask, 2, 30)); // bottom row, x = 30
+	EXPECT_TRUE(At(mask, 2, 31));
+	EXPECT_FALSE(At(mask, 2, 29));
+	EXPECT_TRUE(At(mask, 32, 30)); // top row, x = 30
+	EXPECT_FALSE(At(mask, 47, 30));
 }
 
 TEST(TileShadowTest, RightTriangleIsLeftAligned)
 {
-	const Mask mask = Mark(TileType::RightTriangle, TriangleData());
-	EXPECT_EQ(mask[0][0], 1);
-	EXPECT_EQ(mask[0][1], 1);
-	EXPECT_EQ(mask[0][2], 0);
-	EXPECT_EQ(mask[15][31], 1);
-	EXPECT_EQ(mask[16][0], 1);
-	EXPECT_EQ(mask[16][29], 1);
-	EXPECT_EQ(mask[16][30], 0);
-	EXPECT_EQ(mask[30][0], 1);
-	EXPECT_EQ(mask[30][1], 1);
-	EXPECT_EQ(mask[31][0], 0);
+	const std::vector<uint8_t> mask = Mark(TileType::RightTriangle, TriangleData(), DunFrameWidth, DunFrameHeight);
+	EXPECT_TRUE(At(mask, 1, 32)); // bottom row, x = 0
+	EXPECT_FALSE(At(mask, 0, 32));
+	EXPECT_TRUE(At(mask, 31, 63)); // widest row, rightmost column
+	EXPECT_FALSE(At(mask, 32, 63));
+	EXPECT_TRUE(At(mask, 17, 32)); // row 16, x = 0
+}
+
+TEST(TileShadowTest, SquareIsRaisedAboveTheFloor)
+{
+	const std::vector<uint8_t> mask = Mark(TileType::Square, std::vector<uint8_t>(DunFrameWidth * DunFrameHeight, 0), 0, DunFrameHeight);
+	EXPECT_TRUE(At(mask, 17, 0));  // bottom row at the leftmost column, 15 rows of diamond above 0
+	EXPECT_TRUE(At(mask, 33, 31)); // top row, rightmost column
+	EXPECT_FALSE(At(mask, 16, 0));
+}
+
+TEST(TileShadowTest, TransparentSquareKeepsPixelsAboveTheDiamond)
+{
+	std::vector<uint8_t> src;
+	for (int y = 0; y < 20; y++)
+		EncodeRow(src, { 0, 32 });
+	EncodeRow(src, { 2, 30 }); // row 20: columns 0-1, left of the diamond
+	for (int y = 21; y < DunFrameHeight; y++)
+		EncodeRow(src, { 0, 32 });
+	const std::vector<uint8_t> mask = Mark(TileType::TransparentSquare, src, 0, 0);
+	EXPECT_TRUE(At(mask, 5, 0)); // 20 rows up, diamond edge at row 15
+	EXPECT_TRUE(At(mask, 5, 1));
+	EXPECT_FALSE(At(mask, 4, 0));
+
+	std::vector<uint8_t> floor;
+	EncodeRow(floor, { 2, 30 }); // row 0: columns 0-1 are outside the triangle, below it
+	for (int y = 1; y < DunFrameHeight; y++)
+		EncodeRow(floor, { 0, 32 });
+	const std::vector<uint8_t> floorMask = Mark(TileType::TransparentSquare, floor, 0, 0);
+	EXPECT_TRUE(std::all_of(floorMask.begin(), floorMask.end(), [](uint8_t value) { return value == 0; }));
 }
 
 TEST(TileShadowTest, TrapezoidsHaveAFullUpperHalf)
 {
-	const Mask left = Mark(TileType::LeftTrapezoid, TrapezoidData());
-	EXPECT_EQ(left[0][30], 1);
-	EXPECT_EQ(left[0][0], 0);
-	EXPECT_EQ(left[15][0], 1);
-	EXPECT_EQ(left[16][31], 1);
-	EXPECT_EQ(left[31][0], 1);
+	const std::vector<uint8_t> left = Mark(TileType::LeftTrapezoid, TrapezoidData(), 0, DunFrameHeight);
+	EXPECT_TRUE(At(left, 33, 0)); // top rectangle, leftmost column
+	EXPECT_TRUE(At(left, 2, 30)); // bottom row
+	EXPECT_FALSE(At(left, 2, 29));
 
-	const Mask right = Mark(TileType::RightTrapezoid, TrapezoidData());
-	EXPECT_EQ(right[0][0], 1);
-	EXPECT_EQ(right[0][31], 0);
-	EXPECT_EQ(right[16][31], 1);
-	EXPECT_EQ(right[31][0], 1);
+	const std::vector<uint8_t> right = Mark(TileType::RightTrapezoid, TrapezoidData(), DunFrameWidth, DunFrameHeight);
+	EXPECT_TRUE(At(right, 32, 63)); // top rectangle, rightmost column
+	EXPECT_TRUE(At(right, 1, 32));  // bottom row
+	EXPECT_FALSE(At(right, 1, 34));
 }
 
 } // namespace

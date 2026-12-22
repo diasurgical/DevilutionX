@@ -31,15 +31,15 @@ Displacement GetOffsetForWalking(const AnimationInfo &animationInfo, Direction d
 void ClearCursor();
 
 /**
- * @brief Marks the opaque pixels of one dungeon tile micro frame in a shadow mask.
+ * @brief Marks the pixels of one dungeon tile micro frame that stand above the floor.
  * @param src Frame data in the re-encoded dungeon CEL layout.
  * @param type Shape and encoding of the frame.
  * @param mask Shadow mask, bottom row first.
  * @param stride Width of the mask in pixels.
  * @param col Left column of the micro frame in the mask.
- * @param row Bottom row of the micro frame in the mask, counted from the bottom.
+ * @param rowBase Cell row of the micro frame's bottom row, counted from the floor row's bottom.
  */
-void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride, int col, int row);
+void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride, int col, int rowBase);
 
 /**
  * @brief Shifting the view area along the logical grid

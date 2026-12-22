@@ -820,35 +820,39 @@ void MarkSpriteShadows(Point lightTile)
 		for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
 			for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
 				const Point tile { x, y };
-				// Solid tiles that do not block light are low obstacles standing on the floor,
-				// like stalagmites; their micro blocks above the base row are the part above the floor.
+				// Solid tiles that do not block light are low obstacles standing on the floor, like
+				// stalagmites. All their micro blocks can hold pixels above the floor: the part above
+				// the base diamond is the object.
 				if (!TileHasAny(tile, TileProperties::Solid) || TileHasAny(tile, TileProperties::BlockLight))
 					continue;
 				const uint16_t piece = dPiece[x][y];
 				if (piece == 0 || piece >= MAXTILES)
 					continue;
 				const MICROS &micros = DPieceMicros[piece];
-				int topBlock = 0;
-				for (int block = 2; block < MicroTileLen; block++) {
+				int topBlock = -1;
+				for (int block = 0; block < MicroTileLen; block++) {
 					if (micros.mt[block].hasValue())
 						topBlock = block;
 				}
-				if (topBlock == 0)
+				if (topBlock < 0)
 					continue;
 				const int width = TILE_WIDTH;
-				const int height = TILE_HEIGHT * (topBlock / 2);
+				const int height = TILE_HEIGHT * (topBlock / 2 + 1) + (TILE_HEIGHT / 2);
 				const size_t start = shadowSpritePixels.size();
 				shadowSpritePixels.resize(start + static_cast<size_t>(width) * height, 0);
 				uint8_t *mask = shadowSpritePixels.data() + start;
-				for (int block = 2; block < MicroTileLen; block++) {
+				for (int block = 0; block < MicroTileLen; block++) {
 					const LevelCelBlock levelCelBlock = micros.mt[block];
 					if (!levelCelBlock.hasValue())
 						continue;
 					MarkTileFrame(GetDunFrame(pDungeonCels.get(), levelCelBlock.frame()), levelCelBlock.type(), mask, width,
-					    (block & 1) * (TILE_WIDTH / 2), ((block / 2) - 1) * TILE_HEIGHT);
+					    (block & 1) * (TILE_WIDTH / 2), (block / 2) * TILE_HEIGHT);
 				}
-				// The raised rows sit one tile row above the floor, so the base is the floor point
-				// under their bottom centre, half a tile's height back in both tile axes.
+				if (std::find(mask, mask + width * height, 1) == mask + width * height) {
+					shadowSpritePixels.resize(start);
+					continue;
+				}
+				// The floor point under the base diamond's top corner: half a tile back in both axes.
 				const Point base { x * 32 - 16, y * 32 - 16 };
 				pending.push_back({ base, width, height, start });
 			}
@@ -1844,25 +1848,39 @@ const auto OptionChangeHandlerShowFPS = (GetOptions().Graphics.showFPS.SetValueC
 } // namespace
 
 /**
- * @brief Marks the opaque pixels of one dungeon tile micro frame in a shadow mask.
+ * @brief Row of the tile's base diamond (0 = bottom of the base block row) at a cell column.
+ */
+int DiamondEdgeRow(int column)
+{
+	return column < TILE_WIDTH / 2 ? (DunFrameHeight / 2 - 1) + column / 2
+	                               : (DunFrameHeight + DunFrameHeight / 2 - 1) - column / 2;
+}
+
+/**
+ * @brief Marks the pixels of one dungeon tile micro frame that stand above the floor.
+ *
+ * Pixels inside the tile's base diamond are floor; the rest is the object drawn on the tile.
  * @param src Frame data in the re-encoded dungeon CEL layout.
  * @param type Shape and encoding of the frame.
  * @param mask Shadow mask, rows bottom row first.
  * @param stride Width of the mask in pixels.
  * @param col Left column of the micro frame in the mask.
- * @param row Bottom row of the micro frame in the mask, counted from the bottom.
+ * @param rowBase Cell row of the micro frame's bottom row, counted from the floor row's bottom.
  */
-void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride, int col, int row)
+void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride, int col, int rowBase)
 {
-	const auto markRow = [&](int y, int x0, int width) {
-		uint8_t *dst = mask + static_cast<size_t>(row + y) * stride + col + x0;
-		for (int x = 0; x < width; x++)
-			dst[x] = 1;
+	const auto mark = [&](int y, int x0, int width) {
+		for (int x = x0; x < x0 + width; x++) {
+			const int column = col + x;
+			const int z = rowBase + y - DiamondEdgeRow(column);
+			if (z > 0)
+				mask[static_cast<size_t>(z) * stride + column] = 1;
+		}
 	};
 	switch (type) {
 	case TileType::Square:
 		for (int y = 0; y < DunFrameHeight; y++)
-			markRow(y, 0, DunFrameWidth);
+			mark(y, 0, DunFrameWidth);
 		break;
 	case TileType::TransparentSquare:
 		for (int y = 0; y < DunFrameHeight; y++) {
@@ -1870,7 +1888,7 @@ void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride,
 			while (x < DunFrameWidth) {
 				const int8_t run = static_cast<int8_t>(*src++);
 				if (run > 0) {
-					markRow(y, x, run);
+					mark(y, x, run);
 					src += run;
 					x += run;
 				} else {
@@ -1885,12 +1903,12 @@ void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride,
 		int width = 0;
 		for (int y = 0; y < 16; y++) {
 			width += 2;
-			markRow(y, left ? DunFrameWidth - width : 0, width);
+			mark(y, left ? DunFrameWidth - width : 0, width);
 			src += width;
 		}
 		for (int y = 16; y < DunFrameTriangleHeight; y++) {
 			width -= 2;
-			markRow(y, left ? DunFrameWidth - width : 0, width);
+			mark(y, left ? DunFrameWidth - width : 0, width);
 			src += width;
 		}
 		break;
@@ -1901,11 +1919,11 @@ void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride,
 		int width = 0;
 		for (int y = 0; y < 16; y++) {
 			width += 2;
-			markRow(y, left ? DunFrameWidth - width : 0, width);
+			mark(y, left ? DunFrameWidth - width : 0, width);
 			src += width;
 		}
 		for (int y = 16; y < DunFrameHeight; y++) {
-			markRow(y, 0, DunFrameWidth);
+			mark(y, 0, DunFrameWidth);
 			src += DunFrameWidth;
 		}
 		break;
