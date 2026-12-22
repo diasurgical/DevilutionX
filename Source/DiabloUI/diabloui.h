@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 #ifdef USE_SDL3
 #include <SDL3/SDL_events.h>
@@ -95,7 +96,9 @@ void UiSelHeroSingDialog(bool (*fninfo)(bool (*fninfofunc)(_uiheroinfo *)), bool
 bool UiCreditsDialog();
 bool UiSupportDialog();
 bool UiMainMenuDialog(const char *name, _mainmenu_selections *pdwResult, int attractTimeOut);
-bool UiProgressDialog(int (*fnfunc)());
+// With a cancellation callback, keep rendering until fnfunc reports completion.
+// The optional status callback supplies a label for the current operation.
+bool UiProgressDialog(int (*fnfunc)(), void (*fnCancel)() = nullptr, std::string_view (*fnStatus)() = nullptr);
 bool UiSelectGame(GameData *gameData, int *playerId);
 bool UiSelectProvider(GameData *gameData);
 void UiFadeIn();

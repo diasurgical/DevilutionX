@@ -23,6 +23,7 @@
 #include "movie.h"
 #include "options.h"
 #include "pfile.h"
+#include "save_sync/service.hpp"
 #include "storm/storm_net.hpp"
 #include "utils/language.h"
 
@@ -110,6 +111,10 @@ bool DummyGetHeroInfo(_uiheroinfo * /*pInfo*/)
 
 bool mainmenu_select_hero_dialog(GameData *gameData)
 {
+#ifdef DEVILUTIONX_SFTP_SYNC
+	if (!save_sync::BeforeCharacterSelection())
+		return false;
+#endif
 	OptionEntryInt<uint32_t> *pSaveNumberFromOptions = nullptr;
 	_selhero_selections dlgresult = SELHERO_NEW_DUNGEON;
 	if (demo::IsRunning()) {
@@ -159,6 +164,9 @@ void mainmenu_wait_for_button_sound()
 void mainmenu_loop()
 {
 	bool done;
+#ifdef DEVILUTIONX_SFTP_SYNC
+	bool menuExit = false;
+#endif
 
 	RefreshMusic();
 	done = false;
@@ -194,6 +202,9 @@ void mainmenu_loop()
 			UiSupportDialog();
 			break;
 		case MAINMENU_EXIT_DIABLO:
+#ifdef DEVILUTIONX_SFTP_SYNC
+			menuExit = true;
+#endif
 			mainmenu_wait_for_button_sound();
 			done = true;
 			break;
@@ -203,6 +214,11 @@ void mainmenu_loop()
 		}
 	} while (!done);
 
+#ifdef DEVILUTIONX_SFTP_SYNC
+	// The UI has already been destroyed if the game itself requested exit.
+	if (menuExit)
+		save_sync::FlushBeforeExit();
+#endif
 	music_stop();
 }
 

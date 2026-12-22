@@ -28,6 +28,8 @@ public:
 	MpqWriter(MpqWriter &&other) noexcept;
 	MpqWriter &operator=(MpqWriter &&other) noexcept;
 	~MpqWriter();
+	/** @brief Save-sync instrumentation; reports write failures on the calling thread. */
+	static uint64_t ErrorCount();
 
 	MpqWriter(const MpqWriter &) = delete;
 	MpqWriter &operator=(const MpqWriter &) = delete;

@@ -33,6 +33,7 @@
 #include "hwcursor.hpp"
 #include "items.h"
 #include "options.h"
+#include "save_sync/service.hpp"
 #include "utils/enum_traits.h"
 #include "utils/is_of.hpp"
 #include "utils/language.h"
@@ -51,6 +52,9 @@ constexpr size_t IndexPadTimerText = 2;
 
 bool endMenu = false;
 bool backToMain = false;
+#ifdef DEVILUTIONX_SFTP_SYNC
+bool openSaveSync = false;
+#endif
 
 std::vector<std::unique_ptr<UiListItem>> vecDialogItems;
 std::vector<std::unique_ptr<UiItemBase>> vecDialog;
@@ -79,6 +83,9 @@ enum class SpecialMenuEntry : int8_t {
 	UnbindKey = -3,
 	BindPadButton = -4,
 	UnbindPadButton = -5,
+#ifdef DEVILUTIONX_SFTP_SYNC
+	SaveSync = -6,
+#endif
 };
 
 ControllerButtonCombo padEntryCombo {};
@@ -255,6 +262,12 @@ void ItemSelected(size_t value)
 		case SpecialMenuEntry::PreviousMenu:
 			GoBackOneMenuLevel();
 			break;
+#ifdef DEVILUTIONX_SFTP_SYNC
+		case SpecialMenuEntry::SaveSync:
+			openSaveSync = true;
+			endMenu = true;
+			break;
+#endif
 		case SpecialMenuEntry::UnbindKey: {
 			auto *pOptionKey = static_cast<KeymapperOptions::Action *>(selectedOption);
 			pOptionKey->SetValue(SDLK_UNKNOWN);
@@ -417,6 +430,9 @@ void UiSettingsMenu()
 				}
 				catIndex++;
 			}
+#ifdef DEVILUTIONX_SFTP_SYNC
+			vecDialogItems.push_back(std::make_unique<UiListItem>(_("Save synchronization"), static_cast<int>(SpecialMenuEntry::SaveSync), UiFlags::ColorUiGold));
+#endif
 		} break;
 		case ShownMenuType::Settings: {
 			for (OptionEntryBase *pEntry : selectedCategory->GetEntries()) {
@@ -575,6 +591,12 @@ void UiSettingsMenu()
 		}
 
 		CleanUpSettingsUI();
+#ifdef DEVILUTIONX_SFTP_SYNC
+		if (openSaveSync) {
+			openSaveSync = false;
+			save_sync::UiSettings();
+		}
+#endif
 	} while (!backToMain);
 
 	SaveOptions();

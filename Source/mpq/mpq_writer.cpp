@@ -16,6 +16,17 @@ namespace devilution {
 
 namespace {
 
+#ifdef DEVILUTIONX_SFTP_SYNC
+thread_local uint64_t WriteErrors = 0;
+#endif
+
+void NoteWriteError()
+{
+#ifdef DEVILUTIONX_SFTP_SYNC
+	++WriteErrors;
+#endif
+}
+
 // mpqfs_error_message() only describes the general category of failure; for
 // I/O errors the specific OS error is only available via errno immediately
 // after the failing call, so it's folded in here for diagnostics.
@@ -28,6 +39,15 @@ std::string FormatMpqfsError(mpqfs_error_code code)
 }
 
 } // namespace
+
+uint64_t MpqWriter::ErrorCount()
+{
+#ifdef DEVILUTIONX_SFTP_SYNC
+	return WriteErrors;
+#else
+	return 0;
+#endif
+}
 
 MpqWriter::MpqWriter(const char *path, bool carryForward)
     : path_(path)
@@ -57,11 +77,13 @@ MpqWriter::MpqWriter(const char *path, bool carryForward)
 		::devilution::RenameFile(path, tmpPath.c_str());
 		// If it fails to open (e.g. corrupt), we proceed without
 		// carry-forward — the file will be recreated from scratch.
-		(void)mpqfs_open(tmpPath.c_str(), &oldArchive);
+		if (mpqfs_open(tmpPath.c_str(), &oldArchive) != MPQFS_OK)
+			NoteWriteError();
 	}
 
 	const mpqfs_error_code code = mpqfs_writer_create(path, MpqWriterHashTableSize, &writer_);
 	if (code != MPQFS_OK) {
+		NoteWriteError();
 		LogError("Failed to write MPQ archive to {}: {}", path, FormatMpqfsError(code));
 		if (oldArchive != nullptr)
 			mpqfs_close(oldArchive);
@@ -73,6 +95,7 @@ MpqWriter::MpqWriter(const char *path, bool carryForward)
 	if (oldArchive != nullptr) {
 		const mpqfs_error_code carryForwardCode = mpqfs_writer_carry_forward_all(writer_, oldArchive);
 		if (carryForwardCode != MPQFS_OK) {
+			NoteWriteError();
 			LogError("Failed to carry forward files from existing archive {}: {}", path, FormatMpqfsError(carryForwardCode));
 		}
 		mpqfs_close(oldArchive);
@@ -110,6 +133,7 @@ MpqWriter::~MpqWriter()
 
 	const mpqfs_error_code code = mpqfs_writer_close(writer_);
 	if (code != MPQFS_OK) {
+		NoteWriteError();
 		LogError("Failed to close MPQ archive {}: {}", path_, FormatMpqfsError(code));
 	}
 }
@@ -153,12 +177,16 @@ void MpqWriter::RemoveHashEntries(bool (*fnGetName)(uint8_t, char *))
 
 bool MpqWriter::WriteFile(std::string_view filename, const std::byte *data, size_t size)
 {
-	if (writer_ == nullptr)
+	if (writer_ == nullptr) {
+		NoteWriteError();
 		return false;
+	}
 
 	char buf[MaxMpqPathSize];
-	if (filename.size() >= sizeof(buf))
+	if (filename.size() >= sizeof(buf)) {
+		NoteWriteError();
 		return false;
+	}
 	std::memcpy(buf, filename.data(), filename.size());
 	buf[filename.size()] = '\0';
 
@@ -168,6 +196,7 @@ bool MpqWriter::WriteFile(std::string_view filename, const std::byte *data, size
 
 	const mpqfs_error_code code = mpqfs_writer_add_file(writer_, buf, data, size);
 	if (code != MPQFS_OK) {
+		NoteWriteError();
 		LogError("Failed to write file '{}' to MPQ {}: {}", filename, path_, FormatMpqfsError(code));
 		return false;
 	}
@@ -188,7 +217,8 @@ void MpqWriter::RenameFile(std::string_view name, std::string_view newName)
 	std::memcpy(newBuf, newName.data(), newName.size());
 	newBuf[newName.size()] = '\0';
 
-	(void)mpqfs_writer_rename_file(writer_, oldBuf, newBuf);
+	if (mpqfs_writer_rename_file(writer_, oldBuf, newBuf) != MPQFS_OK)
+		NoteWriteError();
 }
 
 } // namespace devilution

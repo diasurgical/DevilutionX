@@ -684,6 +684,9 @@ if(SUPPORTS_MPQ)
     mpq/mpq_sdl_rwops.cpp
     mpq/mpq_writer.cpp
   )
+  if(DEVILUTIONX_SFTP_SYNC)
+    target_compile_definitions(libdevilutionx_mpq PRIVATE DEVILUTIONX_SFTP_SYNC)
+  endif()
   target_link_dependencies(libdevilutionx_mpq PUBLIC
     DevilutionX::SDL
     mpqfs::mpqfs
@@ -1083,7 +1086,25 @@ if(DEVILUTIONX_SCREENSHOT_FORMAT STREQUAL DEVILUTIONX_SCREENSHOT_FORMAT_PNG)
   endif()
 endif()
 
+if(DEVILUTIONX_SFTP_SYNC)
+  list(APPEND libdevilutionx_SRCS
+    save_sync/credentials.cpp
+    save_sync/service.cpp
+    save_sync/settings_ui.cpp
+    save_sync/sftp_backend.cpp
+    save_sync/snapshot.cpp
+  )
+endif()
+
 add_devilutionx_object_library(libdevilutionx ${libdevilutionx_SRCS})
+if(DEVILUTIONX_SFTP_SYNC)
+  target_compile_definitions(libdevilutionx PRIVATE DEVILUTIONX_SFTP_SYNC ASIO_STANDALONE)
+  target_include_directories(libdevilutionx PRIVATE ${PROJECT_SOURCE_DIR}/3rdParty/PicoSHA2)
+  target_link_libraries(libdevilutionx PUBLIC asio ${DEVILUTIONX_SFTP_LIBRARY})
+  if(WIN32)
+    target_link_libraries(libdevilutionx PUBLIC advapi32 ws2_32)
+  endif()
+endif()
 target_include_directories(libdevilutionx PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 target_link_dependencies(libdevilutionx PUBLIC
   DevilutionX::SDL

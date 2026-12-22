@@ -1,5 +1,6 @@
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 #ifdef USE_SDL3
@@ -19,7 +20,9 @@
 #include "engine/dx.h"
 #include "engine/load_pcx.hpp"
 #include "engine/point.hpp"
+#include "engine/rectangle.hpp"
 #include "engine/render/clx_render.hpp"
+#include "engine/render/text_render.hpp"
 #include "engine/surface.hpp"
 #include "utils/display.h"
 #include "utils/is_of.hpp"
@@ -34,10 +37,14 @@ OptionalOwnedClxSpriteList ArtProgBG;
 OptionalOwnedClxSpriteList ProgFil;
 std::vector<std::unique_ptr<UiItemBase>> vecProgress;
 bool endMenu;
+void (*cancelCallback)() = nullptr;
 
 void DialogActionCancel()
 {
-	endMenu = true;
+	if (cancelCallback != nullptr)
+		cancelCallback();
+	else
+		endMenu = true;
 }
 
 void ProgressLoadBackground()
@@ -86,10 +93,15 @@ void ProgressRenderBackground()
 	RenderClxSprite(out.subregion(GetCenterOffset(227), 0, 227, out.h()), (*ArtProgBG)[0], { 0, position.y + 52 });
 }
 
-void ProgressRenderForeground(int progress)
+void ProgressRenderForeground(int progress, std::string_view status)
 {
 	const Surface &out = Surface(DiabloUiSurface());
 	const Point position = GetPosition();
+	if (!status.empty()) {
+		const Rectangle textRect { { position.x + 12, position.y + 8 }, { 256, 39 } };
+		DrawString(out, status, textRect,
+		    { .flags = UiFlags::FontSizeDialog | UiFlags::ColorDialogWhite | UiFlags::AlignCenter | UiFlags::VerticalCenter | UiFlags::KerningFitSpacing });
+	}
 	if (progress != 0) {
 		const int x = GetCenterOffset(227);
 		const int w = 227 * progress / 100;
@@ -103,9 +115,10 @@ void ProgressRenderForeground(int progress)
 
 } // namespace
 
-bool UiProgressDialog(int (*fnfunc)())
+bool UiProgressDialog(int (*fnfunc)(), void (*fnCancel)(), std::string_view (*fnStatus)())
 {
-	// Blit the background once and then free it.
+	// Retain the background: a software cursor is drawn into the same
+	// surface, so it must be cleared on every frame of a long dialog.
 	ProgressLoadBackground();
 
 	ProgressRenderBackground();
@@ -120,17 +133,17 @@ bool UiProgressDialog(int (*fnfunc)())
 		}
 	}
 
-	ProgressFreeBackground();
-
 	ProgressLoadForeground();
 
 	endMenu = false;
+	cancelCallback = fnCancel;
 	int progress = 0;
 
 	SDL_Event event;
 	while (!endMenu && progress < 100) {
 		progress = fnfunc();
-		ProgressRenderForeground(progress);
+		ProgressRenderBackground();
+		ProgressRenderForeground(progress, fnStatus != nullptr ? fnStatus() : std::string_view {});
 		UiRenderItems(vecProgress);
 		DrawMouse();
 		UiFadeIn();
@@ -149,7 +162,7 @@ bool UiProgressDialog(int (*fnfunc)())
 				case SDLK_ESCAPE:
 				case SDLK_RETURN:
 				case SDLK_SPACE:
-					endMenu = true;
+					DialogActionCancel();
 					break;
 				default:
 					break;
@@ -159,7 +172,7 @@ bool UiProgressDialog(int (*fnfunc)())
 				for (const MenuAction menuAction : GetMenuActions(event)) {
 					if (IsNoneOf(menuAction, MenuAction_BACK, MenuAction_SELECT))
 						continue;
-					endMenu = true;
+					DialogActionCancel();
 					break;
 				}
 				break;
@@ -167,7 +180,9 @@ bool UiProgressDialog(int (*fnfunc)())
 			UiHandleEvents(&event);
 		}
 	}
+	cancelCallback = nullptr;
 	ProgressFreeForeground();
+	ProgressFreeBackground();
 
 	return progress == 100;
 }

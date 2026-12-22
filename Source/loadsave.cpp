@@ -37,6 +37,7 @@
 #include "pfile.h"
 #include "plrmsg.h"
 #include "qol/stash.h"
+#include "save_sync/service.hpp"
 #include "stores.h"
 #include "tables/playerdat.hpp"
 #include "utils/algorithm/container.hpp"
@@ -2964,8 +2965,14 @@ void SaveGameData(SaveWriter &saveWriter)
 void SaveGame()
 {
 	gbValidSaveFile = true;
+#ifdef DEVILUTIONX_SFTP_SYNC
+	const auto syncErrors = SaveWriter::ErrorCount();
+#endif
 	pfile_write_hero(/*writeGameData=*/true);
 	sfile_write_stash();
+#ifdef DEVILUTIONX_SFTP_SYNC
+	save_sync::OnSaveCompleted(syncErrors);
+#endif
 }
 
 void SaveLevel(SaveWriter &saveWriter)

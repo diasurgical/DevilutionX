@@ -59,3 +59,34 @@ jobs:
       uses: codecov/codecov-action@v7
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
+
+  sftp-sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      SDL_AUDIODRIVER: dummy
+      SDL_VIDEODRIVER: dummy
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update -y
+        sudo apt-get install -y cmake curl gcc-14 g++-14 gettext git libgtest-dev libgmock-dev libbenchmark-dev libsdl2-dev libsdl2-image-dev libsodium-dev libpng-dev libbz2-dev liblua5.4-dev libssh2-1-dev ninja-build openssh-server openssl pkg-config smpq wget zlib1g-dev
+
+    - name: Build with SFTP enabled
+      run: |
+        cmake -S. -Bbuild -G Ninja -DCMAKE_C_COMPILER=gcc-14 -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_BUILD_TYPE=Debug -DDEVILUTIONX_SFTP_SYNC=ON -DBUILD_TESTING=ON -DDEVILUTIONX_SYSTEM_BENCHMARK=OFF -DDISABLE_LTO=ON
+        wget -qnc https://github.com/diasurgical/devilutionx-assets/releases/download/v2/spawn.mpq -P build
+        cmake --build build -j $(nproc)
+
+    - name: Run tests
+      run: cd build && ctest --output-on-failure -E '^SaveSyncSftp[.]DisposableLocalServer$'
+
+    # Only the disposable loopback SFTP test needs a temporary OS user and sshd.
+    - name: Run real SFTP integration test
+      run: sudo bash test/run_sftp_integration_test.sh "$PWD/build/save_sync_sftp_test"

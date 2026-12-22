@@ -21,6 +21,18 @@ public class DevilutionXSDLActivity extends SDLActivity {
 	private ExternalFilesManager fileManager;
 	private boolean noExit;
 
+	public void setSaveSyncPasswordInput(boolean enabled) {
+		SDLActivity.secureTextInput = enabled;
+	}
+
+	public byte[] loadSaveSyncSecret(String id) {
+		return SaveSyncCredentials.load(this, id);
+	}
+
+	public boolean storeSaveSyncSecret(String id, byte[] secret) {
+		return SaveSyncCredentials.store(this, id, secret);
+	}
+
 	protected void onCreate(Bundle savedInstanceState) {
 		// windowSoftInputMode=adjustPan stopped working
 		// for fullscreen apps after Android 7.0
