@@ -820,17 +820,19 @@ void MarkSpriteShadows(Point lightTile)
 		for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
 			for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
 				const Point tile { x, y };
+				const uint16_t piece = dPiece[x][y];
+				// TEST: 201 and 207 are hard-coded shadow casters; remove with the experiment.
+				const bool hardCodedCaster = piece == 201 || piece == 207;
+				if (piece == 0 || piece >= MAXTILES)
+					continue;
 				// Tiles that do not block light can hold something standing on the floor: stalagmites
 				// on solid tiles, or decorations drawn on floor tiles like the horned Hell walls.
 				// Pixels above the base diamond are that object.
-				if (TileHasAny(tile, TileProperties::BlockLight))
-					continue;
-				const uint16_t piece = dPiece[x][y];
-				if (piece == 0 || piece >= MAXTILES)
+				if (!hardCodedCaster && TileHasAny(tile, TileProperties::BlockLight))
 					continue;
 				const MICROS &micros = DPieceMicros[piece];
 				// A plain floor is two triangles, which hold nothing above the floor.
-				if (micros.mt[0].type() == TileType::LeftTriangle && micros.mt[1].type() == TileType::RightTriangle
+				if (!hardCodedCaster && micros.mt[0].type() == TileType::LeftTriangle && micros.mt[1].type() == TileType::RightTriangle
 				    && std::none_of(&micros.mt[2], &micros.mt[MicroTileLen], [](const LevelCelBlock &block) { return block.hasValue(); }))
 					continue;
 				int topBlock = -1;
@@ -850,7 +852,7 @@ void MarkSpriteShadows(Point lightTile)
 					if (!levelCelBlock.hasValue())
 						continue;
 					MarkTileFrame(GetDunFrame(pDungeonCels.get(), levelCelBlock.frame()), levelCelBlock.type(), mask, width,
-					    (block & 1) * (TILE_WIDTH / 2), (block / 2) * TILE_HEIGHT);
+					    (block & 1) * (TILE_WIDTH / 2), (block / 2) * TILE_HEIGHT, hardCodedCaster);
 				}
 				if (std::find(mask, mask + width * height, 1) == mask + width * height) {
 					shadowSpritePixels.resize(start);
@@ -1870,13 +1872,14 @@ int DiamondEdgeRow(int column)
  * @param stride Width of the mask in pixels.
  * @param col Left column of the micro frame in the mask.
  * @param rowBase Cell row of the micro frame's bottom row, counted from the floor row's bottom.
+ * @param wholeGraphic TEST: treat every pixel as a caster instead of only those above the floor.
  */
-void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride, int col, int rowBase)
+void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride, int col, int rowBase, bool wholeGraphic)
 {
 	const auto mark = [&](int y, int x0, int width) {
 		for (int x = x0; x < x0 + width; x++) {
 			const int column = col + x;
-			const int z = rowBase + y - DiamondEdgeRow(column);
+			const int z = rowBase + y - (wholeGraphic ? 0 : DiamondEdgeRow(column));
 			if (z > 0)
 				mask[static_cast<size_t>(z) * stride + column] = 1;
 		}
