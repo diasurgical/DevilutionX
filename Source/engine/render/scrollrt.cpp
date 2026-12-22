@@ -53,6 +53,7 @@
 #include "levels/dun_tile.hpp"
 #include "levels/gendung.h"
 #include "levels/tile_properties.hpp"
+#include "levels/trigs.h"
 #include "lighting.h"
 #include "lua/lua_event.hpp"
 #include "minitext.h"
@@ -827,6 +828,10 @@ void MarkSpriteShadows(Point lightTile)
 					continue;
 				const uint16_t piece = dPiece[x][y];
 				if (piece == 0 || piece >= MAXTILES)
+					continue;
+				// Stairways are recessed into the floor: what is drawn above them is not an
+				// object standing on it, so it casts no shadow.
+				if (IsStairwayPiece(piece))
 					continue;
 				const MICROS &micros = DPieceMicros[piece];
 				int topBlock = -1;
