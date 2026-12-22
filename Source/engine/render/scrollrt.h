@@ -38,9 +38,8 @@ void ClearCursor();
  * @param stride Width of the mask in pixels.
  * @param col Left column of the micro frame in the mask.
  * @param rowBase Cell row of the micro frame's bottom row, counted from the floor row's bottom.
- * @param wholeGraphic TEST: treat every pixel as a caster instead of only those above the floor.
  */
-void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride, int col, int rowBase, bool wholeGraphic = false);
+void MarkTileFrame(const uint8_t *src, TileType type, uint8_t *mask, int stride, int col, int rowBase);
 
 /**
  * @brief Shifting the view area along the logical grid
