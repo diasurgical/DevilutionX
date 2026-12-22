@@ -380,7 +380,7 @@ endif()
 add_subdirectory(Source)
 
 set(BIN_TARGET devilutionx)
-if(NINTENDO_3DS)
+if(NINTENDO_3DS OR PS2)
   set(BIN_TARGET ${BIN_TARGET}.elf)
 elseif(TARGET_PLATFORM STREQUAL "dos")
   set(BIN_TARGET devx)
@@ -518,6 +518,23 @@ if(APPLE)
 
   set(MACOSX_BUNDLE_LONG_VERSION_STRING "Version ${PROJECT_VERSION}")
   set(CPACK On)
+endif()
+
+if(PS2)
+  if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+    if(NOT CMAKE_STRIP)
+      message(FATAL_ERROR "PS2 RelWithDebInfo packaging requires a target strip tool")
+    endif()
+    # Keep an unstripped ELF for symbolication, but strip debug sections
+    # from the runnable ELF used on a memory-constrained PS2.
+    add_custom_command(
+      TARGET ${BIN_TARGET} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy
+        $<TARGET_FILE:${BIN_TARGET}>
+        "${CMAKE_CURRENT_BINARY_DIR}/devilutionx-debug.elf"
+      COMMAND ${CMAKE_STRIP} --strip-debug $<TARGET_FILE:${BIN_TARGET}>
+      VERBATIM)
+  endif()
 endif()
 
 if(PSP)

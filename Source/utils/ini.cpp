@@ -4,6 +4,7 @@
 #include <charconv>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <expected>
@@ -376,11 +377,19 @@ void Ini::set(std::string_view section, std::string_view key, float value)
 {
 	constexpr size_t BufSize = 64;
 	char buf[BufSize] {};
+#ifdef __cpp_lib_to_chars
 	const std::to_chars_result result = std::to_chars(buf, buf + BufSize, value);
 	if (result.ec != std::errc()) {
 		app_fatal("float->string failed"); // should never happen
 	}
 	set(section, key, std::string_view(buf, result.ptr - buf));
+#else
+	const int len = std::snprintf(buf, BufSize, "%g", static_cast<double>(value));
+	if (len < 0 || static_cast<size_t>(len) >= BufSize) {
+		app_fatal("float->string failed"); // should never happen
+	}
+	set(section, key, std::string_view(buf, static_cast<size_t>(len)));
+#endif
 }
 
 namespace {

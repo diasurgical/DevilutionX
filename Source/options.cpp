@@ -49,7 +49,7 @@
 #include "utils/str_split.hpp"
 #include "utils/utf8.hpp"
 
-#ifdef PSP
+#if defined(PSP) || defined(__PS2__)
 #include "utils/str_case.hpp"
 #endif
 
@@ -92,8 +92,8 @@ void DiscoverMods()
 			if (!FileExists(modScriptPath.c_str()))
 				continue;
 
-#ifdef PSP
-			// The PSP may list the `hf` mod directory as `HF`.
+#if defined(PSP) || defined(__PS2__)
+			// FAT32 on PSP/PS2 may list the `hf` mod directory as `HF`.
 			if (AsciiStrToLower(modFolder) == "hf") {
 				modNames.insert("hf");
 				continue;
@@ -217,7 +217,7 @@ Options &GetOptions()
 #if SDL_VERSION_ATLEAST(2, 0, 0)
 bool HardwareCursorSupported()
 {
-#if (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1) || __DJGPP__
+#if (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1) || __DJGPP__ || defined(__PS2__)
 	return false;
 #elif USE_SDL3
 	return true;
@@ -464,7 +464,7 @@ std::vector<OptionEntryBase *> GameModeOptions::GetEntries()
 StartUpOptions::StartUpOptions()
     : OptionCategoryBase("StartUp", N_("Start Up"), N_("Start Up Settings"))
     , diabloIntro("Diablo Intro", OptionEntryFlags::OnlyDiablo, N_("Intro"), N_("Shown Intro cinematic."),
-#ifdef PSP
+#if defined(PSP) || defined(__PS2__)
           StartUpIntro::Off,
 #else
           StartUpIntro::Once,
@@ -475,7 +475,7 @@ StartUpOptions::StartUpOptions()
               { StartUpIntro::On, N_("ON") },
           })
     , hellfireIntro("Hellfire Intro", OptionEntryFlags::OnlyHellfire, N_("Intro"), N_("Shown Intro cinematic."),
-#ifdef PSP
+#if defined(PSP) || defined(__PS2__)
           StartUpIntro::Off,
 #else
           StartUpIntro::Once,
@@ -486,7 +486,7 @@ StartUpOptions::StartUpOptions()
               { StartUpIntro::On, N_("ON") },
           })
     , splash("Splash", OptionEntryFlags::None, N_("Splash"), N_("Shown splash screen."),
-#ifdef PSP
+#if defined(PSP) || defined(__PS2__)
           StartUpSplash::TitleDialog,
 #else
           StartUpSplash::LogoAndTitleDialog,
@@ -582,6 +582,10 @@ void OptionEntryResolution::LoadFromIni(std::string_view category)
 	// Only the two PSP resolutions are supported.
 	if (size_ != PspWidescreenLogicalSize)
 		size_ = PspStandardLogicalSize;
+#elif defined(__PS2__)
+	// Only the two PS2 resolutions are supported.
+	if (size_ != Ps2WidescreenLogicalSize)
+		size_ = Ps2StandardLogicalSize;
 #endif
 }
 void OptionEntryResolution::SaveToIni(std::string_view category) const
@@ -780,7 +784,7 @@ GraphicsOptions::GraphicsOptions()
           )
 #if !defined(USE_SDL1) || defined(__3DS__)
     , fitToScreen("Fit to Screen", OptionEntryFlags::CantChangeInGame | OptionEntryFlags::RecreateUI, N_("Fit to Screen"), N_("Automatically adjust the game window to your current desktop screen aspect ratio and resolution."),
-#if defined(__DJGPP__) || defined(__EMSCRIPTEN__)
+#if defined(__DJGPP__) || defined(__EMSCRIPTEN__) || defined(__PS2__)
           false
 #else
           true
@@ -796,7 +800,7 @@ GraphicsOptions::GraphicsOptions()
 #endif
           )
     , scaleQuality("Scaling Quality", OptionEntryFlags::None, N_("Scaling Quality"), N_("Enables optional filters to the output image when upscaling."),
-#ifdef PSP
+#if defined(PSP) || defined(__PS2__)
           ScalingQuality::BilinearFiltering,
 #else
           ScalingQuality::AnisotropicFiltering,
@@ -853,16 +857,18 @@ std::vector<OptionEntryBase *> GraphicsOptions::GetEntries()
 	// clang-format off
 	return {
 		&resolution,
-#ifndef __vita__
+#if !defined(__vita__) && !defined(__PS2__)
 		&fullscreen,
 #endif
-#if !defined(USE_SDL1) || defined(__3DS__)
+#if (!defined(USE_SDL1) && !defined(__PS2__)) || defined(__3DS__)
 		&fitToScreen,
 #endif
 #ifndef USE_SDL1
 		&upscale,
 		&scaleQuality,
+#ifndef __PS2__
 		&integerScaling,
+#endif
 #endif
 		&frameRateControl,
 		&brightness,

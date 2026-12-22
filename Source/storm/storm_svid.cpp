@@ -480,7 +480,18 @@ bool SVidPlayBegin(const char *filename, int flags)
 	if (renderer != nullptr) {
 		const int renderWidth = static_cast<int>(SVidWidth);
 		const int renderHeight = static_cast<int>(SVidHeight);
+#ifdef __PS2__
+		// Free the gameplay texture before allocating the movie texture to
+		// stay within the PS2 GS's 4 MiB VRAM budget.
+		texture.reset();
+#endif
 		texture = SDLWrap::CreateTexture(renderer, DEVILUTIONX_DISPLAY_TEXTURE_FORMAT, SDL_TEXTUREACCESS_STREAMING, renderWidth, renderHeight);
+#ifdef __PS2__
+		// Compensate for SDL2 PS2 gsKit's 0x80 = 1.0x GS texture modulation scale.
+		SDL_SetTextureColorMod(texture.get(), 0x80, 0x80, 0x80);
+		SDL_SetTextureAlphaMod(texture.get(), 0x80);
+		SDL_SetTextureBlendMode(texture.get(), SDL_BLENDMODE_NONE);
+#else
 		if (
 #ifdef USE_SDL3
 		    !SDL_SetRenderLogicalPresentation(renderer, renderWidth, renderHeight,
@@ -491,6 +502,7 @@ bool SVidPlayBegin(const char *filename, int flags)
 		) {
 			ErrSdl();
 		}
+#endif
 	}
 #if defined(DEVILUTIONX_DISPLAY_PIXELFORMAT) && DEVILUTIONX_DISPLAY_PIXELFORMAT == SDL_PIXELFORMAT_INDEX8
 	else {
@@ -625,7 +637,11 @@ void SVidPlayEnd()
 #ifndef USE_SDL1
 #ifndef PSP
 	if (renderer != nullptr) {
+#ifdef __PS2__
+		texture.reset();
+#endif
 		texture = SDLWrap::CreateTexture(renderer, DEVILUTIONX_DISPLAY_TEXTURE_FORMAT, SDL_TEXTUREACCESS_STREAMING, gnScreenWidth, gnScreenHeight);
+#ifndef __PS2__
 		if (
 #ifdef USE_SDL3
 		    !SDL_SetRenderLogicalPresentation(renderer, gnScreenWidth, gnScreenHeight,
@@ -636,6 +652,7 @@ void SVidPlayEnd()
 		) {
 			ErrSdl();
 		}
+#endif
 	}
 #if defined(DEVILUTIONX_DISPLAY_PIXELFORMAT) && DEVILUTIONX_DISPLAY_PIXELFORMAT == SDL_PIXELFORMAT_INDEX8
 	else {

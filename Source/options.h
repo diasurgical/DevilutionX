@@ -361,6 +361,9 @@ private:
 #ifdef PSP
 constexpr Size PspStandardLogicalSize { 640, 480 };
 constexpr Size PspWidescreenLogicalSize { 848, 480 };
+#elif defined(__PS2__)
+constexpr Size Ps2StandardLogicalSize { 640, 480 };
+constexpr Size Ps2WidescreenLogicalSize { 832, 480 };
 #endif
 
 class OptionEntryResolution : public OptionEntryListBase {

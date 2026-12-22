@@ -1,0 +1,80 @@
+---
+name: Sony PlayStation 2
+
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+  pull_request:
+    types: [opened, synchronize]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install dependencies
+        run: apk add --no-cache cmake ninja gettext pkgconf
+
+      - name: Configure CMake
+        run: |
+          cmake \
+            -S . \
+            -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_TOOLCHAIN_FILE=${PS2DEV}/share/ps2dev.cmake
+
+      - name: Build DevilutionX
+        run: cmake --build build
+
+      - name: Upload Package
+        if: ${{ !env.ACT }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: devilutionx-ps2
+          if-no-files-found: error
+          path: |
+            build/devilutionx.elf
+            build/assets/
+            build/mods/
+
+      - name: Upload Debug Executable
+        if: ${{ !env.ACT }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: devilutionx-ps2-debug
+          if-no-files-found: error
+          path: build/devilutionx-debug.elf
+
+      - name: Package Release
+        if: ${{ github.event_name == 'release' && !env.ACT }}
+        working-directory: build
+        run: cmake -E tar cf ../devilutionx-ps2.zip --format=zip devilutionx.elf assets mods
+
+      - name: Update Release
+        if: ${{ github.event_name == 'release' && !env.ACT }}
+        uses: svenstaro/upload-release-action@v2
+        with:
+          asset_name: devilutionx-ps2.zip
+          file: devilutionx-ps2.zip
+          overwrite: true

@@ -3367,7 +3367,7 @@ std::expected<void, std::string> LoadGameLevelSetLevel(bool firstflag, lvl_entry
 	RETURN_IF_ERROR(InitMonsters());
 	IncProgress();
 	if (!HeadlessMode) {
-#if !defined(USE_SDL1) && !defined(__vita__)
+#if !defined(USE_SDL1) && !defined(__vita__) && !defined(__PS2__)
 		InitVirtualGamepadGFX();
 #endif
 		RETURN_IF_ERROR(InitMissileGFX());
@@ -3425,7 +3425,7 @@ std::expected<void, std::string> LoadGameLevelStandardLevel(bool firstflag, lvl_
 	} else if (!HeadlessMode) {
 		IncProgress();
 
-#if !defined(USE_SDL1) && !defined(__vita__)
+#if !defined(USE_SDL1) && !defined(__vita__) && !defined(__PS2__)
 		InitVirtualGamepadGFX();
 #endif
 
