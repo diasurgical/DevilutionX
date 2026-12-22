@@ -70,6 +70,33 @@ const uint16_t L6UpList[] = { 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76
 const uint16_t L6DownList[] = { 56, 57, 58, 59, 60, 61, 62, 63 };
 } // namespace
 
+bool IsStairwayPiece(uint16_t piece)
+{
+	const auto containsPiece = [piece](const auto &list) {
+		return c_any_of(list, [piece](uint16_t tileId) { return tileId == piece; });
+	};
+
+	switch (leveltype) {
+	case DTYPE_TOWN:
+		return containsPiece(TownDownList) || containsPiece(TownWarp1List)
+		    || containsPiece(TownCryptList) || containsPiece(TownHiveList);
+	case DTYPE_CATHEDRAL:
+		return containsPiece(L1UpList) || containsPiece(L1DownList);
+	case DTYPE_CATACOMBS:
+		return containsPiece(L2UpList) || containsPiece(L2DownList) || containsPiece(L2TWarpUpList);
+	case DTYPE_CAVES:
+		return containsPiece(L3UpList) || containsPiece(L3DownList) || containsPiece(L3TWarpUpList);
+	case DTYPE_HELL:
+		return containsPiece(L4UpList) || containsPiece(L4DownList) || containsPiece(L4TWarpUpList);
+	case DTYPE_NEST:
+		return containsPiece(L6UpList) || containsPiece(L6DownList) || containsPiece(L6TWarpUpList);
+	case DTYPE_CRYPT:
+		return containsPiece(L5UpList) || containsPiece(L5DownList) || containsPiece(L5TWarpUpList);
+	default:
+		return false;
+	}
+}
+
 void InitNoTriggers()
 {
 	numtrigs = 0;

@@ -42,6 +42,14 @@ void CheckTrigForce();
 void CheckTriggers();
 
 /**
+ * @brief Whether the dungeon piece is part of a stairway of the current level type.
+ *
+ * Stairways are drawn into the floor rather than standing on it, so they do not cast
+ * sprite shadows.
+ */
+bool IsStairwayPiece(uint16_t piece);
+
+/**
  * @brief Check if the provided position is in the entrance boundary of the entrance.
  * @param entrance The entrance to check.
  * @param position The position to check against the entrance boundary.

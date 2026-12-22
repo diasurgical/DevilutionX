@@ -5,6 +5,7 @@
 
 #include "engine/render/scrollrt.h"
 #include "levels/dun_tile.hpp"
+#include "levels/trigs.h"
 
 namespace devilution {
 namespace {
@@ -114,6 +115,25 @@ TEST(TileShadowTest, TransparentSquareKeepsPixelsAboveTheDiamond)
 		EncodeRow(floor, { 0, 32 });
 	const std::vector<uint8_t> floorMask = Mark(TileType::TransparentSquare, floor, 0, 0);
 	EXPECT_TRUE(std::all_of(floorMask.begin(), floorMask.end(), [](uint8_t value) { return value == 0; }));
+}
+
+TEST(TileShadowTest, StairwaysAreExcludedPerLevelType)
+{
+	const dungeon_type previousLevelType = leveltype;
+
+	leveltype = DTYPE_CATHEDRAL;
+	EXPECT_TRUE(IsStairwayPiece(105)); // stairs down from the cathedral
+	EXPECT_FALSE(IsStairwayPiece(9));  // low obstacle, not a stairway
+
+	leveltype = DTYPE_CATACOMBS;
+	EXPECT_TRUE(IsStairwayPiece(269));
+	EXPECT_FALSE(IsStairwayPiece(105)); // the id belongs to another level type
+
+	leveltype = DTYPE_CRYPT;
+	EXPECT_TRUE(IsStairwayPiece(124));
+	EXPECT_TRUE(IsStairwayPiece(156));
+
+	leveltype = previousLevelType;
 }
 
 TEST(TileShadowTest, TrapezoidsHaveAFullUpperHalf)
