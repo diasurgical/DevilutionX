@@ -820,15 +820,19 @@ void MarkSpriteShadows(Point lightTile)
 		for (int x = std::max(0, lightTile.x - Reach); x <= std::min(MAXDUNX - 1, lightTile.x + Reach); x++) {
 			for (int y = std::max(0, lightTile.y - Reach); y <= std::min(MAXDUNY - 1, lightTile.y + Reach); y++) {
 				const Point tile { x, y };
-				// Solid tiles that do not block light are low obstacles standing on the floor, like
-				// stalagmites. All their micro blocks can hold pixels above the floor: the part above
-				// the base diamond is the object.
-				if (!TileHasAny(tile, TileProperties::Solid) || TileHasAny(tile, TileProperties::BlockLight))
+				// Tiles that do not block light can hold something standing on the floor: stalagmites
+				// on solid tiles, or decorations drawn on floor tiles like the horned Hell walls.
+				// Pixels above the base diamond are that object.
+				if (TileHasAny(tile, TileProperties::BlockLight))
 					continue;
 				const uint16_t piece = dPiece[x][y];
 				if (piece == 0 || piece >= MAXTILES)
 					continue;
 				const MICROS &micros = DPieceMicros[piece];
+				// A plain floor is two triangles, which hold nothing above the floor.
+				if (micros.mt[0].type() == TileType::LeftTriangle && micros.mt[1].type() == TileType::RightTriangle
+				    && std::none_of(&micros.mt[2], &micros.mt[MicroTileLen], [](const LevelCelBlock &block) { return block.hasValue(); }))
+					continue;
 				int topBlock = -1;
 				for (int block = 0; block < MicroTileLen; block++) {
 					if (micros.mt[block].hasValue())
