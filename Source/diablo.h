@@ -77,7 +77,7 @@ extern DVL_API_FOR_TEST Point MousePosition;
 
 extern bool gbRunGameResult;
 extern bool ReturnToMainMenu;
-extern bool gbProcessPlayers;
+extern DVL_API_FOR_TEST bool gbProcessPlayers;
 extern DVL_API_FOR_TEST bool gbLoadGame;
 extern bool cineflag;
 /* These are defined in fonts.h */
@@ -109,7 +109,14 @@ void diablo_focus_unpause();
 bool PressEscKey();
 void DisableInputEventHandler(const SDL_Event &event, uint16_t modState);
 std::expected<void, std::string> LoadGameLevel(bool firstflag, lvl_entry lvldir);
-bool IsDiabloAlive(bool playSFX);
+/** @brief Whether defeating Diablo should trigger the original game ending. */
+bool ShouldEndGameOnDiabloDeath();
+/** @brief Whether player processing should be enabled when loading a game. */
+bool ShouldProcessPlayers(bool playSFX);
+/** @brief Whether a completed singleplayer save needs the continuation option enabled. */
+bool CompletedSaveRequiresContinuation();
+/** @brief Exit the rejected load without saving and request a notice in the main menu. */
+bool RejectCompletedGameLoad();
 void PrintScreen(SDL_Keycode vkey);
 
 /**
@@ -127,6 +134,6 @@ extern bool DebugDisableNetworkTimeout;
 /**
  * @brief Specifies what game logic step is currently executed
  */
-extern GameLogicStep gGameLogicStep;
+extern DVL_API_FOR_TEST GameLogicStep gGameLogicStep;
 
 } // namespace devilution
