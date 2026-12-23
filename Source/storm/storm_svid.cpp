@@ -638,10 +638,9 @@ void SVidPlayEnd()
 #ifndef PSP
 	if (renderer != nullptr) {
 #ifdef __PS2__
-		texture.reset();
-#endif
+		ReinitializeTexture();
+#else
 		texture = SDLWrap::CreateTexture(renderer, DEVILUTIONX_DISPLAY_TEXTURE_FORMAT, SDL_TEXTUREACCESS_STREAMING, gnScreenWidth, gnScreenHeight);
-#ifndef __PS2__
 		if (
 #ifdef USE_SDL3
 		    !SDL_SetRenderLogicalPresentation(renderer, gnScreenWidth, gnScreenHeight,
