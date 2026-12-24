@@ -318,6 +318,12 @@ std::expected<UniqueMonsterPack, std::string> ParseUniqueMonsterPack(std::string
 
 } // namespace
 
+_monster_id GetModMonsterId(std::string_view name)
+{
+	const auto it = AdditionalMonsterIdStringsToIndices.find(std::string(name));
+	return it != AdditionalMonsterIdStringsToIndices.end() ? static_cast<_monster_id>(it->second) : MT_INVALID;
+}
+
 void LoadMonstDatFromFile(DataFile &dataFile, const std::string_view filename, bool grow)
 {
 	dataFile.skipHeaderOrDie(filename);

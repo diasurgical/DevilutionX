@@ -7,6 +7,8 @@
 #include <utility>
 
 #include "cursor.h"
+#include "effects.h"
+#include "plrmsg.h"
 #include "cursor_defs.hpp"
 #include "engine/clx_sprite.hpp"
 #include "engine/load_cel.hpp"
@@ -23,6 +25,8 @@
 #include "utils/language.h"
 #include "utils/log.hpp"
 #include "utils/str_case.hpp"
+#include "utils/str_cat.hpp"
+#include "sanitarium.hpp"
 
 namespace devilution {
 namespace {
@@ -688,6 +692,98 @@ void TalkToGirl(Player &player, Towner &girl)
 	}
 }
 
+/** @brief Deepest main dungeon level (1-16) the hero has been to, or 0. */
+int DeepestLevelVisited()
+{
+	for (int level = 16; level > 0; level--) {
+		if (MyPlayer->_pLvlVisited[level])
+			return level;
+	}
+	return 0;
+}
+
+const TalkerStage *GetTalkerStage(std::string_view shortName)
+{
+	const int deepest = DeepestLevelVisited();
+	const TalkerStage *best = nullptr;
+	for (const TalkerStage &stage : TalkerStages) {
+		if (stage.shortName == shortName && stage.minLevel <= deepest && stage.condition.isMet() && (best == nullptr || stage.minLevel >= best->minLevel))
+			best = &stage;
+	}
+	return best;
+}
+
+/** Replaces the placeholder {name} with the hero's name. */
+std::string WithHeroName(std::string text)
+{
+	constexpr std::string_view Placeholder = "{name}";
+	if (const size_t at = text.find(Placeholder); at != std::string::npos)
+		text.replace(at, Placeholder.size(), MyPlayer->name());
+	return text;
+}
+
+/** Short name of the talker whose menu is open. */
+std::string TalkingTalker;
+Point TalkingTalkerPosition;
+/** Answers heard since entering town. */
+std::vector<_speech_id> HeardAnswers;
+
+/** Game ticks until the hero's thought is heard after entering town; 0 when none is pending. */
+int TownThoughtDelay;
+
+void PlayTownThought()
+{
+	const int deepest = DeepestLevelVisited();
+	const TownThought *best = nullptr;
+	for (const TownThought &thought : TownThoughts) {
+		if (thought.minLevel <= deepest && (best == nullptr || thought.minLevel >= best->minLevel))
+			best = &thought;
+	}
+	if (best == nullptr || best->texts.empty())
+		return;
+
+	static std::unordered_map<int, size_t> nextThought;
+	size_t &next = nextThought[best->minLevel];
+	const Speech &speech = Speeches[best->texts[next % best->texts.size()]];
+	next++;
+	PlaySFX(speech.sfxnr);
+	EventPlrMsg(speech.txtstr);
+}
+
+/**
+ * @brief Generic voiced NPC: each conversation plays the next of its lines for the current stage.
+ */
+void TalkToTalker(Player & /*player*/, Towner &talker)
+{
+	static std::unordered_map<std::string, size_t> nextLine;
+
+	const auto entry = std::find_if(ActiveTownerEntries.begin(), ActiveTownerEntries.end(),
+	    [&](const TownerDataEntry &e) { return e.type == TOWN_TALKER && e.position == talker.position && e.name == talker.name; });
+	if (entry == ActiveTownerEntries.end())
+		return;
+
+	const TalkerStage *stage = GetTalkerStage(entry->shortName);
+	const std::vector<_speech_id> &texts = stage != nullptr ? stage->texts : entry->gossipTexts;
+	if (texts.empty())
+		return;
+
+	TownThoughtDelay = 0;
+	TalkingTalker = entry->shortName;
+	TalkingTalkerPosition = talker.position;
+	UpdateCrossQuest();
+	if (!GetTalkerTopics().empty()) {
+		StartStore(TalkID::Talker);
+		return;
+	}
+	size_t &line = nextLine[stage != nullptr ? StrCat(entry->name, "|", static_cast<int>(stage->minLevel)) : entry->name];
+	TownerTalk(texts[line % texts.size()]);
+	line++;
+}
+
+void TalkToScenery(Player & /*player*/, Towner & /*scenery*/)
+{
+}
+
 const TownerData TownersData[] = {
 	// clang-format off
 	// type          init (nullptr = default)  talk
@@ -704,6 +800,9 @@ const TownerData TownersData[] = {
 	{ TOWN_COWFARM, InitCowFarmer, TalkToCowFarmer   },
 	{ TOWN_FARMER,  nullptr,       TalkToFarmer      },
 	{ TOWN_GIRL,    nullptr,       TalkToGirl        },
+	{ TOWN_TALKER,  nullptr,       TalkToTalker      },
+	{ TOWN_SCENERY, nullptr,       TalkToScenery     },
+	{ TOWN_GROUND,  nullptr,       TalkToScenery     },
 	// clang-format on
 };
 
@@ -931,12 +1030,21 @@ void InitTowners()
 	ActiveTownerEntries = ResolveTownerEntries(GetCurrentTownConfig());
 
 	SetTalkingTowner(std::nullopt);
+	TownThoughtDelay = 60; // 3 seconds
+	HeardAnswers.clear();
 	Towners.clear();
 	Towners.reserve(ActiveTownerEntries.size());
 	int16_t i = 0;
-	for (const auto &entry : ActiveTownerEntries) {
+	for (auto &entry : ActiveTownerEntries) {
 		if (!IsTownerPresent(entry.type))
 			continue;
+		if (IsAnyOf(entry.type, TOWN_TALKER, TOWN_SCENERY, TOWN_GROUND)) {
+			const TalkerStage *stage = GetTalkerStage(entry.shortName);
+			if (stage != nullptr && !stage->present)
+				continue;
+		}
+		if (entry.type == TOWN_TALKER)
+			entry.name = WithHeroName(entry.name);
 
 		auto behaviorIt = TownerBehaviors.find(entry.type);
 		if (behaviorIt == TownerBehaviors.end() || behaviorIt->second == nullptr)
@@ -944,12 +1052,48 @@ void InitTowners()
 
 		// It's necessary to assign this before invoking townerData.init()
 		// specifically for the cows that need to read this value to fill adjacent tiles
-		dMonster[entry.position.x][entry.position.y] = i + 1;
+		if (entry.type != TOWN_GROUND)
+			dMonster[entry.position.x][entry.position.y] = i + 1;
 
 		Towners.emplace_back();
 		InitTownerInfo(Towners.back(), *behaviorIt->second, entry);
 		i++;
 	}
+}
+
+std::string GetTalkingTalkerName()
+{
+	return WithHeroName(TalkingTalker);
+}
+
+Point GetTalkingTalkerPosition()
+{
+	return TalkingTalkerPosition;
+}
+
+std::vector<const TalkerTopic *> GetTalkerTopics()
+{
+	const int deepest = DeepestLevelVisited();
+	std::vector<const TalkerTopic *> topics;
+	for (const TalkerTopic &topic : TalkerTopics) {
+		if (topic.shortName != TalkingTalker || deepest < topic.minLevel || deepest > topic.maxLevel || !topic.condition.isMet())
+			continue;
+		if (topic.requires_ != TEXT_NONE && std::find(HeardAnswers.begin(), HeardAnswers.end(), topic.requires_) == HeardAnswers.end())
+			continue;
+		topics.push_back(&topic);
+	}
+	return topics;
+}
+
+std::string GetTalkerQuestion(const TalkerTopic &topic)
+{
+	return WithHeroName(topic.question);
+}
+
+void MarkTalkerAnswerHeard(_speech_id answer)
+{
+	if (std::find(HeardAnswers.begin(), HeardAnswers.end(), answer) == HeardAnswers.end())
+		HeardAnswers.push_back(answer);
 }
 
 void FreeTownerGFX()
@@ -962,6 +1106,9 @@ void FreeTownerGFX()
 
 void ProcessTowners()
 {
+	if (TownThoughtDelay > 0 && !qtextflag && --TownThoughtDelay == 0)
+		PlayTownThought();
+
 	// BUGFIX: should be `i < numtowners`, was `i < NUM_TOWNERS`
 	for (auto &towner : Towners) {
 		if (towner._ttype == TOWN_DEADGUY) {

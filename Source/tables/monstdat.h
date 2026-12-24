@@ -60,6 +60,7 @@ enum class MonsterAIID : int8_t {
 	Psychorb,
 	Necromorb,
 	BoneDemon,
+	Jeddah,
 	Invalid = -1,
 };
 
@@ -350,6 +351,9 @@ struct UniqueMonsterData {
 extern std::vector<MonsterData> MonstersData;
 extern const _monster_id MonstConvTbl[];
 extern std::vector<UniqueMonsterData> UniqueMonstersData;
+
+/** @brief Returns the type of a monster added by a mod, or MT_INVALID. */
+_monster_id GetModMonsterId(std::string_view name);
 
 void LoadMonstDatFromFile(DataFile &dataFile, std::string_view filename, bool grow);
 void LoadUniqueMonstDatFromFile(DataFile &dataFile, std::string_view filename);

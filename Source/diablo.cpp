@@ -104,6 +104,7 @@
 #include "qol/visual_store.h"
 #include "qol/xpbar.h"
 #include "quick_messages.hpp"
+#include "sanitarium.hpp"
 #include "restrict.h"
 #include "stores.h"
 #include "storm/storm_net.hpp"
@@ -1410,7 +1411,9 @@ std::expected<void, std::string> LoadLvlGFX()
 	}
 	case DTYPE_CATHEDRAL:
 		return loadAll(
-		    "levels\\l1data\\l1.cel",
+		    IsPaintedLevel() ? "levels\\pumpkin\\patch.cel"
+		        : IsWardLevel() ? "levels\\ward\\l1.cel"
+		                        : "levels\\l1data\\l1.cel",
 		    "levels\\l1data\\l1.til",
 		    "levels\\l1data\\l1s");
 	case DTYPE_CATACOMBS:
@@ -1494,6 +1497,8 @@ void CreateLevel(lvl_entry entry)
 		Freeupstairs();
 	}
 	LoadRndLvlPal(leveltype);
+	if (IsWardLevel() && !HeadlessMode)
+		LoadPaletteAndInitBlending("levels\\ward\\ward.pal");
 }
 
 void UnstuckChargers()
@@ -1551,6 +1556,7 @@ void GameLogic()
 		gGameLogicStep = GameLogicStep::ProcessPlayers;
 		ProcessPlayers();
 	}
+	ProcessVisions();
 	if (leveltype != DTYPE_TOWN) {
 		gGameLogicStep = GameLogicStep::ProcessMonsters;
 #ifdef _DEBUG
@@ -2754,6 +2760,7 @@ void SetCursorPos(Point position)
 
 void FreeGameMem()
 {
+	FreeVisionGFX();
 	pDungeonCels = nullptr;
 	pMegaTiles = nullptr;
 	pSpecialCels = std::nullopt;
@@ -3494,7 +3501,8 @@ void LoadGameLevelCalculateCursor()
 
 std::expected<void, std::string> LoadGameLevel(bool firstflag, lvl_entry lvldir)
 {
-	const _music_id neededTrack = GetLevelMusic(leveltype);
+	// The nest is not part of this game, so the pumpkin patch borrows its track
+	const _music_id neededTrack = IsPaintedLevel() ? TMUSIC_NEST : GetLevelMusic(leveltype);
 
 	ClearFloatingNumbers();
 	LoadGameLevelStopMusic(neededTrack);
@@ -3505,12 +3513,14 @@ std::expected<void, std::string> LoadGameLevel(bool firstflag, lvl_entry lvldir)
 	IncProgress();
 
 	RETURN_IF_ERROR(LoadTrns());
+	GentleDarkness = IsWardLevel() || IsPaintedLevel();
 	MakeLightTable();
 	RETURN_IF_ERROR(LoadLevelSOLData());
 
 	IncProgress();
 
 	RETURN_IF_ERROR(LoadLvlGFX());
+	RETURN_IF_ERROR(LoadVisionGFX());
 	SetDungeonMicros(pDungeonCels, MicroTileLen);
 	ClearClxDrawCache();
 

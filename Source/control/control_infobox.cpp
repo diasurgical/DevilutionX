@@ -17,6 +17,7 @@
 #include "utils/screen_reader.hpp"
 #include "utils/str_cat.hpp"
 #include "utils/str_split.hpp"
+#include "sanitarium.hpp"
 
 namespace devilution {
 
@@ -419,7 +420,9 @@ void DrawInfoBox(const Surface &out)
 				const Monster &monster = Monsters[pcursmonst];
 				InfoColor = UiFlags::ColorWhite;
 				InfoString = monster.name();
-				if (monster.isUnique()) {
+				if (const std::string_view person = GetVisionName(monster); !person.empty()) {
+					InfoString = person;
+				} else if (monster.isUnique()) {
 					InfoColor = UiFlags::ColorWhitegold;
 					PrintUniqueHistory();
 				} else {

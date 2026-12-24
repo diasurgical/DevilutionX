@@ -20,6 +20,9 @@
 namespace devilution {
 
 std::vector<TownerDataEntry> TownersDataEntries;
+std::vector<TalkerStage> TalkerStages;
+std::vector<TownThought> TownThoughts;
+std::vector<TalkerTopic> TalkerTopics;
 std::unordered_map<_talker_id, std::array<_speech_id, MAXQUESTS>> TownerQuestDialogTable;
 
 namespace {
@@ -131,6 +134,95 @@ void LoadTownersFromFile()
 	TownersDataEntries.shrink_to_fit();
 }
 
+void ReadQuestCondition(RecordReader &reader, QuestCondition &condition)
+{
+	std::string value;
+	reader.readString("quest", value);
+	const size_t separator = value.find(':');
+	if (separator == std::string::npos)
+		return;
+	const auto quest = magic_enum::enum_cast<quest_id>(std::string_view(value).substr(0, separator));
+	std::string_view stateName = std::string_view(value).substr(separator + 1);
+	if (const size_t second = stateName.find(':'); second != std::string_view::npos) {
+		condition.progress = static_cast<uint8_t>(stateName[second + 1] - '0');
+		stateName = stateName.substr(0, second);
+	}
+	const auto state = magic_enum::enum_cast<quest_state>(stateName);
+	if (!quest.has_value() || !state.has_value())
+		app_fatal(StrCat("Invalid quest condition: ", value));
+	condition.quest = *quest;
+	condition.state = *state;
+}
+
+void LoadTalkerStagesFromFile()
+{
+	TalkerStages.clear();
+	const std::string_view filename = "txtdata\\towners\\talker_stages.tsv";
+	std::expected<DataFile, DataFile::Error> dataFile = DataFile::load(filename);
+	if (!dataFile.has_value())
+		return; // Only provided by mods.
+	dataFile->skipHeaderOrDie(filename);
+	for (DataFileRecord record : *dataFile) {
+		RecordReader reader { record, filename };
+		TalkerStage &entry = TalkerStages.emplace_back();
+		reader.readString("shortName", entry.shortName);
+		reader.readInt("minLevel", entry.minLevel);
+		ReadQuestCondition(reader, entry.condition);
+		std::string texts;
+		reader.readString("texts", texts);
+		entry.present = !texts.empty();
+		ParseGossipTexts(texts, entry.texts);
+	}
+}
+
+void LoadTalkerTopicsFromFile()
+{
+	TalkerTopics.clear();
+	const std::string_view filename = "txtdata\\towners\\talker_topics.tsv";
+	std::expected<DataFile, DataFile::Error> dataFile = DataFile::load(filename);
+	if (!dataFile.has_value())
+		return; // Only provided by mods.
+	dataFile->skipHeaderOrDie(filename);
+	for (DataFileRecord record : *dataFile) {
+		RecordReader reader { record, filename };
+		TalkerTopic entry;
+		reader.readString("shortName", entry.shortName);
+		reader.readInt("minLevel", entry.minLevel);
+		reader.readInt("maxLevel", entry.maxLevel);
+		ReadQuestCondition(reader, entry.condition);
+		reader.readString("question", entry.question);
+		std::string text;
+		std::vector<_speech_id> ids;
+		reader.readString("answer", text);
+		ParseGossipTexts(text, ids);
+		entry.answer = ids.empty() ? TEXT_NONE : ids.front();
+		ids.clear();
+		reader.readString("requires", text);
+		ParseGossipTexts(text, ids);
+		entry.requires_ = ids.empty() ? TEXT_NONE : ids.front();
+		if (entry.answer != TEXT_NONE)
+			TalkerTopics.push_back(std::move(entry));
+	}
+}
+
+void LoadTownThoughtsFromFile()
+{
+	TownThoughts.clear();
+	const std::string_view filename = "txtdata\\towners\\town_thoughts.tsv";
+	std::expected<DataFile, DataFile::Error> dataFile = DataFile::load(filename);
+	if (!dataFile.has_value())
+		return; // Only provided by mods.
+	dataFile->skipHeaderOrDie(filename);
+	for (DataFileRecord record : *dataFile) {
+		RecordReader reader { record, filename };
+		TownThought &entry = TownThoughts.emplace_back();
+		reader.readInt("minLevel", entry.minLevel);
+		std::string texts;
+		reader.readString("texts", texts);
+		ParseGossipTexts(texts, entry.texts);
+	}
+}
+
 void LoadQuestDialogFromFile()
 {
 	const std::string_view filename = "txtdata\\towners\\quest_dialog.tsv";
@@ -212,10 +304,18 @@ void LoadQuestDialogFromFile()
 
 } // namespace
 
+bool QuestCondition::isMet() const
+{
+	return !quest.has_value() || (Quests[*quest]._qactive == state && (!progress.has_value() || Quests[*quest]._qvar1 == *progress));
+}
+
 void LoadTownerData()
 {
 	LoadTownersFromFile();
 	LoadQuestDialogFromFile();
+	LoadTalkerStagesFromFile();
+	LoadTalkerTopicsFromFile();
+	LoadTownThoughtsFromFile();
 }
 
 _speech_id GetTownerQuestDialog(_talker_id type, quest_id quest)

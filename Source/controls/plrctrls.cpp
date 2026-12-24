@@ -236,7 +236,7 @@ void CheckTownersNearby()
 		const int distance = GetDistance(Towners[i].position, 2);
 		if (distance == 0)
 			continue;
-		if (!IsTownerPresent(Towners[i]._ttype))
+		if (!IsTownerPresent(Towners[i]._ttype) || !IsTownerSelectable(Towners[i]))
 			continue;
 		pcursmonst = static_cast<int>(i);
 	}

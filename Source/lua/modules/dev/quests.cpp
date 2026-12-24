@@ -11,6 +11,7 @@
 #include "quests.h"
 #include "utils/is_of.hpp"
 #include "utils/str_cat.hpp"
+#include "sanitarium.hpp"
 
 namespace devilution {
 namespace {
@@ -44,7 +45,8 @@ std::string DebugCmdQuestInfo(const uint8_t questId)
 	if (questId >= MAXQUESTS) return StrCat("Quest ", questId, " does not exist!");
 	const Quest &quest = Quests[questId];
 	return StrCat("Quest id=", quest._qidx, " ", QuestsData[quest._qidx]._qlstr,
-	    " active=", quest._qactive, " var1=", quest._qvar1, " var2=", quest._qvar2);
+	    " active=", quest._qactive, " var1=", quest._qvar1, " var2=", quest._qvar2,
+	    " level=", quest._qlevel, " position=", quest.position.x, ",", quest.position.y);
 }
 
 std::string DebugCmdQuestsInfo()
@@ -67,6 +69,9 @@ sol::table LuaDevQuestsModule(sol::state_view &lua)
 	LuaSetDocFn(table, "activateAll", "()", "Activate all available quests.", &DebugCmdEnableQuests);
 	LuaSetDocFn(table, "all", "()", "Information on all available quest.", &DebugCmdQuestsInfo);
 	LuaSetDocFn(table, "info", "(id: number)", "Information on the given quest.", &DebugCmdQuestInfo);
+	LuaSetDocFn(table, "lights", "()", "The lights come on.", &DebugLightsOn);
+	LuaSetDocFn(table, "where", "() -> string", "Where the things of the mod are.", &DebugWhere);
+	LuaSetDocFn(table, "crumble", "()", "A monster crumbles.", &DebugCrumble);
 	return table;
 }
 

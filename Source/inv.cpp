@@ -50,6 +50,7 @@
 #include "utils/sdl_geometry.h"
 #include "utils/str_cat.hpp"
 #include "utils/utf8.hpp"
+#include "sanitarium.hpp"
 
 namespace devilution {
 
@@ -994,6 +995,11 @@ void TryCombineNaKrulNotes(Player &player, Item &noteItem)
 void CheckQuestItem(Player &player, Item &questItem)
 {
 	const Player &myPlayer = *MyPlayer;
+
+	if (IsStolenCross(questItem.IDidx) && Quests[Q_CROSS]._qactive == QUEST_INIT) {
+		Quests[Q_CROSS]._qactive = QUEST_ACTIVE;
+		Quests[Q_CROSS]._qlog = true;
+	}
 
 	if (Quests[Q_BLIND]._qactive == QUEST_ACTIVE
 	    && (questItem.IDidx == IDI_OPTAMULET

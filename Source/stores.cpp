@@ -39,6 +39,7 @@
 #include "utils/log.hpp"
 #include "utils/str_cat.hpp"
 #include "utils/utf8.hpp"
+#include "sanitarium.hpp"
 
 namespace devilution {
 
@@ -1307,6 +1308,47 @@ void StartDrunk()
 	CurrentItemIndex = 20;
 }
 
+constexpr int TalkerFirstLine = 6;
+constexpr size_t MaxTalkerTopics = 8;
+
+void StartTalker()
+{
+	IsTextFullSize = true; // Same frame as the answers, with room for long hero names.
+	HasScrollbar = false;
+	AddSText(0, 2, FormatRuntime(_("Talk to {:s}"), GetTalkingTalkerName()), UiFlags::ColorWhitegold | UiFlags::AlignCenter, false);
+	AddSLine(5);
+	const std::vector<const TalkerTopic *> topics = GetTalkerTopics();
+	for (size_t i = 0; i < std::min(topics.size(), MaxTalkerTopics); i++)
+		AddSText(0, TalkerFirstLine + (2 * i), GetTalkerQuestion(*topics[i]), UiFlags::ColorWhite | UiFlags::AlignCenter, true);
+	AddSText(0, BackButtonLine(), _("Say Goodbye"), UiFlags::ColorBlue | UiFlags::AlignCenter, true);
+}
+
+void TalkerEnter()
+{
+	if (CurrentTextLine == BackButtonLine()) {
+		ActiveStore = TalkID::None;
+		return;
+	}
+	const std::vector<const TalkerTopic *> topics = GetTalkerTopics();
+	const size_t index = static_cast<size_t>(CurrentTextLine - TalkerFirstLine) / 2;
+	if (CurrentTextLine < TalkerFirstLine || index >= topics.size())
+		return;
+	const TalkerTopic &topic = *topics[index];
+	MarkTalkerAnswerHeard(topic.answer);
+	OnTalkerAnswer(topic.answer, GetTalkingTalkerPosition());
+	// Rebuild the menu so follow-ups are there once the answer is closed, with the cursor on the first new one.
+	StartStore(TalkID::Talker);
+	const std::vector<const TalkerTopic *> updated = GetTalkerTopics();
+	CurrentTextLine = TalkerFirstLine + (2 * static_cast<int>(index));
+	for (size_t i = 0; i < std::min(updated.size(), MaxTalkerTopics); i++) {
+		if (updated[i]->requires_ == topic.answer) {
+			CurrentTextLine = TalkerFirstLine + (2 * static_cast<int>(i));
+			break;
+		}
+	}
+	InitQTextMsg(topic.answer);
+}
+
 void SmithEnter()
 {
 	if (*GetOptions().Gameplay.storeUi == StoreUi::VisualGrid) {
@@ -2409,6 +2451,9 @@ void StartStore(TalkID s)
 	case TalkID::Barmaid:
 		StartBarmaid();
 		break;
+	case TalkID::Talker:
+		StartTalker();
+		break;
 	case TalkID::None:
 		break;
 	}
@@ -2532,6 +2577,7 @@ void StoreESC()
 	case TalkID::Tavern:
 	case TalkID::Drunk:
 	case TalkID::Barmaid:
+	case TalkID::Talker:
 		ActiveStore = TalkID::None;
 		break;
 	case TalkID::Gossip:
@@ -2801,6 +2847,9 @@ void StoreEnter()
 		break;
 	case TalkID::Barmaid:
 		BarmaidEnter();
+		break;
+	case TalkID::Talker:
+		TalkerEnter();
 		break;
 	case TalkID::None:
 		break;

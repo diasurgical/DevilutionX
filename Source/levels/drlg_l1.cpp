@@ -1111,8 +1111,11 @@ bool PlaceCathedralStairs(lvl_entry entry)
 	bool success = true;
 	std::optional<Point> position;
 
-	// Place poison water entrance
-	if (Quests[Q_PWATER].IsAvailable()) {
+	// Place the entrances of quest areas
+	for (const quest_id questId : { Q_PWATER, Q_JEDDAH }) {
+		Quest &quest = Quests[questId];
+		if (!quest.IsAvailable() || quest._qslvl == SL_NONE)
+			continue;
 		position = PlaceMiniSet(PWATERIN, DMAXX * DMAXY, true);
 		if (!position) {
 			success = false;
@@ -1122,9 +1125,9 @@ bool PlaceCathedralStairs(lvl_entry entry)
 			const Point miniPosition = *position;
 			DRLG_MRectTrans({ miniPosition + Displacement { 0, 2 }, { 5, 2 } });
 			TransVal = t;
-			Quests[Q_PWATER].position = miniPosition.megaToWorld() + Displacement { 5, 6 };
-			if (entry == ENTRY_RTNLVL)
-				ViewPosition = Quests[Q_PWATER].position;
+			quest.position = miniPosition.megaToWorld() + Displacement { 5, 6 };
+			if (entry == ENTRY_RTNLVL && setlvlnum == quest._qslvl)
+				ViewPosition = quest.position;
 		}
 	}
 

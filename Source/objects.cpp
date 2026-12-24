@@ -50,6 +50,7 @@
 #include "utils/language.h"
 #include "utils/log.hpp"
 #include "utils/str_cat.hpp"
+#include "sanitarium.hpp"
 
 namespace devilution {
 
@@ -2066,7 +2067,7 @@ void OperateSarcophagus(Object &sarcophagus, bool sendMsg, bool sendLootMsg)
 		return;
 	}
 
-	PlaySfxLoc(SfxID::Sarcophagus, sarcophagus.position);
+	PlaySfxLoc(IsWardLevel() ? SfxID::ItemLeather : SfxID::Sarcophagus, sarcophagus.position);
 	sarcophagus.selectionRegion = SelectionRegion::None;
 	sarcophagus._oAnimFlag = true;
 	sarcophagus._oAnimDelay = 3;
@@ -2745,7 +2746,10 @@ std::expected<void, std::string> LoadLevelObjects(uint16_t filesWidths[65])
 
 		ObjFileList[numobjfiles] = static_cast<object_graphic_id>(i);
 		char filestr[32];
-		*BufCopy(filestr, "objects\\", ObjMasterLoadList[i]) = '\0';
+		if (IsWardLevel() && ObjMasterLoadList[i] == "sarc")
+			*BufCopy(filestr, "levels\\ward\\bed") = '\0';
+		else
+			*BufCopy(filestr, "objects\\", ObjMasterLoadList[i]) = '\0';
 		ASSIGN_OR_RETURN(pObjCels[numobjfiles], LoadCelWithStatus(filestr, filesWidths[i]));
 		numobjfiles++;
 	}
@@ -3884,7 +3888,7 @@ StringOrView Object::name() const
 		return _("Large Chest");
 	case OBJ_SARC:
 	case OBJ_L5SARC:
-		return _("Sarcophagus");
+		return IsWardLevel() ? _("Hospital Bed") : _("Sarcophagus");
 	case OBJ_BOOKSHELF:
 		return _("Bookshelf");
 	case OBJ_BOOKCASEL:

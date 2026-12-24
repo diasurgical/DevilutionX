@@ -96,6 +96,10 @@ enum quest_id : int8_t {
 	Q_NAKRUL,
 	Q_CORNSTN,
 	Q_JERSEY,
+	/** Jeddah's head: the mod uses the slot of a quest that was never made. */
+	Q_JEDDAH = Q_TRADER,
+	/** The preacher's golden cross: takes the slot of a Hellfire quest. */
+	Q_CROSS = Q_GIRL,
 	Q_INVALID = -1,
 };
 

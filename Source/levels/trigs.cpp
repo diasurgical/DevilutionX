@@ -923,6 +923,13 @@ void CheckTrigForce()
 		case SL_POISONWATER:
 			trigflag = ForcePWaterTrig();
 			break;
+		case SL_MAZE:
+			if (cursPosition.WalkingDistance(trigs[0].position) <= 1) {
+				InfoString = FormatRuntime(_("Back to Level {:d}"), Quests[Q_JEDDAH]._qlevel);
+				cursPosition = trigs[0].position;
+				trigflag = true;
+			}
+			break;
 		default:
 			if (IsArenaLevel(setlvlnum))
 				trigflag = ForceArenaTrig();

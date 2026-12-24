@@ -92,6 +92,7 @@
 #include "utils/str_split.hpp"
 #include "utils/string_or_view.hpp"
 #include "utils/utf8.hpp"
+#include "sanitarium.hpp"
 
 namespace devilution {
 
@@ -433,6 +434,8 @@ int ItemsGetCurrlevel()
 			return Quests[Q_SCHAMB]._qlevel;
 		case SL_POISONWATER:
 			return Quests[Q_PWATER]._qlevel;
+		case SL_MAZE:
+			return Quests[Q_JEDDAH]._qlevel;
 		case SL_VILEBETRAYER:
 			return Quests[Q_BETRAYER]._qlevel;
 		default:
@@ -3219,6 +3222,11 @@ void SetupItem(Item &item)
 	item._iIdentified = false;
 }
 
+std::optional<_unique_items> GetJeddahsLantern()
+{
+	return GetModUniqueItem(1400002); // LANTERN_ID in tools/pumpkin.py
+}
+
 Item *SpawnUnique(_unique_items uid, Point position, std::optional<int> level /*= std::nullopt*/, bool sendmsg /*= true*/, bool exactPosition /*= false*/)
 {
 	if (ActiveItemCount >= MAXITEMS)
@@ -3238,7 +3246,7 @@ Item *SpawnUnique(_unique_items uid, Point position, std::optional<int> level /*
 	while (AllItemsList[idx].iItemId != UniqueItems[uid].UIItemId)
 		idx++;
 
-	if (sgGameInitInfo.nDifficulty == DIFF_NORMAL) {
+	if (sgGameInitInfo.nDifficulty == DIFF_NORMAL || IsAnyOf(std::optional<_unique_items>(uid), GetJeddahsLantern(), GetModUniqueItem(1400004))) {
 		GetItemAttrs(item, static_cast<_item_indexes>(idx), curlv);
 		GetUniqueItem(*MyPlayer, item, uid);
 		SetupItem(item);

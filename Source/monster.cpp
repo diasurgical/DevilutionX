@@ -78,6 +78,7 @@
 #include "options.h"
 #include "player.h"
 #include "quests.h"
+#include "sanitarium.hpp"
 #include "sound_effect_enums.h"
 #include "storm/storm_net.hpp"
 #include "tables/itemdat.h"
@@ -334,7 +335,7 @@ void PlaceGroup(size_t typeIndex, size_t num, Monster *leader = nullptr, bool le
 		const int y1 = yp;
 
 		if (num + ActiveMonsterCount > totalmonsters) {
-			num = totalmonsters - ActiveMonsterCount;
+			num = totalmonsters > ActiveMonsterCount ? totalmonsters - ActiveMonsterCount : 0;
 		}
 
 		unsigned j = 0;
@@ -521,6 +522,9 @@ std::expected<void, std::string> PlaceUniqueMonsters()
 		if (uniqueType == UniqueMonsterType::Lachdan && Quests[Q_VEIL]._qactive == QUEST_NOTAVAIL)
 			continue;
 		if (uniqueType == UniqueMonsterType::WarlordOfBlood && Quests[Q_WARLORD]._qactive == QUEST_NOTAVAIL)
+			continue;
+
+		if (uniqueType == GetCrossThief() && !Quests[Q_CROSS].IsAvailable())
 			continue;
 
 		RETURN_IF_ERROR(PlaceUniqueMonst(uniqueType, minionType, 8));
@@ -908,6 +912,11 @@ void DiabloDeath(Monster &diablo, bool sendmsg)
 	}
 }
 
+std::optional<_item_indexes> GetJeddahsHead()
+{
+	return GetModItem(1400001); // HEAD_ID in tools/pumpkin.py
+}
+
 void SpawnLoot(Monster &monster, bool sendmsg)
 {
 	if (monster.type().type == MT_HORKSPWN) {
@@ -939,6 +948,11 @@ void SpawnLoot(Monster &monster, bool sendmsg)
 		CreateMagicWeapon(monster.position.tile, ItemType::Staff, ICURS_WAR_STAFF, sendmsg, false);
 		CreateMagicWeapon(monster.position.tile, ItemType::Bow, ICURS_LONG_WAR_BOW, sendmsg, false);
 		CreateSpellBook(monster.position.tile, SpellID::Apocalypse, sendmsg, false);
+	} else if (monster.type().type == GetModMonsterId("MT_SANITARIUM_SCARECROW")) {
+		// Jeddah's head is left when the fire is out, see the other MonsterDeath
+	} else if (monster.isUnique() && monster.uniqueType == GetCrossThief()) {
+		SpawnItem(monster, monster.position.tile, sendmsg);
+		DropCross(monster.position.tile);
 	} else if (!monster.isPlayerMinion()) {
 		SpawnItem(monster, monster.position.tile, sendmsg);
 	}
@@ -986,6 +1000,10 @@ void Teleport(Monster &monster)
 
 bool IsHardHit(Monster &target, unsigned dam)
 {
+	// The scarecrow always shows that it was hit, but can't be kept from striking all the time
+	if (target.type().type == GetModMonsterId("MT_SANITARIUM_SCARECROW"))
+		return target.mode != MonsterMode::MeleeAttack || FlipCoin();
+
 	switch (target.type().type) {
 	case MT_SNEAK:
 	case MT_STALKER:
@@ -1526,6 +1544,18 @@ void MonsterDeath(Monster &monster)
 		monster.isInvalid = true;
 
 		M_UpdateRelations(monster);
+
+		if (monster.ai == MonsterAIID::Jeddah) {
+			if (monster.lightId != NO_LIGHT)
+				AddUnLight(monster.lightId);
+			if (const std::optional<_unique_items> lantern = GetJeddahsLantern(); lantern) {
+				if (Item *item = SpawnUnique(*lantern, monster.position.tile, std::nullopt, false, true); item != nullptr)
+					item->_iIdentified = true;
+			}
+		} else if (monster.type().type == GetModMonsterId("MT_SANITARIUM_SCARECROW")) {
+			if (const std::optional<_item_indexes> head = GetJeddahsHead(); head)
+				SpawnRewardItem(*head, monster.position.tile, false);
+		}
 	}
 }
 
@@ -3090,6 +3120,19 @@ void ActivateSpawn(Monster &monster, Point position, Direction dir)
 	StartSpecialStand(monster, dir);
 }
 
+/** The headless ghost at the pumpkin patch only waits to be talked to. */
+void JeddahAi(Monster &monster)
+{
+	if (monster.lightId == NO_LIGHT)
+		monster.lightId = AddLight(monster.position.tile, 4);
+	if (monster.mode != MonsterMode::Stand)
+		return;
+	if (monster.goal == MonsterGoal::Talking && effect_is_playing(Speeches[monster.talkMsg].sfxnr))
+		return;
+	monster.goal = MonsterGoal::Inquiring;
+	monster.talkMsg = ParseSpeechId(Quests[Q_JEDDAH]._qactive == QUEST_INIT ? "TEXT_SANITARIUM_2415" : "TEXT_SANITARIUM_2416").value_or(TEXT_NONE);
+}
+
 /** Maps from monster AI ID to monster AI function. */
 void (*AiProc[])(Monster &monster) = {
 	/*MonsterAIID::Zombie         */ &ZombieAi,
@@ -3131,7 +3174,8 @@ void (*AiProc[])(Monster &monster) = {
 	/*MonsterAIID::ArchLich       */ &AiRanged,
 	/*MonsterAIID::Psychorb       */ &AiRanged,
 	/*MonsterAIID::Necromorb      */ &AiRanged,
-	/*MonsterAIID::BoneDemon      */ &AiRangedAvoidance
+	/*MonsterAIID::BoneDemon      */ &AiRangedAvoidance,
+	/*MonsterAIID::Jeddah         */ &JeddahAi
 };
 
 bool IsRelativeMoveOK(const Monster &monster, Point position, Direction mdir)
@@ -3461,6 +3505,8 @@ std::expected<void, std::string> GetLevelMTypes()
 			RETURN_IF_ERROR(AddMonsterType(MT_CLEAVER, PLACE_SPECIAL));
 		if (Quests[Q_GARBUD].IsAvailable())
 			RETURN_IF_ERROR(AddMonsterType(UniqueMonsterType::Garbud, PLACE_UNIQUE));
+		if (Quests[Q_CROSS].IsAvailable() && GetCrossThief() != UniqueMonsterType::None)
+			RETURN_IF_ERROR(AddMonsterType(GetCrossThief(), PLACE_UNIQUE));
 		if (Quests[Q_ZHAR].IsAvailable())
 			RETURN_IF_ERROR(AddMonsterType(UniqueMonsterType::Zhar, PLACE_UNIQUE));
 		if (Quests[Q_LTBANNER].IsAvailable())
@@ -3927,7 +3973,7 @@ void MonsterReducePlayerAttribute(Monster &monster, Player &player)
 
 bool M_Talker(const Monster &monster)
 {
-	return IsAnyOf(monster.ai, MonsterAIID::Lazarus, MonsterAIID::Warlord, MonsterAIID::Gharbad, MonsterAIID::Zhar, MonsterAIID::Snotspill, MonsterAIID::Lachdanan, MonsterAIID::LazarusSuccubus);
+	return IsAnyOf(monster.ai, MonsterAIID::Lazarus, MonsterAIID::Warlord, MonsterAIID::Gharbad, MonsterAIID::Zhar, MonsterAIID::Snotspill, MonsterAIID::Lachdanan, MonsterAIID::LazarusSuccubus, MonsterAIID::Jeddah);
 }
 
 void M_StartStand(Monster &monster, Direction md)
@@ -4005,6 +4051,7 @@ void MonsterDeath(Monster &monster, Direction md, bool sendmsg)
 	if (!monster.isPlayerMinion())
 		AddPlrMonstExper(monster.level(sgGameInitInfo.nDifficulty), monster.exp(sgGameInitInfo.nDifficulty), monster.whoHit);
 
+	VisionMonsterKilled();
 	MonsterKillCounts[monster.type().type]++;
 	monster.hitPoints = Fixed26_6::fromInt(0);
 	// A monster without life no longer blocks the tile it stands on.
@@ -4270,6 +4317,8 @@ void ProcessMonsters()
 	assert(ActiveMonsterCount <= MaxMonsters);
 	for (size_t i = 0; i < ActiveMonsterCount; i++) {
 		Monster &monster = Monsters[ActiveMonsters[i]];
+		if (AreMonstersFrozen() && !monster.isWalking() && monster.mode != MonsterMode::Death)
+			continue;
 		FollowTheLeader(monster);
 		if (gbIsMultiplayer) {
 			SetRndSeed(monster.aiSeed);
@@ -4328,6 +4377,8 @@ void ProcessMonsters()
 		}
 
 		while (true) {
+			if (AreMonstersFrozen() && monster.mode == MonsterMode::Stand)
+				break;
 			if ((monster.flags & MFLAG_SEARCH) == 0 || !AiPlanPath(monster)) {
 				AiProc[static_cast<int8_t>(monster.ai)](monster);
 			}
@@ -4756,6 +4807,23 @@ Monster *PreSpawnSkeleton()
 
 void TalktoMonster(Player &player, Monster &monster)
 {
+	if (monster.ai == MonsterAIID::Jeddah && &player == MyPlayer) {
+		Quest &quest = Quests[Q_JEDDAH];
+		if (quest._qactive == QUEST_INIT) {
+			quest._qactive = QUEST_ACTIVE;
+			quest._qlog = true;
+		} else if (const std::optional<_item_indexes> head = GetJeddahsHead(); head && quest._qactive == QUEST_ACTIVE && RemoveInventoryItemById(player, *head)) {
+			// He has what he wanted: he sinks into the ground, and at the end of it leaves something behind
+			quest._qactive = QUEST_DONE;
+			PlaySfxLoc(SfxID::QuestDone, monster.position.tile);
+			NewMonsterAnim(monster, MonsterGraphic::Death, monster.direction);
+			monster.mode = MonsterMode::Death;
+			monster.goal = MonsterGoal::None;
+			monster.var1 = 0;
+			return;
+		}
+	}
+
 	if (&player == MyPlayer)
 		monster.mode = MonsterMode::Talk;
 

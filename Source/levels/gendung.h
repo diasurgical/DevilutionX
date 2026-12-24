@@ -77,6 +77,8 @@ void DRLG_MRectTrans(WorldTileRectangle area);
 void DRLG_RectTrans(WorldTileRectangle area);
 void DRLG_CopyTrans(int sx, int sy, int dx, int dy);
 void LoadTransparency(const uint16_t *dunData);
+/** @brief Fills the level from a map of ready-made pieces, each with its own base darkness. */
+void PlacePaintedMap(const uint16_t *pieces, const uint16_t *light, WorldTileSize size);
 std::expected<void, std::string> LoadDungeonBase(const char *path, Point spawn, int floorId, int dirtId);
 void Make_SetPC(WorldTileRectangle area);
 /**

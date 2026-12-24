@@ -39,6 +39,7 @@
 #include "multi.h"
 #include "pfile.h"
 #include "plrmsg.h"
+#include "sanitarium.hpp"
 #include "utils/log.hpp"
 #include "utils/sdl_compat.h"
 #include "utils/sdl_geometry.h"
@@ -708,6 +709,7 @@ void CompleteProgress()
 
 void ShowProgress(interface_mode uMsg, uint8_t destinationTownId)
 {
+	StopVision();
 	IsProgress = true;
 	gbSomebodyWonGameKludge = false;
 

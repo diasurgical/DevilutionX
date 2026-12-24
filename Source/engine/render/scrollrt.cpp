@@ -68,6 +68,7 @@
 #include "qol/stash.h"
 #include "qol/visual_store.h"
 #include "qol/xpbar.h"
+#include "sanitarium.hpp"
 #include "stores.h"
 #include "towners.h"
 #include "utils/attributes.h"
@@ -117,7 +118,7 @@ constexpr auto RightFrameDisplacement = Displacement { DunFrameWidth, 0 };
 
 [[nodiscard]] DVL_ALWAYS_INLINE bool IsFloor(Point tilePosition)
 {
-	return !TileHasAny(tilePosition, TileProperties::Solid | TileProperties::BlockMissile);
+	return IsPaintedLevel() || !TileHasAny(tilePosition, TileProperties::Solid | TileProperties::BlockMissile);
 }
 
 [[nodiscard]] DVL_ALWAYS_INLINE bool IsWall(Point tilePosition)
@@ -388,6 +389,11 @@ void DrawMonster(const Surface &out, Point tilePosition, Point targetBufferPosit
 
 	const ClxSprite sprite = monster.animInfo.currentSprite();
 
+	if (monster.ai == MonsterAIID::Jeddah) { // a ghost: see-through, with a light of its own
+		ClxDrawBlended(out, targetBufferPosition, sprite);
+		return;
+	}
+
 	if (!IsTileLit(tilePosition)) {
 		ClxDrawTRN(out, targetBufferPosition, sprite, GetInfravisionTRN());
 		return;
@@ -527,7 +533,7 @@ void DrawDeadPlayer(const Surface &out, Point tilePosition, Point targetBufferPo
  */
 void DrawObject(const Surface &out, const Object &objectToDraw, Point tilePosition, Point targetBufferPosition, int lightTableIndex)
 {
-	const ClxSprite sprite = objectToDraw.currentSprite();
+	const ClxSprite sprite = GetVisionSprite(objectToDraw).value_or(objectToDraw.currentSprite());
 
 	const Point screenPosition = targetBufferPosition + objectToDraw.getRenderingOffset(sprite, tilePosition);
 
@@ -767,14 +773,18 @@ void DrawMonsterHelper(const Surface &out, Point tilePosition, Point targetBuffe
 		return;
 	}
 
-	const ClxSprite sprite = monster.animInfo.currentSprite();
+	const std::optional<ClxSprite> person = GetVisionSprite(monster);
+	const ClxSprite sprite = person ? *person : monster.animInfo.currentSprite();
 	const Displacement offset = monster.getRenderingOffset(sprite);
 
 	const Point monsterRenderPosition = targetBufferPosition + offset;
 	if (mi == pcursmonst) {
 		ClxDrawOutlineSkipColorZero(out, OutlineColorsMonster, monsterRenderPosition, sprite);
 	}
-	DrawMonster(out, tilePosition, monsterRenderPosition, monster, lightTableIndex);
+	if (person)
+		ClxDrawLight(out, monsterRenderPosition, sprite, lightTableIndex);
+	else if (!DrawCrumblingMonster(out, targetBufferPosition, monster, lightTableIndex))
+		DrawMonster(out, tilePosition, monsterRenderPosition, monster, lightTableIndex);
 }
 
 /**
@@ -983,6 +993,21 @@ void DrawFloor(const Surface &out, const Lightmap &lightmap, Point tilePosition,
 			columns++;
 			targetBufferPosition.x -= TILE_WIDTH / 2;
 		}
+	}
+}
+
+/**
+ * @brief Draws the flat town decorations, which lie on the floor below all tile contents.
+ * @param tilePosition Tile rendered at targetBufferPosition
+ */
+void DrawTownGround(const Surface &out, Point tilePosition, Point targetBufferPosition)
+{
+	for (const Towner &towner : Towners) {
+		if (towner._ttype != TOWN_GROUND)
+			continue;
+		const Displacement tiles = towner.position - tilePosition;
+		const Displacement pixels { (tiles.deltaX - tiles.deltaY) * TILE_WIDTH / 2, (tiles.deltaX + tiles.deltaY) * TILE_HEIGHT / 2 };
+		ClxDraw(out, targetBufferPosition + pixels + towner.getRenderingOffset(), towner.currentSprite());
 	}
 }
 
@@ -1285,6 +1310,8 @@ void DrawGame(const Surface &fullOut, Point position, Displacement offset)
 	    dLight, MicroTileLen);
 
 	DrawFloor(out, lightmap, position, Point {} + offset, rows, columns);
+	if (leveltype == DTYPE_TOWN)
+		DrawTownGround(out, position, Point {} + offset);
 	DrawTileContent(out, lightmap, position, Point {} + offset, rows, columns);
 	DrawOOB(out, lightmap, position, Point {} + offset, rows, columns);
 

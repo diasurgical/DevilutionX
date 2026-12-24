@@ -24,6 +24,8 @@
 
 namespace devilution {
 
+struct TalkerTopic;
+
 enum _talker_id : uint8_t {
 	TOWN_SMITH,
 	TOWN_HEALER,
@@ -38,6 +40,12 @@ enum _talker_id : uint8_t {
 	TOWN_FARMER,
 	TOWN_GIRL,
 	TOWN_COWFARM,
+	/** Generic NPC without store or quests: cycles through its gossipTexts. */
+	TOWN_TALKER,
+	/** Decoration that occupies its tile but can't be pointed at. */
+	TOWN_SCENERY,
+	/** Flat decoration drawn on the floor, below everything else; doesn't occupy its tile. */
+	TOWN_GROUND,
 	// Note: Enum values are parsed from TSV using magic_enum
 	// The actual count is determined dynamically from TSV data
 };
@@ -149,6 +157,19 @@ Towner *GetTowner(_talker_id type);
 Towner *GetTalkingTowner(_talker_id type);
 
 void InitTowners();
+/** @brief Whether the cursor and controller may target this towner. */
+inline bool IsTownerSelectable(const Towner &towner)
+{
+	return towner._ttype != TOWN_SCENERY && towner._ttype != TOWN_GROUND;
+}
+/** @brief Short name of the TOWN_TALKER the hero is speaking with. */
+std::string GetTalkingTalkerName();
+Point GetTalkingTalkerPosition();
+/** @brief What the hero can currently say to that talker. */
+std::vector<const TalkerTopic *> GetTalkerTopics();
+/** @brief The topic's question, with {name} replaced by the hero's name. */
+std::string GetTalkerQuestion(const TalkerTopic &topic);
+void MarkTalkerAnswerHeard(_speech_id answer);
 void FreeTownerGFX();
 void ProcessTowners();
 void TalkToTowner(Player &player, int t);

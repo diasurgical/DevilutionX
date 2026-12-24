@@ -28,6 +28,7 @@ extern SfxID sfxdnum;
 bool effect_is_playing(SfxID nSFX);
 void stream_stop();
 void PlaySFX(SfxID psfx);
+void StopSFX(SfxID psfx);
 void PlaySfxLoc(SfxID psfx, Point position, bool randomizeByCategory = true);
 void sound_stop();
 void sound_update();

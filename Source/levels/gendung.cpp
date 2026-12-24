@@ -428,6 +428,25 @@ void LoadTransparency(const uint16_t *dunData)
 	}
 }
 
+void PlacePaintedMap(const uint16_t *pieces, const uint16_t *light, WorldTileSize size)
+{
+	constexpr uint8_t AutomapFloor = 13;
+	constexpr uint8_t AutomapDirt = 22;
+	InitGlobals();
+	memset(dungeon, AutomapDirt, sizeof(dungeon));
+	memset(dPiece, 0, sizeof(dPiece)); // piece 0 is empty and solid
+	for (int y = 0; y < size.height; y++) {
+		for (int x = 0; x < size.width; x++) {
+			const Point tile = Point(0, 0).megaToWorld() + Displacement { x, y };
+			const uint16_t piece = Swap16LE(pieces[(y * size.width) + x]);
+			dPiece[tile.x][tile.y] = piece;
+			dLight[tile.x][tile.y] = std::min<uint8_t>(dLight[tile.x][tile.y], static_cast<uint8_t>(Swap16LE(light[(y * size.width) + x])));
+			if (!HasAnyOf(SOLData[piece], TileProperties::Solid))
+				dungeon[x / 2][y / 2] = AutomapFloor;
+		}
+	}
+}
+
 std::expected<void, std::string> LoadDungeonBase(const char *path, Point spawn, int floorId, int dirtId)
 {
 	ViewPosition = spawn;

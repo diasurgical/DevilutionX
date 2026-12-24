@@ -37,6 +37,61 @@ struct TownerDataEntry {
 	std::vector<uint8_t> animOrder;
 };
 
+/** @brief Optional condition of a mod row, written as e.g. `Q_PWATER:QUEST_DONE`. */
+struct QuestCondition {
+	std::optional<quest_id> quest;
+	quest_state state = QUEST_DONE;
+	/** Optional third part: the quest's own progress counter. */
+	std::optional<uint8_t> progress;
+
+	[[nodiscard]] bool isMet() const;
+};
+
+/**
+ * @brief What a TOWN_TALKER says once the hero has been to dungeon level `minLevel` or deeper.
+ *
+ * The row with the highest reached minLevel applies, a later row winning a tie. A row without texts
+ * removes the talker from town; TOWN_SCENERY uses `-` to be shown. Talkers without any row always use their gossip texts.
+ */
+struct TalkerStage {
+	std::string shortName;
+	uint8_t minLevel;
+	QuestCondition condition;
+	bool present;
+	std::vector<_speech_id> texts;
+};
+
+/** Loaded from the optional txtdata/towners/talker_stages.tsv. */
+extern std::vector<TalkerStage> TalkerStages;
+
+/** @brief Lines heard (not shown in a text box) when entering town, picked by the same level rule. */
+struct TownThought {
+	uint8_t minLevel;
+	std::vector<_speech_id> texts;
+};
+
+/**
+ * @brief Something the hero can say to a TOWN_TALKER, and the voiced answer.
+ *
+ * Offered while the deepest dungeon level visited is within minLevel-maxLevel. A topic with
+ * `requires` only shows up after that answer has been heard during the current visit to town.
+ */
+struct TalkerTopic {
+	std::string shortName;
+	uint8_t minLevel;
+	uint8_t maxLevel;
+	QuestCondition condition;
+	std::string question;
+	_speech_id answer;
+	_speech_id requires_;
+};
+
+/** Loaded from the optional txtdata/towners/talker_topics.tsv. */
+extern std::vector<TalkerTopic> TalkerTopics;
+
+/** Loaded from the optional txtdata/towners/town_thoughts.tsv. */
+extern std::vector<TownThought> TownThoughts;
+
 /** Contains the data for all towners loaded from TSV. */
 extern DVL_API_FOR_TEST std::vector<TownerDataEntry> TownersDataEntries;
 

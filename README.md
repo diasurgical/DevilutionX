@@ -1,3 +1,13 @@
+# Saniablo
+
+**This is a modified version of [DevilutionX](https://github.com/diasurgical/devilutionX), not the original.** It adds the engine support for Saniablo, an unofficial, non-commercial mod that brings the cast of Sanitarium (1998) into Diablo (1996). Please don't report problems with this version to the DevilutionX team.
+
+It is a work in progress and can't be installed yet. It contains no files from either game; the finished mod will need your own copies of both. [Have a look](https://kristijan.win/Saniablo/).
+
+The changes are under the same licence as DevilutionX, see [LICENSE.md](LICENSE.md). Everything below is the original DevilutionX readme.
+
+---
+
 <p align="center">
   <img width="560" height="144" alt="image" src="https://github.com/user-attachments/assets/7ac73801-ef7b-4cc1-8442-a191a2a0a1ce" />
 </p>

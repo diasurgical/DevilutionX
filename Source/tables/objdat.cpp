@@ -223,7 +223,7 @@ std::expected<quest_id, std::string> ParseQuest(std::string_view value)
 	if (value == "Q_GRAVE") return Q_GRAVE;
 	if (value == "Q_FARMER") return Q_FARMER;
 	if (value == "Q_GIRL") return Q_GIRL;
-	if (value == "Q_TRADER") return Q_TRADER;
+	if (value == "Q_TRADER" || value == "Q_JEDDAH") return Q_TRADER;
 	if (value == "Q_DEFILER") return Q_DEFILER;
 	if (value == "Q_NAKRUL") return Q_NAKRUL;
 	if (value == "Q_CORNSTN") return Q_CORNSTN;

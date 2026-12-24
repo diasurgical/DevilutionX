@@ -10,6 +10,7 @@ set(libdevilutionx_SRCS
   dead.cpp
   debug.cpp
   diablo.cpp
+  sanitarium.cpp
   diablo_msg.cpp
   doom.cpp
   gamemenu.cpp

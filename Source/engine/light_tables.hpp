@@ -23,6 +23,11 @@ extern DVL_API_FOR_TEST uint8_t *FullyDarkLightTable;
 extern uint8_t LightFalloffs[NumLightRadiuses][128];
 extern uint8_t LightConeInterpolations[8][8][16][16];
 
+/** @brief Darkness sets in later than usual, but still ends in black (used by the hospital ward). Read by MakeLightTable. */
+extern DVL_API_FOR_TEST bool GentleDarkness;
+/** @brief The lamps are on: almost no darkness within the light radius. Read by MakeLightTable. */
+extern DVL_API_FOR_TEST bool BrightLights;
+
 void MakeLightTable();
 
 } // namespace devilution

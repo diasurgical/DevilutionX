@@ -213,6 +213,15 @@ void PlaySFX(SfxID psfx)
 	PlaySfxPriv(&sgSFX[static_cast<int16_t>(psfx)], false, { 0, 0 });
 }
 
+void StopSFX(SfxID psfx)
+{
+	if (!gbSndInited) return;
+
+	const TSFX &sfx = sgSFX[static_cast<int16_t>(psfx)];
+	if (sfx.pSnd != nullptr && sfx.pSnd->DSB.IsLoaded())
+		sfx.pSnd->DSB.Stop();
+}
+
 void PlaySfxLoc(SfxID psfx, Point position, bool randomizeByCategory)
 {
 	if (randomizeByCategory) {

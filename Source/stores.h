@@ -66,6 +66,8 @@ enum class TalkID : uint8_t {
 	Tavern,
 	Drunk,
 	Barmaid,
+	/** Conversation menu of a mod-provided TOWN_TALKER. */
+	Talker,
 };
 
 /** Currently active store */

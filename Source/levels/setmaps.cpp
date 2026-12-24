@@ -2,22 +2,27 @@
 
 #include <cstdint>
 #include <expected>
+#include <vector>
 
 #ifdef _DEBUG
 #include "debug.h"
 #endif
 #include "engine/load_file.hpp"
 #include "engine/palette.h"
+#include "engine/random.hpp"
 #include "levels/drlg_l1.h"
 #include "levels/drlg_l2.h"
 #include "levels/drlg_l3.h"
 #include "levels/drlg_l4.h"
 #include "levels/gendung.h"
 #include "levels/trigs.h"
+#include "monster.h"
 #include "msg.h"
 #include "objects.h"
 #include "quests.h"
+#include "tables/monstdat.h"
 #include "tables/objdat.h"
+#include "utils/endian_swap.hpp"
 #include "utils/language.h"
 #include "utils/status_macros.hpp"
 
@@ -28,7 +33,7 @@ const char *const QuestLevelNames[] = {
 	"",
 	N_("Skeleton King's Lair"),
 	N_("Chamber of Bone"),
-	N_("Maze"),
+	N_("Jeddah's Pumpkin Patch"),
 	N_("Poisoned Water Supply"),
 	N_("Archbishop Lazarus' Lair"),
 	N_("Church Arena"),
@@ -107,6 +112,52 @@ std::expected<void, std::string> LoadArenaMap(const char *path, Point viewPositi
 	return {};
 }
 
+/** Written by tools/pumpkin.py: size, positions, crows, then a layer of pieces and one of darkness. */
+std::expected<void, std::string> LoadPumpkinPatch()
+{
+	const auto data = LoadFileInMem<uint16_t>("levels\\pumpkin\\patch.map");
+	const uint16_t *next = data.get();
+	const auto readNumber = [&next]() { return static_cast<int>(Swap16LE(*next++)); };
+	const auto readPosition = [&readNumber]() {
+		const int x = readNumber();
+		const int y = readNumber();
+		return Point(0, 0).megaToWorld() + Displacement { x, y };
+	};
+	const int width = readNumber();
+	const int height = readNumber();
+	const WorldTileSize size(static_cast<WorldTileCoord>(width), static_cast<WorldTileCoord>(height));
+	const Point entry = readPosition();
+	const Point exit = readPosition();
+	const Point jeddah = readPosition();
+	const Point scarecrow = readPosition();
+	std::vector<Point> crows(readNumber());
+	for (Point &crow : crows)
+		crow = readPosition();
+
+	PlacePaintedMap(next, next + (width * height), size);
+	ViewPosition = entry;
+	trigflag = false;
+	numtrigs = 1;
+	trigs[0].position = exit;
+	trigs[0]._tmsg = WM_DIABRTNLVL;
+
+	constexpr uint16_t EmptyMap[2] = { 0, 0 };
+	RETURN_IF_ERROR(SetMapObjects(EmptyMap, 0, 0));      // forgets the objects of the level we came from
+	RETURN_IF_ERROR(SetMapMonsters(EmptyMap, { 0, 0 })); // reserves the golems
+	// The types are always the same, in the same order: the remains on the ground refer to them by number
+	ASSIGN_OR_RETURN(const size_t ghostType, AddMonsterType(GetModMonsterId("MT_SANITARIUM_JEDDAH"), PLACE_SPECIAL));
+	if (Quests[Q_JEDDAH]._qactive != QUEST_DONE)
+		AddMonster(jeddah, Direction::South, ghostType, true);
+	ASSIGN_OR_RETURN(const size_t scarecrowType, AddMonsterType(GetModMonsterId("MT_SANITARIUM_SCARECROW"), PLACE_SPECIAL));
+	AddMonster(scarecrow, Direction::South, scarecrowType, true);
+	ASSIGN_OR_RETURN(const size_t crowType, AddMonsterType(GetModMonsterId("MT_SANITARIUM_CROW"), PLACE_SPECIAL));
+	for (const Point crow : crows)
+		AddMonster(crow, static_cast<Direction>(GenerateRnd(8)), crowType, true);
+
+	LoadPaletteAndInitBlending("levels\\pumpkin\\patch.pal");
+	return {};
+}
+
 } // namespace
 
 std::expected<void, std::string> LoadSetMap()
@@ -134,6 +185,7 @@ std::expected<void, std::string> LoadSetMap()
 		InitSChambTriggers();
 		break;
 	case SL_MAZE:
+		RETURN_IF_ERROR(LoadPumpkinPatch());
 		break;
 	case SL_POISONWATER:
 		if (Quests[Q_PWATER]._qactive == QUEST_INIT)

@@ -45,6 +45,7 @@
 #include "utils/is_of.hpp"
 #include "utils/language.h"
 #include "utils/status_macros.hpp"
+#include "sanitarium.hpp"
 
 namespace devilution {
 
@@ -812,6 +813,8 @@ void LoadMonsters(LoadHelper &file, ankerl::unordered_dense::set<unsigned> &remo
 
 		if (applyLight && monster.isUnique() && monster.lightId != NO_LIGHT)
 			Lights[monster.lightId].isInvalid = false;
+		if (applyLight && monster.ai == MonsterAIID::Jeddah)
+			monster.lightId = NO_LIGHT; // his glow is added anew
 
 		i++;
 	}
@@ -2694,6 +2697,23 @@ std::expected<void, std::string> LoadGame(bool firstflag)
 	AutomapActive = file.NextBool8();
 	AutoMapScale = file.NextBE<int32_t>();
 	AutomapZoomReset();
+	if (!gbIsHellfireSaveGame) {
+		// The quests of the mod lie beyond the quests of Diablo; games saved without them don't have them
+		for (const quest_id questId : { Q_JEDDAH, Q_CROSS }) {
+			Quest &quest = Quests[questId];
+			quest._qactive = QUEST_NOTAVAIL;
+			if (!file.IsValid(13))
+				continue;
+			quest._qactive = static_cast<quest_state>(file.NextLE<uint8_t>());
+			quest._qlevel = file.NextLE<uint8_t>();
+			quest._qvar1 = file.NextLE<uint8_t>();
+			quest._qvar2 = file.NextLE<uint8_t>();
+			quest._qlog = file.NextLE<uint8_t>() != 0;
+			quest.position.x = file.NextLE<int32_t>();
+			quest.position.y = file.NextLE<int32_t>();
+		}
+		LightsHaveComeOn = file.IsValid(1) && file.NextLE<uint8_t>() != 0;
+	}
 	ResyncQuests();
 
 	if (leveltype != DTYPE_TOWN) {
@@ -2796,6 +2816,7 @@ void SaveStash(SaveWriter &stashWriter)
 
 void SaveGameData(SaveWriter &saveWriter)
 {
+	StopVision();
 	SaveHelper file(saveWriter, "game", 320 * 1024);
 
 	if (gbIsSpawn && !gbIsHellfire)
@@ -2956,6 +2977,19 @@ void SaveGameData(SaveWriter &saveWriter)
 
 	file.WriteLE<uint8_t>(AutomapActive ? 1 : 0);
 	file.WriteBE<int32_t>(AutoMapScale);
+	if (!gbIsHellfire) {
+		for (const quest_id questId : { Q_JEDDAH, Q_CROSS }) {
+			const Quest &quest = Quests[questId];
+			file.WriteLE<uint8_t>(quest._qactive);
+			file.WriteLE<uint8_t>(quest._qlevel);
+			file.WriteLE<uint8_t>(quest._qvar1);
+			file.WriteLE<uint8_t>(quest._qvar2);
+			file.WriteLE<uint8_t>(quest._qlog ? 1 : 0);
+			file.WriteLE<int32_t>(quest.position.x);
+			file.WriteLE<int32_t>(quest.position.y);
+		}
+		file.WriteLE<uint8_t>(LightsHaveComeOn ? 1 : 0);
+	}
 
 	SaveAdditionalMissiles(saveWriter);
 	SaveLevelSeeds(saveWriter);

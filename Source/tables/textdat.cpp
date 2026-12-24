@@ -106,6 +106,8 @@ void LoadTextData()
 	const std::string_view filename = "txtdata\\text\\textdat.tsv";
 	DataFile dataFile = DataFile::loadOrDie(filename);
 
+	LoadAdditionalSfxIds();
+
 	Speeches.clear();
 	AdditionalTextIdStringsToIndices.clear();
 	Speeches.resize(NUM_DEFAULT_TEXT_IDS); // ensure the hardcoded text entry slots are filled

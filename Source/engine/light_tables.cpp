@@ -17,6 +17,9 @@ uint8_t *FullyDarkLightTable = nullptr;
 uint8_t LightFalloffs[NumLightRadiuses][128];
 uint8_t LightConeInterpolations[8][8][16][16];
 
+bool GentleDarkness = false;
+bool BrightLights = false;
+
 void MakeLightTable()
 {
 	// Generate 16 gradually darker translation tables for doing lighting
@@ -24,9 +27,10 @@ void MakeLightTable()
 	constexpr uint8_t Black = 0;
 	constexpr uint8_t White = 255;
 	for (auto &lightTable : LightTables) {
+		const int darkness = BrightLights ? shade * shade / 36 : GentleDarkness ? shade * shade / 15 : shade;
 		uint8_t colorIndex = 0;
 		for (const uint8_t steps : { 16, 16, 16, 16, 16, 16, 16, 16, 8, 8, 8, 8, 16, 16, 16, 16, 16, 16 }) {
-			const uint8_t shading = shade * steps / 16;
+			const uint8_t shading = darkness * steps / 16;
 			const uint8_t shadeStart = colorIndex;
 			const uint8_t shadeEnd = shadeStart + steps - 1;
 			for (uint8_t step = 0; step < steps; step++) {

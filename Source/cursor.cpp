@@ -119,6 +119,8 @@ bool TrySelectTowner(bool flipflag, Point tile)
 		if (!InDungeonBounds(posToCheck) || dMonster[posToCheck.x][posToCheck.y] == 0)
 			return;
 		const uint16_t monsterId = std::abs(dMonster[posToCheck.x][posToCheck.y]) - 1;
+		if (!IsTownerSelectable(Towners[monsterId]))
+			return;
 		cursPosition = posToCheck;
 		pcursmonst = monsterId;
 	};
@@ -314,7 +316,7 @@ bool TrySelectPixelBased(Point tile)
 				const Towner &towner = Towners[monsterId];
 				const ClxSprite sprite = towner.currentSprite();
 				const Displacement renderingOffset = towner.getRenderingOffset();
-				if (checkSprite(adjacentTile, sprite, renderingOffset)) {
+				if (IsTownerSelectable(towner) && checkSprite(adjacentTile, sprite, renderingOffset)) {
 					cursPosition = adjacentTile;
 					pcursmonst = monsterId;
 					return true;

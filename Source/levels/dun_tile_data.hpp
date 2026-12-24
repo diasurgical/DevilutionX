@@ -26,7 +26,7 @@
 namespace devilution {
 
 #define MAXTHEMES 50
-#define MAXTILES 1379
+#define MAXTILES 2048
 
 extern DVL_API_FOR_TEST uint8_t currlevel;
 extern DVL_API_FOR_TEST bool setlevel;
@@ -89,6 +89,12 @@ extern DVL_API_FOR_TEST dungeon_type leveltype;
 extern _setlevels setlvlnum;
 /** Specifies the dungeon type of the active quest level of the current game. */
 extern dungeon_type setlvltype;
+
+/** @brief Jeddah's pumpkin patch: a quest level painted as one picture. It uses the slot of the unused "Maze" level. */
+[[nodiscard]] inline bool IsPaintedLevel()
+{
+	return setlevel && setlvlnum == SL_MAZE;
+}
 /** Specifies the player viewpoint X,Y-coordinates of the map. */
 extern DVL_API_FOR_TEST Point ViewPosition;
 extern uint_fast8_t MicroTileLen;

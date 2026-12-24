@@ -10,6 +10,13 @@
 
 namespace devilution {
 
+/** Q_CROSS: where the cross is. */
+enum : uint8_t {
+	QS_CROSS_MISSING = 0,
+	QS_CROSS_FOUND = 1,
+	QS_CROSS_RETURNED = 2,
+};
+
 void InitQuests();
 
 /**

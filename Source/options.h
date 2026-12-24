@@ -641,6 +641,8 @@ struct GameplayOptions : OptionCategoryBase {
 	OptionEntryBoolean showMonsterType;
 	/** @brief Displays item labels for items on the ground.  */
 	OptionEntryBoolean showItemLabels;
+	/** @brief The Sanitarium mod: the hospital shows through in the dungeon now and then. */
+	OptionEntryBoolean visions;
 	/** @brief Refill belt from inventory, or rather, use potions/scrolls from inventory first when belt item is consumed.  */
 	OptionEntryBoolean autoRefillBelt;
 	/** @brief Locally disable clicking on shrines which permanently cripple character. */

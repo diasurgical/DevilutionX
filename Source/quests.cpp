@@ -22,6 +22,7 @@
 #include "missiles.h"
 #include "monster.h"
 #include "options.h"
+#include "sanitarium.hpp"
 #include "tables/townerdat.hpp"
 #include "towners.h"
 #include "utils/format.hpp"
@@ -41,7 +42,7 @@ int WaterDone;
 const char *const QuestTriggerNames[5] = {
 	N_(/* TRANSLATORS: Quest Map*/ "King Leoric's Tomb"),
 	N_(/* TRANSLATORS: Quest Map*/ "The Chamber of Bone"),
-	N_(/* TRANSLATORS: Quest Map*/ "Maze"),
+	N_(/* TRANSLATORS: Quest Map*/ "Jeddah's Pumpkin Patch"),
 	N_(/* TRANSLATORS: Quest Map*/ "A Dark Passage"),
 	N_(/* TRANSLATORS: Quest Map*/ "Unholy Altar")
 };
@@ -64,6 +65,7 @@ void InitQuests()
 	SetTownerQuestDialog(TOWN_WITCH, Q_MUSHROOM, TEXT_MUSH9);
 
 	WaterDone = 0;
+	LightsHaveComeOn = false;
 
 	int q = 0;
 	for (auto &quest : Quests) {
@@ -296,6 +298,8 @@ int GetMapReturnLevel()
 		return Quests[Q_SCHAMB]._qlevel;
 	case SL_POISONWATER:
 		return Quests[Q_PWATER]._qlevel;
+	case SL_MAZE:
+		return Quests[Q_JEDDAH]._qlevel;
 	case SL_VILEBETRAYER:
 		return Quests[Q_BETRAYER]._qlevel;
 	default:
@@ -317,6 +321,8 @@ Point GetMapReturnPosition()
 		return Quests[Q_SCHAMB].position + Direction::SouthEast;
 	case SL_POISONWATER:
 		return Quests[Q_PWATER].position + Direction::SouthWest;
+	case SL_MAZE:
+		return Quests[Q_JEDDAH].position + Direction::SouthWest;
 	case SL_VILEBETRAYER:
 		return Quests[Q_BETRAYER].position + Direction::South;
 	default: {

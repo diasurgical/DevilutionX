@@ -86,7 +86,7 @@ std::unique_ptr<uint16_t[]> LoadMinData(size_t &tileCount)
 		return std::move(*min);
 	}
 	case DTYPE_CATHEDRAL:
-		return LoadFileInMem<uint16_t>("levels\\l1data\\l1.min", &tileCount);
+		return LoadFileInMem<uint16_t>(IsPaintedLevel() ? "levels\\pumpkin\\patch.min" : "levels\\l1data\\l1.min", &tileCount);
 	case DTYPE_CATACOMBS:
 		return LoadFileInMem<uint16_t>("levels\\l2data\\l2.min", &tileCount);
 	case DTYPE_CAVES:
@@ -117,6 +117,10 @@ std::expected<void, std::string> LoadLevelSOLData()
 		break;
 	}
 	case DTYPE_CATHEDRAL:
+		if (IsPaintedLevel()) {
+			RETURN_IF_ERROR(LoadIntegralFileInMemWithStatus("levels\\pumpkin\\patch.sol", SOLData));
+			break;
+		}
 		RETURN_IF_ERROR(LoadIntegralFileInMemWithStatus("levels\\l1data\\l1.sol", SOLData));
 		// Fix incorrectly marked arched tiles
 		SOLData[9] |= TileProperties::BlockLight | TileProperties::BlockMissile;
