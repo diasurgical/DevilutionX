@@ -106,6 +106,8 @@ struct VirtualGamepad {
 	 *
 	 * A touch that misses a button by a little is still aimed at the button, it is not a
 	 * click on the game world.
+	 * @param position Screen position to test.
+	 * @return true when the touch belongs to the gamepad instead of the game.
 	 */
 	bool isOverButtons(Point position) const;
 

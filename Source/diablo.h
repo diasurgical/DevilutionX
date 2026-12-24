@@ -97,7 +97,8 @@ bool IsGameSpeedIndicatorVisible();
 
 void InitKeymapActions();
 void SetCursorPos(Point position);
-// Mouse button handlers, also used to turn touchscreen presses into clicks.
+// Left mouse press and release at the cursor, for input devices that only report clicks
+// (the gamepad click action and touch input).
 void SimulateLeftMouseDown(uint16_t modState);
 void SimulateLeftMouseUp(uint16_t modState);
 void FreeGameMem();

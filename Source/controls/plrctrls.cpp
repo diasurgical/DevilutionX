@@ -1744,11 +1744,17 @@ bool IsPathBlocked(Point position, Direction dir)
  * @brief Whether the movement stick or the virtual direction pad is walking the player.
  *
  * Only a walk that the stick started is stopped when the stick returns to the centre.
- * A walk from a click or a tap is a destination and keeps going after the button or
- * finger is released.
  */
 bool StickWalking = false;
 
+/**
+ * @brief Walks the player one step in the direction the stick or the direction pad points.
+ *
+ * With no direction the player is stopped, but only when the stick is what was walking
+ * them: a walk that a click or a tap started is a destination and keeps going.
+ * @param player The player to move.
+ * @param dir Direction to walk in, or none when the stick is centred.
+ */
 void WalkInDir(Player &player, AxisDirection dir)
 {
 	if (dir.x == AxisDirectionX_NONE && dir.y == AxisDirectionY_NONE) {

@@ -1864,6 +1864,7 @@ const auto OptionChangeHandlerLanguage = (GetOptions().Language.code.SetValueCha
 
 /**
  * @brief Holds the left mouse button down at the cursor position.
+ * @param modState Keyboard modifiers reported with the click, e.g. shift to stand ground.
  * @note Used by the gamepad "left mouse click" action and by touch input.
  */
 void SimulateLeftMouseDown(uint16_t modState)
@@ -1874,6 +1875,7 @@ void SimulateLeftMouseDown(uint16_t modState)
 
 /**
  * @brief Releases the left mouse button held down by SimulateLeftMouseDown().
+ * @param modState Keyboard modifiers reported with the release.
  */
 void SimulateLeftMouseUp(uint16_t modState)
 {
