@@ -101,6 +101,14 @@ struct VirtualGamepad {
 
 	VirtualGamepad() = default;
 
+	/**
+	 * @brief Whether the position is on a virtual button or in the space around it.
+	 *
+	 * A touch that misses a button by a little is still aimed at the button, it is not a
+	 * click on the game world.
+	 */
+	bool isOverButtons(Point position) const;
+
 	void Deactivate();
 };
 
