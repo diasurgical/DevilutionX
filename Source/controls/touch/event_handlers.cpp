@@ -286,6 +286,12 @@ void HandleTouchEvent(const SDL_Event &event)
 
 	SimulateMouseMovement(event);
 
+	// A touch on or next to a virtual button is aimed at the button, not at the game world or at
+	// the panel buttons drawn underneath the gamepad. A press that started elsewhere keeps its
+	// gesture, so the finger can still be lifted over the gamepad.
+	if (!playfieldPress.active && VirtualGamepadState.isOverButtons(TouchPosition(event)))
+		return;
+
 	if (HandlePlayfieldTouch(event))
 		return;
 
