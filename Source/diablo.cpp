@@ -1862,6 +1862,26 @@ const auto OptionChangeHandlerLanguage = (GetOptions().Language.code.SetValueCha
 
 } // namespace
 
+/**
+ * @brief Holds the left mouse button down at the cursor position.
+ * @note Used by the gamepad "left mouse click" action and by touch input.
+ */
+void SimulateLeftMouseDown(uint16_t modState)
+{
+	sgbMouseDown = CLICK_LEFT;
+	LeftMouseDown(modState);
+}
+
+/**
+ * @brief Releases the left mouse button held down by SimulateLeftMouseDown().
+ */
+void SimulateLeftMouseUp(uint16_t modState)
+{
+	LastPlayerAction = PlayerActionType::None;
+	sgbMouseDown = CLICK_NONE;
+	LeftMouseUp(modState);
+}
+
 void SetGameSpeed(int speed)
 {
 	assert(speed >= MinGameSpeed && speed <= MaxGameSpeed);
@@ -2515,15 +2535,12 @@ void InitPadmapActions()
 	auto leftMouseDown = [] {
 		const ControllerButtonCombo standGroundCombo = GetOptions().Padmapper.ButtonComboForAction("StandGround");
 		const bool standGround = StandToggle || IsControllerButtonComboPressed(standGroundCombo);
-		sgbMouseDown = CLICK_LEFT;
-		LeftMouseDown(standGround ? SDL_KMOD_SHIFT : SDL_KMOD_NONE);
+		SimulateLeftMouseDown(standGround ? SDL_KMOD_SHIFT : SDL_KMOD_NONE);
 	};
 	auto leftMouseUp = [] {
 		const ControllerButtonCombo standGroundCombo = GetOptions().Padmapper.ButtonComboForAction("StandGround");
 		const bool standGround = StandToggle || IsControllerButtonComboPressed(standGroundCombo);
-		LastPlayerAction = PlayerActionType::None;
-		sgbMouseDown = CLICK_NONE;
-		LeftMouseUp(standGround ? SDL_KMOD_SHIFT : SDL_KMOD_NONE);
+		SimulateLeftMouseUp(standGround ? SDL_KMOD_SHIFT : SDL_KMOD_NONE);
 	};
 	options.Padmapper.AddAction(
 	    "LeftMouseClick1",

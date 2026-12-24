@@ -97,6 +97,9 @@ bool IsGameSpeedIndicatorVisible();
 
 void InitKeymapActions();
 void SetCursorPos(Point position);
+// Mouse button handlers, also used to turn touchscreen presses into clicks.
+void SimulateLeftMouseDown(uint16_t modState);
+void SimulateLeftMouseUp(uint16_t modState);
 void FreeGameMem();
 bool StartGame(bool bNewGame, bool bSinglePlayer);
 [[noreturn]] void diablo_quit(int exitStatus);
