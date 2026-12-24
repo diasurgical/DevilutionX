@@ -185,13 +185,21 @@ bool IsDeactivateEvent(const SDL_Event &event)
 	return event.type == GetDeactivateEventType();
 }
 
+/**
+ * @brief Screen position of a touch event.
+ * @param event Touch event with normalised finger coordinates.
+ * @return the touch position in screen pixels, the space MousePosition uses.
+ */
 Point TouchPosition(const SDL_Event &event)
 {
 	return ScaleToScreenCoordinates(event.tfinger.x, event.tfinger.y);
 }
 
 /**
- * @brief Whether a menu or panel owns the touch input, so the world should not be clicked.
+ * @brief Whether a menu, panel or player state owns the touch input.
+ *
+ * The same touch works the menu or panel that is open, so it must not click the world.
+ * @return true when a touch on the world must not become a mouse click.
  */
 bool IsUiBlockingPlayfieldTouch()
 {
@@ -202,6 +210,8 @@ bool IsUiBlockingPlayfieldTouch()
 
 /**
  * @brief Whether the position is over the game world instead of a panel.
+ * @param position Screen position to test.
+ * @return true when no panel is drawn at the position.
  */
 bool IsPlayfieldPosition(Point position)
 {
@@ -214,12 +224,18 @@ bool IsPlayfieldPosition(Point position)
 	return true;
 }
 
-/** @brief A finger that is currently pressing the game world. */
+/**
+ * @brief A finger that is currently pressing the game world.
+ *
+ * The finger is tracked by id so that another finger, e.g. one on the gamepad, does not
+ * take the press over and the press is released by the finger that started it.
+ */
 struct FingerPress {
-	SDL_FingerID fingerId {};
-	bool active = false;
+	SDL_FingerID fingerId {}; ///< The finger holding the press down
+	bool active = false;      ///< Whether the press is still held down
 };
 
+/** @brief The touch press that is currently holding the left mouse button down. */
 FingerPress playfieldPress;
 
 /**
@@ -232,6 +248,7 @@ FingerPress playfieldPress;
  * so dragging the finger steers the walk and holding it on a monster keeps
  * attacking that monster.
  *
+ * @param event Finger event to handle.
  * @return true when the touch was handled as a press in the world.
  */
 bool HandlePlayfieldTouch(const SDL_Event &event)
