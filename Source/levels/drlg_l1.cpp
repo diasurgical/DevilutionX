@@ -1088,6 +1088,10 @@ void FixCornerTiles()
 			if (!Protected.test(i, j) && dungeon[i][j] == HCorner && dungeon[i - 1][j] == Floor && dungeon[i][j - 1] == VWall) {
 				dungeon[i][j] = VCorner;
 				// BUGFIX: Set tile as Protected
+				// The original instead did `L5dflags[i][j - 1] &= DLRG_PROTECTED`, clearing the door flag of the wall above.
+				// There doors are only placed after this, so in the original a door at [i][j - 1] was still a plain VWall here,
+				// matched this pattern and was then left out. Here doors are already placed and don't match, so if that case
+				// ever happens the level will differ from the original.
 			}
 			if (dungeon[i][j] == DirtCorner2 && dungeon[i + 1][j] == Floor && dungeon[i][j + 1] == VWall) {
 				dungeon[i][j] = HArchEnd;
@@ -1248,7 +1252,7 @@ void PlaceMiniSetRandom(const Miniset &miniset, int rndper)
 
 	for (WorldTileCoord sy = 0; sy < DMAXY - sh; sy++) {
 		for (WorldTileCoord sx = 0; sx < DMAXX - sw; sx++) {
-			if (!miniset.matches({ sx, sy }, false))
+			if (!miniset.matches({ sx, sy }))
 				continue;
 			// BUGFIX: This code is copied from Cave and should not be applied for crypt
 			if (!CanReplaceTile(miniset.replace[0][0], { sx, sy }))

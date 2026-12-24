@@ -130,6 +130,18 @@ QuickMessage QuickMessages[QUICK_MESSAGE_OPTIONS] = {
 	{ "QuickMessage4", N_("Now you DIE!") }
 };
 
+namespace {
+
+/** Default quick messages in Hellfire */
+const char *const QuickMessagesHellfire[QUICK_MESSAGE_OPTIONS] = {
+	N_("I need help! Heal me!"),
+	N_("Go through that door first."),
+	N_("Give me some gold please."),
+	N_("Look out behind you!")
+};
+
+} // namespace
+
 /** This and the following mouse variables are for handling in-game click-and-hold actions */
 MouseActionType LastMouseButtonAction = MouseActionType::None;
 
@@ -1168,7 +1180,7 @@ void DiabloInit()
 	for (size_t i = 0; i < QUICK_MESSAGE_OPTIONS; i++) {
 		auto &messages = sgOptions.Chat.szHotKeyMsgs[i];
 		if (messages.empty()) {
-			messages.emplace_back(_(QuickMessages[i].message));
+			messages.emplace_back(_(gbIsHellfire ? QuickMessagesHellfire[i] : QuickMessages[i].message));
 		}
 	}
 

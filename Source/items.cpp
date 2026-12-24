@@ -359,6 +359,9 @@ bool IsPrefixValidForItemType(int i, AffixItemType flgs, bool hellfireItem)
 {
 	AffixItemType itemTypes = ItemPrefixes[i].PLIType;
 
+	if (gbIsSpawn && i >= 81 && i <= 82)
+		return false; // Flaming and Lightning are not in the shareware version
+
 	if (!hellfireItem) {
 		if (i > 82)
 			return false;
@@ -373,6 +376,9 @@ bool IsPrefixValidForItemType(int i, AffixItemType flgs, bool hellfireItem)
 bool IsSuffixValidForItemType(int i, AffixItemType flgs, bool hellfireItem)
 {
 	AffixItemType itemTypes = ItemSuffixes[i].PLIType;
+
+	if (gbIsSpawn && ((i >= 71 && i <= 73) || (i >= 76 && i <= 94)))
+		return false; // shock-thunder and thorns-blocking are not in the shareware version
 
 	if (!hellfireItem) {
 		if (i > 94)
@@ -1462,6 +1468,8 @@ _unique_items CheckUnique(Item &item, int lvl, int uper, bool recreate)
 	for (int j = 0; UniqueItems[j].UIItemId != UITYPE_INVALID; j++) {
 		if (!IsUniqueAvailable(j))
 			break;
+		if (gbIsSpawn && j > 11 && j != 15)
+			continue; // The shareware version only has the first 12 uniques and The Blackoak Bow
 		if (UniqueItems[j].UIItemId == AllItemsList[item.IDidx].iItemId
 		    && lvl >= UniqueItems[j].UIMinLvl
 		    && (recreate || !UniqueItemFlags[j] || gbIsMultiplayer)) {

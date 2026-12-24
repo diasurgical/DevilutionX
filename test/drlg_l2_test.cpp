@@ -115,4 +115,18 @@ TEST(Drlg_l2, CreateL2Dungeon_diablo_8_1999936419)
 	EXPECT_EQ(ViewPosition, Point(48, 46));
 }
 
+TEST(Drlg_l2, CreateL2Dungeon_ConnectHallTerminates)
+{
+	TestInitGame();
+	for (auto &quest : Quests)
+		quest._qactive = QUEST_NOTAVAIL;
+
+	for (int level = 5; level <= 8; level++) {
+		currlevel = level;
+		leveltype = GetLevelType(level);
+		pMegaTiles = std::make_unique<MegaTile[]>(GetTileCount(leveltype));
+		CreateDungeon(606, ENTRY_MAIN);
+	}
+}
+
 } // namespace

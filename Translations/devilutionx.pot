@@ -1202,6 +1202,22 @@ msgstr ""
 msgid "Now you DIE!"
 msgstr ""
 
+#: Source/diablo.cpp:137
+msgid "I need help! Heal me!"
+msgstr ""
+
+#: Source/diablo.cpp:138
+msgid "Go through that door first."
+msgstr ""
+
+#: Source/diablo.cpp:139
+msgid "Give me some gold please."
+msgstr ""
+
+#: Source/diablo.cpp:140
+msgid "Look out behind you!"
+msgstr ""
+
 #: Source/diablo.cpp:139
 msgid "Heal yourself!"
 msgstr ""

@@ -1851,7 +1851,10 @@ void CreateRoom(WorldTilePosition topLeft, WorldTilePosition bottomRight, int nR
 	}
 }
 
-void ConnectHall(const HallNode &node)
+/**
+ * @return false if the hall got stuck, in which case the dungeon must be regenerated
+ */
+bool ConnectHall(const HallNode &node)
 {
 	Point beginning = node.beginning;
 	Point end = node.end;
@@ -1864,8 +1867,12 @@ void ConnectHall(const HallNode &node)
 	end -= DirAdd[static_cast<uint8_t>(nCurrd)];
 	predungeon[end.x][end.y] = ',';
 	bool fInroom = false;
+	int steps = 0;
 
 	do {
+		// BUGFIX: The hall can get stuck going back and forth along a room wall when the end is past a corner (fixed)
+		if (++steps > 10000)
+			return false;
 		if (beginning.x >= 38 && nCurrd == HallDirection::Right)
 			nCurrd = HallDirection::Left;
 		if (beginning.y >= 38 && nCurrd == HallDirection::Down)
@@ -1964,6 +1971,8 @@ void ConnectHall(const HallNode &node)
 				nCurrd = HallDirection::Right;
 		}
 	} while (beginning != end);
+
+	return true;
 }
 
 void DoPatternCheck(int i, int j)
@@ -2448,7 +2457,10 @@ bool CreateDungeon()
 	CreateRoom({ 2, 2 }, { DMAXX - 1, DMAXY - 1 }, 0, HallDirection::None, size);
 
 	while (!HallList.empty()) {
-		ConnectHall(HallList.front());
+		if (!ConnectHall(HallList.front())) {
+			HallList.clear();
+			return false;
+		}
 		HallList.pop_front();
 	}
 

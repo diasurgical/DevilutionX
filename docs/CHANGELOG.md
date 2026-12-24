@@ -7,6 +7,93 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Features
+
+#### Gameplay
+
+- Hellfire: Use Hellfire's own default quick messages
+
+### Bug Fixes
+
+#### Platforms
+
+- Android: Size the game correctly when the on-screen keyboard is hidden
+
+#### Translations
+
+- Fix crash when showing staff charges in Greek
+
+#### Gameplay
+
+- Diablo: Correct Diablo's armor class
+- Diablo: Monsters on Nightmare and Hell gets half the health bonus in Single Player
+- Hellfire: Crypt decorations are no longer placed over doors and set pieces
+- Hellfire: Quick and Fast Attack now also speed up bow attacks
+- Shareware: Items no longer roll affixes and unique items that are not in the shareware version
+
+#### Graphics / Audio
+
+- Fix light sources jittering when moving between tiles
+- Fix stray pixels in some player animations
+
+#### Stability / Performance / System
+
+- Fix game freezing while generating some Catacombs levels
+- Fix undefined behavior when processing network packets
+
+## DevilutionX 1.5.5
+
+### Features
+
+#### Multiplayer
+
+- Adjust multiplayer game speeds
+- Validate character names
+
+#### Controls
+
+- Enable CTRL + mouse scroll wheel for map zoom
+
+#### Platforms
+
+- Android: Check if a file browser is installed when importing data
+- Android: Show "Import Data" on the setup screen
+- iOS: Add support for multiplayer via ZeroTier
+- Linux: Align icon with Android
+
+#### Translations
+
+- Update Polish translation
+- Update Russian translation
+
+#### Stability / Performance / System
+
+- Fix crash when a TCP connection times out
+- Guard against stash corruption
+- Improve text input handling
+
+### Bug Fixes
+
+#### Platforms
+
+- Android: Prevent demo and translation files from being cleared each week
+- Tiger: Fix icon
+
+#### Controls
+
+- Correct scroll descriptions when using a gamepad
+
+#### Gameplay
+
+- Add Murphy to Crippling Shrines
+- Make Auto Refill Belt work properly
+- Make ears usable
+- Prevent attacking dead monsters
+
+#### Stability / Performance / System
+
+- Fix incorrect CLX rendering
+
 ## DevilutionX 1.5.4
 
 ### Features
