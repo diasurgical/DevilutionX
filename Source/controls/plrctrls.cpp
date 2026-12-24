@@ -1740,9 +1740,21 @@ bool IsPathBlocked(Point position, Direction dir)
 	return !PosOkPlayer(myPlayer, leftStep) && !PosOkPlayer(myPlayer, rightStep);
 }
 
+/**
+ * @brief Whether the movement stick or the virtual direction pad is walking the player.
+ *
+ * Only a walk that the stick started is stopped when the stick returns to the centre.
+ * A walk from a click or a tap is a destination and keeps going after the button or
+ * finger is released.
+ */
+bool StickWalking = false;
+
 void WalkInDir(Player &player, AxisDirection dir)
 {
 	if (dir.x == AxisDirectionX_NONE && dir.y == AxisDirectionY_NONE) {
+		if (!StickWalking)
+			return;
+		StickWalking = false;
 		if (ControlMode != ControlTypes::KeyboardAndMouse && player.walkpath[0] != WALK_NONE && player.destAction == ACTION_NONE)
 			NetSendCmdLoc(player.getId(), true, CMD_WALKXY, player.position.future); // Stop walking
 		return;
@@ -1766,6 +1778,7 @@ void WalkInDir(Player &player, AxisDirection dir)
 		return; // Don't start backtrack around obstacles
 	}
 
+	StickWalking = true;
 	NetSendCmdLoc(player.getId(), true, CMD_WALKXY, delta);
 }
 
@@ -2227,6 +2240,8 @@ bool PointAndClickState = false;
 
 void SetPointAndClick(bool value)
 {
+	if (value)
+		StickWalking = false; // A tap walks to a destination, the stick no longer owns the walk.
 	PointAndClickState = value;
 }
 
