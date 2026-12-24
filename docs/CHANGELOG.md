@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix potential item deletion when dropping a large amount of items and leaving the level
 - Fix Resurrect beams appearing on levels it wasn't cast on
+- Fix Resurrect leaving players in an invalid state
+- Fix crash when a remote player changes equipment mid-action
+- Fix connection issues during the ZeroTier handshake
 
 #### Translations
 
@@ -35,18 +38,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hellfire: Crypt decorations are no longer placed over doors and set pieces
 - Hellfire: Quick and Fast Attack now also speed up bow attacks
 - Shareware: Items no longer roll affixes and unique items that are not in the shareware version
+- Fix Cost of Wisdom shrine resetting base mana to 0
 
 #### Graphics / Audio
 
 - Fix light sources jittering when moving between tiles
 - Fix stray pixels in some player animations
 - Fix music not unmuting after a level transition while unfocused with Auto Pause On Focus Lost disabled
+- Fix a broken wall tile in the Catacombs
 
 #### Stability / Performance / System
 
 - Fix game freezing while generating some Catacombs levels
 - Fix undefined behavior when processing network packets
 - Fix crashes related to player graphics rendering in death state
+- Validate player indices, player names, echo packets and level data received over the network
+- Validate spell IDs when loading save games
 
 ## DevilutionX 1.5.5
 
