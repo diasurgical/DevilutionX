@@ -401,10 +401,8 @@ msgid "Vitality:"
 msgstr "活力: "
 
 #: Source/DiabloUI/hero/selhero.cpp:515
-#, fuzzy
-#| msgid "Save Game"
 msgid "Savegame:"
-msgstr "儲​存遊​戲"
+msgstr "存檔:"
 
 #: Source/DiabloUI/hero/selhero.cpp:534
 msgid "Select Hero"
@@ -444,10 +442,8 @@ msgid "Multi Player"
 msgstr "多​人"
 
 #: Source/DiabloUI/mainmenu.cpp:50 Source/DiabloUI/settingsmenu.cpp:384
-#, fuzzy
-#| msgid "Stinger"
 msgid "Settings"
-msgstr "釘​刺者"
+msgstr "設定"
 
 #: Source/DiabloUI/mainmenu.cpp:51
 msgid "Support"
@@ -466,19 +462,16 @@ msgid "Exit Diablo"
 msgstr "退出​暗​黑破壞神"
 
 #: Source/DiabloUI/mainmenu.cpp:71
-#, fuzzy
-#| msgid "in the shareware"
 msgid "Shareware"
-msgstr "在​共​享軟​體​中"
+msgstr "共享版"
 
 #: Source/DiabloUI/multi/selconn.cpp:26
 msgid "Client-Server (TCP)"
 msgstr "客​戶端伺服器​（​TCP​）"
 
 #: Source/DiabloUI/multi/selconn.cpp:27
-#, fuzzy
 msgid "Offline"
-msgstr "環​回"
+msgstr "離線"
 
 #: Source/DiabloUI/multi/selconn.cpp:68 Source/DiabloUI/multi/selgame.cpp:662
 #: Source/DiabloUI/multi/selgame.cpp:688
@@ -520,39 +513,30 @@ msgstr "支援​的​玩家: {:d}"
 
 #: Source/DiabloUI/multi/selgame.cpp:100 Source/options.cpp:425
 #: Source/options.cpp:473 Source/translation_dummy.cpp:630
-#, fuzzy
-#| msgid "Exit Diablo"
 msgid "Diablo"
-msgstr "退出​暗​黑破壞神"
+msgstr "暗黑破壞神"
 
 #: Source/DiabloUI/multi/selgame.cpp:103
-#, fuzzy
-#| msgid "in the shareware"
 msgid "Diablo Shareware"
-msgstr "在​共​享軟​體​中"
+msgstr "《暗黑破壞神》共享版"
 
 #: Source/DiabloUI/multi/selgame.cpp:106 Source/options.cpp:427
 #: Source/options.cpp:487
-#, fuzzy
-#| msgid "Exit Hellfire"
 msgid "Hellfire"
-msgstr "退出​地​獄火"
+msgstr "地獄火"
 
 #: Source/DiabloUI/multi/selgame.cpp:109
-#, fuzzy
-#| msgid "in the shareware"
 msgid "Hellfire Shareware"
-msgstr "在​共​享軟​體​中"
+msgstr "《地獄火》共享版"
 
 #: Source/DiabloUI/multi/selgame.cpp:112
 msgid "The host is running a different game than you."
 msgstr "主機​執行​的​遊戲與​您​不同。"
 
 #: Source/DiabloUI/multi/selgame.cpp:114
-#, fuzzy, c++-format
-#| msgid "The host is running a different game than you."
+#, c++-format
 msgid "The host is running a different game mode ({:s}) than you."
-msgstr "主機​執行​的​遊戲與​您​不同。"
+msgstr "主機執行​的是與你​不同的遊​戲模式（{:s}）。"
 
 #. TRANSLATORS: Error message when somebody tries to join a game running another version.
 #: Source/DiabloUI/multi/selgame.cpp:116
@@ -574,20 +558,16 @@ msgid "Create Game"
 msgstr "建立​遊戲"
 
 #: Source/DiabloUI/multi/selgame.cpp:164
-#, fuzzy
-#| msgid "Create Game"
 msgid "Create Public Game"
-msgstr "建立​遊戲"
+msgstr "建立公開遊戲"
 
 #: Source/DiabloUI/multi/selgame.cpp:165
 msgid "Join Game"
 msgstr "加入​遊戲"
 
 #: Source/DiabloUI/multi/selgame.cpp:169
-#, fuzzy
-#| msgid "Quit Game"
 msgid "Public Games"
-msgstr "退出​遊戲"
+msgstr "公開遊戲"
 
 #: Source/DiabloUI/multi/selgame.cpp:174 Source/diablo_msg.cpp:72
 msgid "Loading..."
@@ -611,36 +591,22 @@ msgid "Create a new game with a difficulty setting of your choice."
 msgstr "建立​一​個​新​遊戲​的​難度​設定​你​的​選擇。"
 
 #: Source/DiabloUI/multi/selgame.cpp:232
-#, fuzzy
-#| msgid "Create a new game with a difficulty setting of your choice."
 msgid ""
 "Create a new public game that anyone can join with a difficulty setting of "
 "your choice."
-msgstr "建立​一​個​新​遊戲​的​難度​設定​你​的​選擇。"
+msgstr "建立一個​任何人都​能加入的​公開遊戲，​並自行選​擇難度。"
 
 #: Source/DiabloUI/multi/selgame.cpp:236
-#, fuzzy
-#| msgid ""
-#| "Enter an IP or a hostname and join a game already in progress at that "
-#| "address."
 msgid "Enter Game ID to join a game already in progress."
-msgstr "輸入​IP​或​主機名，然​後​在​該​地址​加入​正在​進行​的​遊戲。"
+msgstr "輸入遊戲 ID 來加入一​個正在進​行的遊戲。"
 
 #: Source/DiabloUI/multi/selgame.cpp:238
-#, fuzzy
-#| msgid ""
-#| "Enter an IP or a hostname and join a game already in progress at that "
-#| "address."
 msgid "Enter an IP or a hostname to join a game already in progress."
-msgstr "輸入​IP​或​主機名，然​後​在​該​地址​加入​正在​進行​的​遊戲。"
+msgstr "輸入 IP 或主機名​稱，​以加入已​開始的遊​戲。"
 
 #: Source/DiabloUI/multi/selgame.cpp:243
-#, fuzzy
-#| msgid ""
-#| "Enter an IP or a hostname and join a game already in progress at that "
-#| "address."
 msgid "Join the public game already in progress."
-msgstr "輸入​IP​或​主機名，然​後​在​該​地址​加入​正在​進行​的​遊戲。"
+msgstr "加入一個​正在進行​的公開遊​戲。"
 
 #: Source/DiabloUI/multi/selgame.cpp:249 Source/DiabloUI/multi/selgame.cpp:343
 #: Source/DiabloUI/multi/selgame.cpp:404 Source/DiabloUI/multi/selgame.cpp:510
@@ -663,10 +629,9 @@ msgstr "地​獄"
 
 #. TRANSLATORS: {:s} means: Game Difficulty.
 #: Source/DiabloUI/multi/selgame.cpp:258 Source/automap.cpp:1471
-#, fuzzy, c++-format
-#| msgid "Select Difficulty"
+#, c++-format
 msgid "Difficulty: {:s}"
-msgstr "選​擇​難度"
+msgstr "難度: {:s}"
 
 #: Source/DiabloUI/multi/selgame.cpp:262 Source/gamemenu.cpp:165
 msgid "Speed: Normal"
@@ -686,7 +651,7 @@ msgstr "速度: 最​快"
 
 #: Source/DiabloUI/multi/selgame.cpp:279
 msgid "Players: "
-msgstr ""
+msgstr "玩家數: "
 
 #: Source/DiabloUI/multi/selgame.cpp:341
 msgid "Select Difficulty"
@@ -699,7 +664,7 @@ msgstr "加入​{:s}​遊戲"
 
 #: Source/DiabloUI/multi/selgame.cpp:364
 msgid "Enter Game ID"
-msgstr ""
+msgstr "輸入遊戲 ID"
 
 #: Source/DiabloUI/multi/selgame.cpp:366
 msgid "Enter address"
@@ -801,16 +766,12 @@ msgid "Enter Password"
 msgstr "輸​入​密碼"
 
 #: Source/DiabloUI/selstart.cpp:49
-#, fuzzy
-#| msgid "Exit Hellfire"
 msgid "Enter Hellfire"
-msgstr "退出​地​獄火"
+msgstr "進入《地獄火》"
 
 #: Source/DiabloUI/selstart.cpp:50
-#, fuzzy
-#| msgid "Down to Diablo"
 msgid "Switch to Diablo"
-msgstr "下​到​迪亞波羅"
+msgstr "切換至《暗黑破壞神》"
 
 #: Source/DiabloUI/selyesno.cpp:68 Source/stores.cpp:967
 msgid "Yes"
@@ -822,27 +783,27 @@ msgstr "否"
 
 #: Source/DiabloUI/settingsmenu.cpp:162
 msgid "Press gamepad buttons to change."
-msgstr ""
+msgstr "按下手把​按鈕進行​變更。"
 
 #: Source/DiabloUI/settingsmenu.cpp:439
 msgid "Bound key:"
-msgstr ""
+msgstr "已綁定按鍵: "
 
 #: Source/DiabloUI/settingsmenu.cpp:488
 msgid "Press any key to change."
-msgstr ""
+msgstr "按下任意​按鍵進行​變更。"
 
 #: Source/DiabloUI/settingsmenu.cpp:490
 msgid "Unbind key"
-msgstr ""
+msgstr "解除按鍵綁定"
 
 #: Source/DiabloUI/settingsmenu.cpp:494
 msgid "Bound button combo:"
-msgstr ""
+msgstr "已綁定按​鈕組合: "
 
 #: Source/DiabloUI/settingsmenu.cpp:503
 msgid "Unbind button combo"
-msgstr ""
+msgstr "解除按鈕​組合綁定"
 
 #: Source/DiabloUI/settingsmenu.cpp:547 Source/gamemenu.cpp:73
 msgid "Previous Menu"
@@ -854,6 +815,8 @@ msgid ""
 "our community where we talk about things related to Diablo, and the Hellfire "
 "expansion."
 msgstr ""
+"我們在 Discord.gg/devilutionx 維護一個​聊天伺服​器。​請透過連​結加入我​們的社群，​一起討論《暗黑破壞神》與《地"
+"獄火》資料片相​關話題。"
 
 #: Source/DiabloUI/support_lines.cpp:12
 msgid ""
@@ -889,6 +852,9 @@ msgid ""
 "which is licensed under CC-BY 4.0. The port also makes use of SDL which is "
 "licensed under the zlib-license. See the ReadMe for further details."
 msgstr ""
+"\t本移植版​使用了 Charis SIL、New Athena Unicode、Unifont 與 Noto（皆以 SIL Open Fon"
+"t License 授權），​以及 Twitmoji（以 CC-BY 4.0 授權）。​本移植版​亦使用 SDL（以 zlib 授權條款​授"
+"權）。​詳情請見 ReadMe。"
 
 #: Source/DiabloUI/title.cpp:67
 msgid "Copyright © 1996-2001 Blizzard Entertainment"
@@ -915,20 +881,12 @@ msgid "Data File Error"
 msgstr "數​據​檔案​錯誤"
 
 #: Source/appfat.cpp:84
-#, fuzzy, c++-format
-#| msgid ""
-#| "Unable to open main data archive ({:s}).\n"
-#| "\n"
-#| "Make sure that it is in the game folder and that the file name is in all "
-#| "lowercase."
+#, c++-format
 msgid ""
 "Unable to open main data archive ({:s}).\n"
 "\n"
 "Make sure that it is in the game folder."
-msgstr ""
-"無​法​打開主數據​存檔​（​{:s}​）。\n"
-"\n"
-"確保​它​在​遊戲​資料夾​中，並且​檔名​都​是​小寫​的。"
+msgstr "無法開啟​主要資料​封存檔（{:s}）。\n\n請確認它​位於遊戲​資料夾中。"
 
 #: Source/appfat.cpp:93
 msgid "Read-Only Directory Error"
@@ -945,27 +903,20 @@ msgstr ""
 "{:s}"
 
 #: Source/automap.cpp:1416
-#, fuzzy
-#| msgid "game: "
 msgid "Game: "
-msgstr "遊​戲: "
+msgstr "遊戲: "
 
 #: Source/automap.cpp:1424
-#, fuzzy
 msgid "Offline Game"
-msgstr "環​回"
+msgstr "離線遊戲"
 
 #: Source/automap.cpp:1426
-#, fuzzy
-#| msgid "password: "
 msgid "Password: "
 msgstr "密碼: "
 
 #: Source/automap.cpp:1429
-#, fuzzy
-#| msgid "Quit Game"
 msgid "Public Game"
-msgstr "退出​遊戲"
+msgstr "公開遊戲"
 
 #: Source/automap.cpp:1443
 #, c++-format
@@ -1028,107 +979,99 @@ msgstr "發​送​訊​息"
 
 #: Source/control.cpp:622
 msgid "Available Commands:"
-msgstr ""
+msgstr "可用指令:"
 
 #: Source/control.cpp:630 Source/control.cpp:814
 msgid "Command "
-msgstr ""
+msgstr "指令 "
 
 #: Source/control.cpp:630 Source/control.cpp:814
 msgid " is unknown."
-msgstr ""
+msgstr " 未知。"
 
 #: Source/control.cpp:633 Source/control.cpp:634
-#, fuzzy
-#| msgid "Description:"
 msgid "Description: "
-msgstr "說​明: "
+msgstr "說明: "
 
 #: Source/control.cpp:633
 msgid ""
 "\n"
 "Parameters: No additional parameter needed."
-msgstr ""
+msgstr "\n參數:無需​額外參數。"
 
 #: Source/control.cpp:634
 msgid ""
 "\n"
 "Parameters: "
-msgstr ""
+msgstr "\n參數: "
 
 #: Source/control.cpp:648 Source/control.cpp:680
 msgid "Arenas are only supported in multiplayer."
-msgstr ""
+msgstr "競技場僅​支援多人​模式。"
 
 #: Source/control.cpp:653
-#, fuzzy
-#| msgid "Are you sure you want to buy this item?"
 msgid "What arena do you want to visit?"
-msgstr "您​確定​要​購買​此​商品​嗎？"
+msgstr "你想前往​哪個競技​場？"
 
 #: Source/control.cpp:661
 msgid "Invalid arena-number. Valid numbers are:"
-msgstr ""
+msgstr "競技場編​號無效。​有效的編​號為:"
 
 #: Source/control.cpp:667
 msgid "To enter a arena, you need to be in town or another arena."
-msgstr ""
+msgstr "要進入競​技場，​你必須位​於城鎮或​另一個競​技場中。"
 
 #: Source/control.cpp:705
 msgid "Inspecting only supported in multiplayer."
-msgstr ""
+msgstr "檢視玩家​僅支援多​人模式。"
 
 #: Source/control.cpp:710 Source/control.cpp:1001
 msgid "Stopped inspecting players."
-msgstr ""
+msgstr "已停止檢​視玩家。"
 
 #: Source/control.cpp:725
 msgid "No players found with such a name"
-msgstr ""
+msgstr "沒有找到​該名字的​玩家"
 
 #: Source/control.cpp:731
 msgid "Inspecting player: "
-msgstr ""
+msgstr "正在檢視玩家: "
 
 #: Source/control.cpp:800
 msgid "Prints help overview or help for a specific command."
-msgstr ""
+msgstr "顯示指令​總覽，​或顯示特​定指令的​說明。"
 
 #: Source/control.cpp:800
 msgid "[command]"
-msgstr ""
+msgstr "[指令]"
 
 #: Source/control.cpp:801
 msgid "Enter a PvP Arena."
-msgstr ""
+msgstr "進入一個 PvP 競技場。"
 
 #: Source/control.cpp:801
 msgid "<arena-number>"
-msgstr ""
+msgstr "<競技場編號>"
 
 #: Source/control.cpp:802
 msgid "Gives Arena Potions."
-msgstr ""
+msgstr "給予競技​場藥水。"
 
 #: Source/control.cpp:802
-#, fuzzy
-#| msgid "Amber"
 msgid "<number>"
-msgstr "琥​珀"
+msgstr "<數字>"
 
 #: Source/control.cpp:803
 msgid "Inspects stats and equipment of another player."
-msgstr ""
+msgstr "檢視另一​名玩家的​屬性與裝​備。"
 
 #: Source/control.cpp:803
-#, fuzzy
-#| msgid "Flayed One"
 msgid "<player name>"
-msgstr "單​手劍"
+msgstr "<玩家名>"
 
 #: Source/control.cpp:804
 msgid "Show seed infos for current level."
-msgstr ""
+msgstr "顯示目前​樓層的種​子資訊。"
 
 #: Source/control.cpp:1311
 msgid "Player friendly"
@@ -1176,11 +1119,10 @@ msgid "Scroll of {:s}"
 msgstr "{:s}​卷​軸"
 
 #: Source/control.cpp:1349 Source/panels/spell_list.cpp:178
-#, fuzzy, c++-format
-#| msgid "{:d} Scroll"
+#, c++-format
 msgid "{:d} Scroll"
 msgid_plural "{:d} Scrolls"
-msgstr[0] "{:s}卷軸"
+msgstr[0] "{:d} 張卷軸"
 
 #: Source/control.cpp:1352 Source/panels/spell_list.cpp:185
 #, c++-format
@@ -1188,19 +1130,17 @@ msgid "Staff of {:s}"
 msgstr "{:s}​的​職員"
 
 #: Source/control.cpp:1353 Source/panels/spell_list.cpp:187
-#, fuzzy, c++-format
-#| msgid "{:d} Charge"
+#, c++-format
 msgid "{:d} Charge"
 msgid_plural "{:d} Charges"
-msgstr[0] "生命點{:d}的{:d}"
+msgstr[0] "{:d} 次充能"
 
 #: Source/control.cpp:1487 Source/inv.cpp:1979 Source/inv.cpp:1980
 #: Source/items.cpp:3808
-#, fuzzy, c++-format
-#| msgid "{:s} gold piece"
+#, c++-format
 msgid "{:s} gold piece"
 msgid_plural "{:s} gold pieces"
-msgstr[0] "金幣"
+msgstr[0] "{:s} 枚金幣"
 
 #: Source/control.cpp:1489
 msgid "Requirements not met"
@@ -1217,10 +1157,8 @@ msgid "Hit Points {:d} of {:d}"
 msgstr "生命​點{:d}​的​{:d}"
 
 #: Source/control.cpp:1525
-#, fuzzy
-#| msgid "Right click to use"
 msgid "Right click to inspect"
-msgstr "右​擊​使用"
+msgstr "右鍵點擊檢視"
 
 #: Source/control.cpp:1573
 msgid "Level Up"
@@ -1228,37 +1166,37 @@ msgstr "升級"
 
 #: Source/control.cpp:1687
 msgid "You have died"
-msgstr ""
+msgstr "你已死亡"
 
 #: Source/control.cpp:1695
 msgid "ESC"
-msgstr ""
+msgstr "ESC"
 
 #: Source/control.cpp:1701
 msgid "Menu Button"
-msgstr ""
+msgstr "選單按鈕"
 
 #: Source/control.cpp:1709
 #, c++-format
 msgid "Press {} to load last save."
-msgstr ""
+msgstr "按 {} 載入上次​存檔。"
 
 #: Source/control.cpp:1711
 #, c++-format
 msgid "Press {} to return to Main Menu."
-msgstr ""
+msgstr "按 {} 返回主選單。"
 
 #: Source/control.cpp:1714
 #, c++-format
 msgid "Press {} to restart in town."
-msgstr ""
+msgstr "按 {} 在城鎮重​新開始。"
 
 #. TRANSLATORS: {:s} is a number with separators. Dialog is shown when splitting a stash of Gold.
 #: Source/control.cpp:1732
 #, c++-format
 msgid "You have {:s} gold piece. How many do you want to remove?"
 msgid_plural "You have {:s} gold pieces. How many do you want to remove?"
-msgstr[0] ""
+msgstr[0] "你有 {:s} 枚金幣。​你想取出​多少？"
 
 #: Source/cursor.cpp:621
 msgid "Town Portal"
@@ -1283,16 +1221,15 @@ msgstr "15​級"
 
 #. TRANSLATORS: Error message when a data file is missing or corrupt. Arguments are {file name}
 #: Source/data/file.cpp:52
-#, fuzzy, c++-format
-#| msgid "Unable to load character"
+#, c++-format
 msgid "Unable to load data from file {0}"
-msgstr "無​法​載入​角色"
+msgstr "無法從檔​案 {0} 載入資料"
 
 #. TRANSLATORS: Error message when a data file is empty or only contains the header row. Arguments are {file name}
 #: Source/data/file.cpp:57
 #, c++-format
 msgid "{0} is incomplete, please check the file contents."
-msgstr ""
+msgstr "{0} 不完整，​請檢查檔​案內容。"
 
 #. TRANSLATORS: Error message when a data file doesn't contain the expected columns. Arguments are {file name}
 #: Source/data/file.cpp:62
@@ -1300,25 +1237,25 @@ msgstr ""
 msgid ""
 "Your {0} file doesn't have the expected columns, please make sure it matches "
 "the documented format."
-msgstr ""
+msgstr "你的 {0} 檔案缺少​預期的欄​位，​請確認它​符合文件​記載的格​式。"
 
 #. TRANSLATORS: Error message when parsing a data file and a text value is encountered when a number is expected. Arguments are {found value}, {column heading}, {file name}, {row/record number}, {column/field number}
 #: Source/data/file.cpp:77
 #, c++-format
 msgid "Non-numeric value {0} for {1} in {2} at row {3} and column {4}"
-msgstr ""
+msgstr "{2} 第 {3} 行第 {4} 列中 {1} 的值 {0} 不是數字"
 
 #. TRANSLATORS: Error message when parsing a data file and we find a number larger than expected. Arguments are {found value}, {column heading}, {file name}, {row/record number}, {column/field number}
 #: Source/data/file.cpp:83
 #, c++-format
 msgid "Out of range value {0} for {1} in {2} at row {3} and column {4}"
-msgstr ""
+msgstr "{2} 第 {3} 行第 {4} 列中 {1} 的值 {0} 超出範圍"
 
 #. TRANSLATORS: Error message when we find an unrecognised value in a key column. Arguments are {found value}, {column heading}, {file name}, {row/record number}, {column/field number}
 #: Source/data/file.cpp:89
 #, c++-format
 msgid "Invalid value {0} for {1} in {2} at row {3} and column {4}"
-msgstr ""
+msgstr "{2} 第 {3} 行第 {4} 列中 {1} 的值 {0} 無效"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:989
@@ -1348,7 +1285,7 @@ msgstr "指定​diablo.ini​的​位置"
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:994
 msgid "Specify the language code (e.g. en or pt_BR)"
-msgstr ""
+msgstr "指定語言​代碼（例如 en 或 pt_BR）"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:995
@@ -1368,46 +1305,42 @@ msgstr "啟​用​詳​細​日誌記錄"
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:999
 msgid "Log to a file instead of stderr"
-msgstr ""
+msgstr "將記錄寫​入檔案，​而非標準​錯誤輸出"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:1002
-#, fuzzy
 msgid "Record a demo file"
-msgstr "儲​存檔案​已​存在"
+msgstr "記錄示範檔"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:1003
-#, fuzzy
 msgid "Play a demo file"
-msgstr "自己​玩，沒​有​網路​曝光。"
+msgstr "播放示範檔"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:1004
 msgid "Disable all frame limiting during demo playback"
-msgstr ""
+msgstr "播放示範​檔時停用​所有影格​率限制"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:1007
 msgid "Game selection:"
-msgstr ""
+msgstr "遊戲選擇:"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:1009
 msgid "Force Shareware mode"
-msgstr ""
+msgstr "強制共享​版模式"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:1010
 msgid "Force Diablo mode"
-msgstr ""
+msgstr "強制《暗黑破壞神》模式"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:1011
-#, fuzzy
-#| msgid "Hellfire Help"
 msgid "Force Hellfire mode"
-msgstr "地​獄火​幫助"
+msgstr "強制《地獄火》模式"
 
 #. TRANSLATORS: Commandline Option
 #: Source/diablo.cpp:1012
@@ -1420,21 +1353,18 @@ msgstr "報​告錯​誤​https://github.com/diasurgical/devilutionX/"
 
 #: Source/diablo.cpp:1202
 msgid "Please update devilutionx.mpq and fonts.mpq to the latest version"
-msgstr ""
+msgstr "請將 devilutionx.mpq 與 fonts.mpq 更新至最​新版本"
 
 #: Source/diablo.cpp:1204
-#, fuzzy
-#| msgid ""
-#| "Failed to load UI resources. Is devilutionx.mpq accessible and up to date?"
 msgid ""
 "Failed to load UI resources.\n"
 "\n"
 "Make sure devilutionx.mpq is in the game folder and that it is up to date."
-msgstr "無​法載入​UI資源。devilutionx.mpq​是否​可​訪問且​是​最​新​的？"
+msgstr "無法載入​使用者介​面資源。\n\n請確認 devilutionx.mpq 位於遊戲​資料夾中，​且為最新​版本。"
 
 #: Source/diablo.cpp:1208
 msgid "Please update fonts.mpq to the latest version"
-msgstr ""
+msgstr "請將 fonts.mpq 更新至最​新版本"
 
 #: Source/diablo.cpp:1551
 msgid "-- Network timeout --"
@@ -1453,524 +1383,457 @@ msgid "while in stores"
 msgstr "在​商店​裡"
 
 #: Source/diablo.cpp:1774 Source/diablo.cpp:2094
-#, fuzzy, c++-format
-#| msgid "Sell items"
+#, c++-format
 msgid "Belt item {}"
-msgstr "出售​物品"
+msgstr "腰帶物品 {}"
 
 #: Source/diablo.cpp:1775 Source/diablo.cpp:2095
 msgid "Use Belt item."
-msgstr ""
+msgstr "使用腰帶物品。"
 
 #: Source/diablo.cpp:1790 Source/diablo.cpp:2110
 #, c++-format
 msgid "Quick spell {}"
-msgstr ""
+msgstr "快速法術 {}"
 
 #: Source/diablo.cpp:1791 Source/diablo.cpp:2111
 msgid "Hotkey for skill or spell."
-msgstr ""
+msgstr "技能或法​術的快速​鍵。"
 
 #: Source/diablo.cpp:1809
-#, fuzzy
-#| msgid "Previous Menu"
 msgid "Previous quick spell"
-msgstr "上​一​個​菜單"
+msgstr "上一個快​速法術"
 
 #: Source/diablo.cpp:1810
 msgid "Selects the previous quick spell (cycles)."
-msgstr ""
+msgstr "選擇上一​個快速法​術（循環）。"
 
 #: Source/diablo.cpp:1817
 msgid "Next quick spell"
-msgstr ""
+msgstr "下一個快​速法術"
 
 #: Source/diablo.cpp:1818
 msgid "Selects the next quick spell (cycles)."
-msgstr ""
+msgstr "選擇下一​個快速法​術（循環）。"
 
 #: Source/diablo.cpp:1825 Source/diablo.cpp:2238
 msgid "Use health potion"
-msgstr ""
+msgstr "使用治療藥水"
 
 #: Source/diablo.cpp:1826 Source/diablo.cpp:2239
 msgid "Use health potions from belt."
-msgstr ""
+msgstr "使用腰帶​中的治療​藥水。"
 
 #: Source/diablo.cpp:1833 Source/diablo.cpp:2246
 msgid "Use mana potion"
-msgstr ""
+msgstr "使用法力藥水"
 
 #: Source/diablo.cpp:1834 Source/diablo.cpp:2247
 msgid "Use mana potions from belt."
-msgstr ""
+msgstr "使用腰帶​中的法力​藥水。"
 
 #: Source/diablo.cpp:1841 Source/diablo.cpp:2294
-#, fuzzy
-#| msgid "Spell book"
 msgid "Speedbook"
-msgstr "咒​語書"
+msgstr "快速法術書"
 
 #: Source/diablo.cpp:1842 Source/diablo.cpp:2295
-#, fuzzy
 msgid "Open Speedbook."
-msgstr "{:s} / {:s}"
+msgstr "開啟快速​法術書。"
 
 #: Source/diablo.cpp:1849 Source/diablo.cpp:2451
 msgid "Quick save"
-msgstr ""
+msgstr "快速儲存"
 
 #: Source/diablo.cpp:1850 Source/diablo.cpp:2452
-#, fuzzy
-#| msgid "Save Game"
 msgid "Saves the game."
-msgstr "儲​存遊​戲"
+msgstr "儲存遊戲。"
 
 #: Source/diablo.cpp:1857 Source/diablo.cpp:2459
 msgid "Quick load"
-msgstr ""
+msgstr "快速載入"
 
 #: Source/diablo.cpp:1858 Source/diablo.cpp:2460
-#, fuzzy
-#| msgid "Load Game"
 msgid "Loads the game."
-msgstr "載入​遊戲"
+msgstr "載入遊戲。"
 
 #: Source/diablo.cpp:1866
-#, fuzzy
-#| msgid "Quit Game"
 msgid "Quit game"
-msgstr "退出​遊戲"
+msgstr "退出遊戲"
 
 #: Source/diablo.cpp:1867
-#, fuzzy
-#| msgid "Lester the farmer"
 msgid "Closes the game."
-msgstr "農夫萊​斯特"
+msgstr "關閉遊戲。"
 
 #: Source/diablo.cpp:1873
 msgid "Stop hero"
-msgstr ""
+msgstr "停止英雄"
 
 #: Source/diablo.cpp:1874
 msgid "Stops walking and cancel pending actions."
-msgstr ""
+msgstr "停止移動，​並取消待​執行的動​作。"
 
 #: Source/diablo.cpp:1881 Source/diablo.cpp:2467
-#, fuzzy
-#| msgid "lightning"
 msgid "Item highlighting"
-msgstr "閃​電"
+msgstr "物品醒目提示"
 
 #: Source/diablo.cpp:1882 Source/diablo.cpp:2468
 msgid "Show/hide items on ground."
-msgstr ""
+msgstr "顯示/隱藏​地面物品。"
 
 #: Source/diablo.cpp:1888 Source/diablo.cpp:2474
 msgid "Toggle item highlighting"
-msgstr ""
+msgstr "切換物品​醒目提示"
 
 #: Source/diablo.cpp:1889 Source/diablo.cpp:2475
 msgid "Permanent show/hide items on ground."
-msgstr ""
+msgstr "永久顯示/隱​藏地面上​的物品。"
 
 #: Source/diablo.cpp:1895 Source/diablo.cpp:2304
 msgid "Toggle automap"
-msgstr ""
+msgstr "切換自動地圖"
 
 #: Source/diablo.cpp:1896 Source/diablo.cpp:2305
 msgid "Toggles if automap is displayed."
-msgstr ""
+msgstr "切換是否​顯示自動​地圖。"
 
 #: Source/diablo.cpp:1903
 msgid "Cycle map type"
-msgstr ""
+msgstr "循環切換​地圖類型"
 
 #: Source/diablo.cpp:1904
 msgid "Opaque -> Transparent -> Minimap -> None"
-msgstr ""
+msgstr "不透明 -> 透明 -> 小地圖 -> 無"
 
 #: Source/diablo.cpp:1913 Source/diablo.cpp:2265
 msgid "Open Inventory screen."
-msgstr ""
+msgstr "開啟物品​欄畫面。"
 
 #: Source/diablo.cpp:1920 Source/diablo.cpp:2254
-#, fuzzy
-#| msgid "Char"
 msgid "Character"
 msgstr "角色"
 
 #: Source/diablo.cpp:1921 Source/diablo.cpp:2255
 msgid "Open Character screen."
-msgstr ""
+msgstr "開啟角色畫面。"
 
 #: Source/diablo.cpp:1928
 msgid "Party"
-msgstr ""
+msgstr "隊伍"
 
 #: Source/diablo.cpp:1929
 msgid "Open side Party panel."
-msgstr ""
+msgstr "開啟側邊​隊伍面板。"
 
 #: Source/diablo.cpp:1936 Source/diablo.cpp:2274
-#, fuzzy
-#| msgid "Quests log"
 msgid "Quest log"
-msgstr "任​務日誌"
+msgstr "任務日誌"
 
 #: Source/diablo.cpp:1937 Source/diablo.cpp:2275
-#, fuzzy
-#| msgid "Quests log"
 msgid "Open Quest log."
-msgstr "任​務日誌"
+msgstr "開啟任務日誌。"
 
 #: Source/diablo.cpp:1944 Source/diablo.cpp:2284
-#, fuzzy
-#| msgid "Spell book"
 msgid "Spellbook"
-msgstr "咒​語書"
+msgstr "法術書"
 
 #: Source/diablo.cpp:1945 Source/diablo.cpp:2285
-#, fuzzy
-#| msgid "A Spellbook"
 msgid "Open Spellbook."
-msgstr "咒​語書"
+msgstr "開啟法術書。"
 
 #: Source/diablo.cpp:1953
 #, c++-format
 msgid "Quick Message {}"
-msgstr ""
+msgstr "快速訊息 {}"
 
 #: Source/diablo.cpp:1954
 msgid "Use Quick Message in chat."
-msgstr ""
+msgstr "在聊天中​使用快速​訊息。"
 
 #: Source/diablo.cpp:1963 Source/diablo.cpp:2481
 msgid "Hide Info Screens"
-msgstr ""
+msgstr "隱藏資訊畫面"
 
 #: Source/diablo.cpp:1964 Source/diablo.cpp:2482
 msgid "Hide all info screens."
-msgstr ""
+msgstr "隱藏所有​資訊畫面。"
 
 #: Source/diablo.cpp:1987 Source/diablo.cpp:2505 Source/options.cpp:737
 msgid "Zoom"
-msgstr ""
+msgstr "縮放"
 
 #: Source/diablo.cpp:1988 Source/diablo.cpp:2506
 msgid "Zoom Game Screen."
-msgstr ""
+msgstr "縮放遊戲畫面。"
 
 #: Source/diablo.cpp:1998 Source/diablo.cpp:2516
 msgid "Pause Game"
-msgstr ""
+msgstr "暫停遊戲"
 
 #: Source/diablo.cpp:1999 Source/diablo.cpp:2005 Source/diablo.cpp:2517
 msgid "Pauses the game."
-msgstr ""
+msgstr "暫停遊戲。"
 
 #: Source/diablo.cpp:2004
 msgid "Pause Game (Alternate)"
-msgstr ""
+msgstr "暫停遊戲（備用）"
 
 #: Source/diablo.cpp:2010 Source/diablo.cpp:2522
-#, fuzzy
-#| msgid "increase strength"
 msgid "Decrease Brightness"
-msgstr "增強​力量"
+msgstr "降低亮度"
 
 #: Source/diablo.cpp:2011 Source/diablo.cpp:2523
-#, fuzzy
-#| msgid "increase strength"
 msgid "Reduce screen brightness."
-msgstr "增強​力量"
+msgstr "降低畫面亮度。"
 
 #: Source/diablo.cpp:2018 Source/diablo.cpp:2530
-#, fuzzy
-#| msgid "increase strength"
 msgid "Increase Brightness"
-msgstr "增強​力量"
+msgstr "增加亮度"
 
 #: Source/diablo.cpp:2019 Source/diablo.cpp:2531
-#, fuzzy
-#| msgid "increase strength"
 msgid "Increase screen brightness."
-msgstr "增強​力量"
+msgstr "提高畫面亮度。"
 
 #: Source/diablo.cpp:2026 Source/diablo.cpp:2538
 msgid "Help"
-msgstr ""
+msgstr "說明"
 
 #: Source/diablo.cpp:2027 Source/diablo.cpp:2539
 msgid "Open Help Screen."
-msgstr ""
+msgstr "開啟說明畫面。"
 
 #: Source/diablo.cpp:2034 Source/diablo.cpp:2546
 msgid "Screenshot"
-msgstr ""
+msgstr "螢幕截圖"
 
 #: Source/diablo.cpp:2035 Source/diablo.cpp:2547
 msgid "Takes a screenshot."
-msgstr ""
+msgstr "擷取螢幕截圖。"
 
 #: Source/diablo.cpp:2041 Source/diablo.cpp:2553
-#, fuzzy
-#| msgid "Game Design"
 msgid "Game info"
-msgstr "遊​戲設計"
+msgstr "遊戲資訊"
 
 #: Source/diablo.cpp:2042 Source/diablo.cpp:2554
 msgid "Displays game infos."
-msgstr ""
+msgstr "顯示遊戲資訊。"
 
 #. TRANSLATORS: {:s} means: Character Name, Game Version, Game Difficulty.
 #: Source/diablo.cpp:2046 Source/diablo.cpp:2558
-#, fuzzy, c++-format
-#| msgid "{:d} {:s} charge"
+#, c++-format
 msgid "{:s} {:s}"
-msgstr "{:s}，層數: {:d}"
+msgstr "{:s} {:s}"
 
 #: Source/diablo.cpp:2055 Source/diablo.cpp:2575
 msgid "Chat Log"
-msgstr ""
+msgstr "聊天記錄"
 
 #: Source/diablo.cpp:2056 Source/diablo.cpp:2576
 msgid "Displays chat log."
-msgstr ""
+msgstr "顯示聊天記錄。"
 
 #: Source/diablo.cpp:2063 Source/diablo.cpp:2567
-#, fuzzy
-#| msgid "Inventory"
 msgid "Sort Inventory"
-msgstr "庫​存"
+msgstr "整理物品欄"
 
 #: Source/diablo.cpp:2064 Source/diablo.cpp:2568
 msgid "Sorts the inventory."
-msgstr ""
+msgstr "整理物品欄。"
 
 #: Source/diablo.cpp:2072
 msgid "Console"
-msgstr ""
+msgstr "主控台"
 
 #: Source/diablo.cpp:2073
 msgid "Opens Lua console."
-msgstr ""
+msgstr "開啟 Lua 主控台。"
 
 #: Source/diablo.cpp:2129
 msgid "Primary action"
-msgstr ""
+msgstr "主要動作"
 
 #: Source/diablo.cpp:2130
 msgid "Attack monsters, talk to towners, lift and place inventory items."
-msgstr ""
+msgstr "攻擊怪物、​與鎮民交​談、​拿起與放​置物品欄​中的物品。"
 
 #: Source/diablo.cpp:2144
-#, fuzzy
-#| msgid "Select Action"
 msgid "Secondary action"
-msgstr "選​擇​操作"
+msgstr "次要動作"
 
 #: Source/diablo.cpp:2145
 msgid "Open chests, interact with doors, pick up items."
-msgstr ""
+msgstr "開啟寶箱、​與門互動、​拾取物品。"
 
 #: Source/diablo.cpp:2159
-#, fuzzy
-#| msgid "Select Action"
 msgid "Spell action"
-msgstr "選​擇​操作"
+msgstr "法術動作"
 
 #: Source/diablo.cpp:2160
 msgid "Cast the active spell."
-msgstr ""
+msgstr "施放目前​準備的法​術。"
 
 #: Source/diablo.cpp:2174
-#, fuzzy
-#| msgid "Cancel"
 msgid "Cancel action"
-msgstr "取消"
+msgstr "取消動作"
 
 #: Source/diablo.cpp:2175
-#, fuzzy
-#| msgid "Lester the farmer"
 msgid "Close menus."
-msgstr "農夫萊​斯特"
+msgstr "關閉選單。"
 
 #: Source/diablo.cpp:2200
 msgid "Move up"
-msgstr ""
+msgstr "上移"
 
 #: Source/diablo.cpp:2201
-#, fuzzy
-#| msgid "Multi Player Characters"
 msgid "Moves the player character up."
-msgstr "多​人​遊戲​角色"
+msgstr "玩家角色上移。"
 
 #: Source/diablo.cpp:2206
 msgid "Move down"
-msgstr ""
+msgstr "下移"
 
 #: Source/diablo.cpp:2207
-#, fuzzy
-#| msgid "Multi Player Characters"
 msgid "Moves the player character down."
-msgstr "多​人​遊戲​角色"
+msgstr "玩家角色下移。"
 
 #: Source/diablo.cpp:2212
 msgid "Move left"
-msgstr ""
+msgstr "左移"
 
 #: Source/diablo.cpp:2213
-#, fuzzy
-#| msgid "Multi Player Characters"
 msgid "Moves the player character left."
-msgstr "多​人​遊戲​角色"
+msgstr "玩家角色左移。"
 
 #: Source/diablo.cpp:2218
-#, fuzzy
-#| msgid "the night"
 msgid "Move right"
-msgstr "夜晚"
+msgstr "右移"
 
 #: Source/diablo.cpp:2219
-#, fuzzy
-#| msgid "Multi Player Characters"
 msgid "Moves the player character right."
-msgstr "多​人​遊戲​角色"
+msgstr "玩家角色右移。"
 
 #: Source/diablo.cpp:2224
 msgid "Stand ground"
-msgstr ""
+msgstr "原地站定"
 
 #: Source/diablo.cpp:2225
 msgid "Hold to prevent the player from moving."
-msgstr ""
+msgstr "按住可防​止角色移​動。"
 
 #: Source/diablo.cpp:2230
 msgid "Toggle stand ground"
-msgstr ""
+msgstr "切換原地站定"
 
 #: Source/diablo.cpp:2231
 msgid "Toggle whether the player moves."
-msgstr ""
+msgstr "切換角色​是否移動。"
 
 #: Source/diablo.cpp:2310
-#, fuzzy
-#| msgid "Automap"
 msgid "Automap Move Up"
-msgstr "自動​對映"
+msgstr "自動地圖上移"
 
 #: Source/diablo.cpp:2311
 msgid "Moves the automap up when active."
-msgstr ""
+msgstr "啟用時向​上移動自​動地圖。"
 
 #: Source/diablo.cpp:2316
 msgid "Automap Move Down"
-msgstr ""
+msgstr "自動地圖下移"
 
 #: Source/diablo.cpp:2317
 msgid "Moves the automap down when active."
-msgstr ""
+msgstr "啟用時向​下移動自​動地圖。"
 
 #: Source/diablo.cpp:2322
 msgid "Automap Move Left"
-msgstr ""
+msgstr "自動地圖左移"
 
 #: Source/diablo.cpp:2323
 msgid "Moves the automap left when active."
-msgstr ""
+msgstr "啟用時向​左移動自​動地圖。"
 
 #: Source/diablo.cpp:2328
 msgid "Automap Move Right"
-msgstr ""
+msgstr "自動地圖右移"
 
 #: Source/diablo.cpp:2329
 msgid "Moves the automap right when active."
-msgstr ""
+msgstr "啟用時向​右移動自​動地圖。"
 
 #: Source/diablo.cpp:2334
 msgid "Move mouse up"
-msgstr ""
+msgstr "向上移動滑鼠"
 
 #: Source/diablo.cpp:2335
 msgid "Simulates upward mouse movement."
-msgstr ""
+msgstr "模擬滑鼠​向上移動。"
 
 #: Source/diablo.cpp:2340
 msgid "Move mouse down"
-msgstr ""
+msgstr "向下移動滑鼠"
 
 #: Source/diablo.cpp:2341
 msgid "Simulates downward mouse movement."
-msgstr ""
+msgstr "模擬滑鼠​向下移動。"
 
 #: Source/diablo.cpp:2346
 msgid "Move mouse left"
-msgstr ""
+msgstr "向左移動滑鼠"
 
 #: Source/diablo.cpp:2347
 msgid "Simulates leftward mouse movement."
-msgstr ""
+msgstr "模擬滑鼠​向左移動。"
 
 #: Source/diablo.cpp:2352
 msgid "Move mouse right"
-msgstr ""
+msgstr "向右移動滑鼠"
 
 #: Source/diablo.cpp:2353
 msgid "Simulates rightward mouse movement."
-msgstr ""
+msgstr "模擬滑鼠​向右移動。"
 
 #: Source/diablo.cpp:2371 Source/diablo.cpp:2378
 msgid "Left mouse click"
-msgstr ""
+msgstr "滑鼠左鍵點擊"
 
 #: Source/diablo.cpp:2372 Source/diablo.cpp:2379
 msgid "Simulates the left mouse button."
-msgstr ""
+msgstr "模擬滑鼠左鍵。"
 
 #: Source/diablo.cpp:2396 Source/diablo.cpp:2403
-#, fuzzy
-#| msgid "Right click to use"
 msgid "Right mouse click"
-msgstr "右​擊​使用"
+msgstr "滑鼠右鍵點擊"
 
 #: Source/diablo.cpp:2397 Source/diablo.cpp:2404
 msgid "Simulates the right mouse button."
-msgstr ""
+msgstr "模擬滑鼠右鍵。"
 
 #: Source/diablo.cpp:2410
 msgid "Gamepad hotspell menu"
-msgstr ""
+msgstr "手把快速​法術選單"
 
 #: Source/diablo.cpp:2411
 msgid "Hold to set or use spell hotkeys."
-msgstr ""
+msgstr "按住以設​定或使用​法術快速​鍵。"
 
 #: Source/diablo.cpp:2417
 msgid "Gamepad menu navigator"
-msgstr ""
+msgstr "手把選單導覽"
 
 #: Source/diablo.cpp:2418
 msgid "Hold to access gamepad menu navigation."
-msgstr ""
+msgstr "按住以存​取手把選​單導覽。"
 
 #: Source/diablo.cpp:2433 Source/diablo.cpp:2442
-#, fuzzy
-#| msgid "The game ended"
 msgid "Toggle game menu"
-msgstr "比賽​結束​了"
+msgstr "切換遊戲選單"
 
 #: Source/diablo.cpp:2434 Source/diablo.cpp:2443
-#, fuzzy
-#| msgid "Save Game"
 msgid "Opens the game menu."
-msgstr "儲​存遊​戲"
+msgstr "開啟遊戲選單。"
 
 #: Source/diablo_msg.cpp:63
-#, fuzzy
-#| msgid "Flame Wave"
 msgid "Game saved"
-msgstr "火焰​波卷軸"
+msgstr "遊戲已儲存"
 
 #: Source/diablo_msg.cpp:64
 msgid "No multiplayer functions in demo"
@@ -2221,56 +2084,47 @@ msgid "That which can break will."
 msgstr "能​打破​意志​的​東西。"
 
 #: Source/discord/discord.cpp:81
-#, fuzzy
-#| msgid "Cathedral Map"
 msgid "Cathedral"
-msgstr "大​教堂​地​圖"
+msgstr "大教堂"
 
 #: Source/discord/discord.cpp:81
-#, fuzzy
-#| msgid "Down to catacombs"
 msgid "Catacombs"
-msgstr "下​到​地下​墓穴"
+msgstr "地下墓穴"
 
 #: Source/discord/discord.cpp:81
 msgid "Caves"
-msgstr ""
+msgstr "洞窟"
 
 #: Source/discord/discord.cpp:81
 msgid "Nest"
-msgstr ""
+msgstr "巢穴"
 
 #: Source/discord/discord.cpp:81
-#, fuzzy
-#| msgid "Cryptic"
 msgid "Crypt"
-msgstr "神秘​的"
+msgstr "墓穴"
 
 #. TRANSLATORS: dungeon type and floor number i.e. "Cathedral 3"
 #: Source/discord/discord.cpp:97
 #, c++-format
 msgid "{} {}"
-msgstr ""
+msgstr "{} {}"
 
 #. TRANSLATORS: Discord character, i.e. "Lv 6 Warrior"
 #: Source/discord/discord.cpp:104
 #, c++-format
 msgid "Lv {} {}"
-msgstr ""
+msgstr "等級 {} {}"
 
 #. TRANSLATORS: Discord state i.e. "Nightmare difficulty"
 #: Source/discord/discord.cpp:116
-#, fuzzy, c++-format
-#| msgid "Select Difficulty"
+#, c++-format
 msgid "{} difficulty"
-msgstr "選​擇​難度"
+msgstr "{} 難度"
 
 #. TRANSLATORS: Discord activity, not in game
 #: Source/discord/discord.cpp:197
-#, fuzzy
-#| msgid "Main Menu"
 msgid "In Menu"
-msgstr "主​菜單"
+msgstr "選單中"
 
 #: Source/dvlnet/loopback.cpp:117
 msgid "loopback"
@@ -2293,7 +2147,7 @@ msgid ""
 "{:s}\n"
 "\n"
 "The MPQ file(s) might be damaged. Please check the file integrity."
-msgstr ""
+msgstr "無法開啟​檔案:\n{:s}\n\n{:s}\n\nMPQ 檔案可能​已損壞。​請檢查檔​案完整性。"
 
 #: Source/engine/assets.cpp:426
 msgid "diabdat.mpq or spawn.mpq"
@@ -2312,112 +2166,100 @@ msgstr ""
 "請​複製​所有​hf​*​.mpq檔案。"
 
 #: Source/engine/demomode.cpp:181 Source/options.cpp:535
-#, fuzzy
-#| msgid "absorption"
 msgid "Resolution"
-msgstr "吸收"
+msgstr "解析度"
 
 #: Source/engine/demomode.cpp:183 Source/options.cpp:784
-#, fuzzy
-#| msgid "Restart In Town"
 msgid "Run in Town"
-msgstr "在​城裡​重新​開始"
+msgstr "在城鎮中奔跑"
 
 #: Source/engine/demomode.cpp:184 Source/options.cpp:787
-#, fuzzy
-#| msgid "Quests"
 msgid "Theo Quest"
-msgstr "任務"
+msgstr "西奧任務"
 
 #: Source/engine/demomode.cpp:185 Source/options.cpp:788
-#, fuzzy
-#| msgid "Quests"
 msgid "Cow Quest"
-msgstr "任務"
+msgstr "乳牛任務"
 
 #: Source/engine/demomode.cpp:186 Source/options.cpp:800
 msgid "Auto Gold Pickup"
-msgstr ""
+msgstr "自動拾取金幣"
 
 #: Source/engine/demomode.cpp:187 Source/options.cpp:801
 msgid "Auto Elixir Pickup"
-msgstr ""
+msgstr "自動拾取藥劑"
 
 #: Source/engine/demomode.cpp:188 Source/options.cpp:802
-#, fuzzy
-#| msgid "No Pause in town"
 msgid "Auto Oil Pickup"
-msgstr "不​要​在​城裡​停下​來"
+msgstr "自動拾取油劑"
 
 #: Source/engine/demomode.cpp:189 Source/options.cpp:803
-#, fuzzy
-#| msgid "No Pause in town"
 msgid "Auto Pickup in Town"
-msgstr "不​要​在​城裡​停下​來"
+msgstr "在城鎮中​自動拾取"
 
 #: Source/engine/demomode.cpp:190 Source/options.cpp:804
 msgid "Adria Refills Mana"
-msgstr ""
+msgstr "艾德莉亞​補充法力"
 
 #: Source/engine/demomode.cpp:191 Source/options.cpp:805
 msgid "Auto Equip Weapons"
-msgstr ""
+msgstr "自動裝備武器"
 
 #: Source/engine/demomode.cpp:192 Source/options.cpp:806
 msgid "Auto Equip Armor"
-msgstr ""
+msgstr "自動裝備護甲"
 
 #: Source/engine/demomode.cpp:193 Source/options.cpp:807
 msgid "Auto Equip Helms"
-msgstr ""
+msgstr "自動裝備頭盔"
 
 #: Source/engine/demomode.cpp:194 Source/options.cpp:808
 msgid "Auto Equip Shields"
-msgstr ""
+msgstr "自動裝備盾牌"
 
 #: Source/engine/demomode.cpp:195 Source/options.cpp:809
 msgid "Auto Equip Jewelry"
-msgstr ""
+msgstr "自動裝備首飾"
 
 #: Source/engine/demomode.cpp:196 Source/options.cpp:810
 msgid "Randomize Quests"
-msgstr ""
+msgstr "隨機任務"
 
 #: Source/engine/demomode.cpp:197 Source/options.cpp:812
 msgid "Show Item Labels"
-msgstr ""
+msgstr "顯示物品標籤"
 
 #: Source/engine/demomode.cpp:198 Source/options.cpp:813
 msgid "Auto Refill Belt"
-msgstr ""
+msgstr "自動補充腰帶"
 
 #: Source/engine/demomode.cpp:199 Source/options.cpp:814
 msgid "Disable Crippling Shrines"
-msgstr ""
+msgstr "停用致殘神殿"
 
 #: Source/engine/demomode.cpp:203 Source/options.cpp:816
 msgid "Heal Potion Pickup"
-msgstr ""
+msgstr "拾取治療藥水"
 
 #: Source/engine/demomode.cpp:204 Source/options.cpp:817
 msgid "Full Heal Potion Pickup"
-msgstr ""
+msgstr "拾取完全​治療藥水"
 
 #: Source/engine/demomode.cpp:205 Source/options.cpp:818
 msgid "Mana Potion Pickup"
-msgstr ""
+msgstr "拾取法力藥水"
 
 #: Source/engine/demomode.cpp:206 Source/options.cpp:819
 msgid "Full Mana Potion Pickup"
-msgstr ""
+msgstr "拾取完全​法力藥水"
 
 #: Source/engine/demomode.cpp:207 Source/options.cpp:820
 msgid "Rejuvenation Potion Pickup"
-msgstr ""
+msgstr "拾取回復藥水"
 
 #: Source/engine/demomode.cpp:208 Source/options.cpp:821
 msgid "Full Rejuvenation Potion Pickup"
-msgstr ""
+msgstr "拾取完全​回復藥水"
 
 #: Source/gamemenu.cpp:48 Source/gamemenu.cpp:60
 msgid "Options"
@@ -2428,10 +2270,8 @@ msgid "Save Game"
 msgstr "儲​存遊​戲"
 
 #: Source/gamemenu.cpp:51 Source/gamemenu.cpp:61
-#, fuzzy
-#| msgid "Main Menu"
 msgid "Exit to Main Menu"
-msgstr "主​菜單"
+msgstr "離開並返​回主選單"
 
 #: Source/gamemenu.cpp:52 Source/gamemenu.cpp:62
 msgid "Quit Game"
@@ -2463,121 +2303,109 @@ msgstr "暫​停"
 
 #: Source/help.cpp:28
 msgid "$Keyboard Shortcuts:"
-msgstr ""
+msgstr "$快捷鍵:"
 
 #: Source/help.cpp:29
 msgid "F1:    Open Help Screen"
-msgstr ""
+msgstr "F1:    開啟說明畫面"
 
 #: Source/help.cpp:30
-#, fuzzy
-#| msgid "Unable to display mainmenu"
 msgid "Esc:   Display Main Menu"
-msgstr "主​菜單"
+msgstr "Esc:   顯示主選單"
 
 #: Source/help.cpp:31
 msgid "Tab:   Display Auto-map"
-msgstr ""
+msgstr "Tab:   顯示自動地圖"
 
 #: Source/help.cpp:32
 msgid "Space: Hide all info screens"
-msgstr ""
+msgstr "Space: 隱藏所有​資訊畫面"
 
 #: Source/help.cpp:33
-#, fuzzy
 msgid "S: Open Speedbook"
-msgstr "{:s} / {:s}"
+msgstr "S: 開啟快速​法術書"
 
 #: Source/help.cpp:34
-#, fuzzy
-#| msgid "A Spellbook"
 msgid "B: Open Spellbook"
-msgstr "咒​語書"
+msgstr "B: 開啟法術書"
 
 #: Source/help.cpp:35
 msgid "I: Open Inventory screen"
-msgstr ""
+msgstr "I: 開啟物品​欄畫面"
 
 #: Source/help.cpp:36
 msgid "C: Open Character screen"
-msgstr ""
+msgstr "C: 開啟角色畫面"
 
 #: Source/help.cpp:37
-#, fuzzy
-#| msgid "Quests log"
 msgid "Q: Open Quest log"
-msgstr "任​務日誌"
+msgstr "Q: 開啟任務日誌"
 
 #: Source/help.cpp:38
 msgid "F: Reduce screen brightness"
-msgstr ""
+msgstr "F: 降低畫面亮度"
 
 #: Source/help.cpp:39
-#, fuzzy
-#| msgid "increase strength"
 msgid "G: Increase screen brightness"
-msgstr "增強​力量"
+msgstr "G: 提高畫面亮度"
 
 #: Source/help.cpp:40
 msgid "Z: Zoom Game Screen"
-msgstr ""
+msgstr "Z: 縮放遊戲畫面"
 
 #: Source/help.cpp:41
-#, fuzzy
 msgid "+ / -: Zoom Automap"
-msgstr "自動​對映"
+msgstr "+ / -: 縮放自動地圖"
 
 #: Source/help.cpp:42
 msgid "1 - 8: Use Belt item"
-msgstr ""
+msgstr "1 - 8: 使用腰帶物品"
 
 #: Source/help.cpp:43
 msgid "F5, F6, F7, F8:     Set hotkey for skill or spell"
-msgstr ""
+msgstr "F5、F6、F7、F8:     設定技能​或法術快​速鍵"
 
 #: Source/help.cpp:44
 msgid "Shift + Left Mouse Button: Attack without moving"
-msgstr ""
+msgstr "Shift + 滑鼠左鍵: 原地攻擊"
 
 #: Source/help.cpp:45
 msgid "Shift + Left Mouse Button (on character screen): Assign all stat points"
-msgstr ""
+msgstr "Shift + 滑鼠左鍵（角​色畫面）: 指派所有​屬性點數"
 
 #: Source/help.cpp:46
 msgid ""
 "Shift + Left Mouse Button (on inventory): Move item to belt or equip/unequip "
 "item"
-msgstr ""
+msgstr "Shift + 滑鼠左鍵（物​品欄）: 將物品移​至腰帶，​或裝備/卸​下物品"
 
 #: Source/help.cpp:47
 msgid "Shift + Left Mouse Button (on belt): Move item to inventory"
-msgstr ""
+msgstr "Shift + 滑鼠左鍵（腰​帶）: 將物品移​至物品欄"
 
 #: Source/help.cpp:49
 msgid "$Movement:"
-msgstr ""
+msgstr "$移動:"
 
 #: Source/help.cpp:50
 msgid ""
 "If you hold the mouse button down while moving, the character will continue "
 "to move in that direction."
-msgstr ""
+msgstr "移動時若​按住滑鼠​按鈕不放，​角色會持​續朝該方​向移動。"
 
 #: Source/help.cpp:53
 msgid "$Combat:"
-msgstr ""
+msgstr "$戰鬥:"
 
 #: Source/help.cpp:54
 msgid ""
 "Holding down the shift key and then left-clicking allows the character to "
 "attack without moving."
-msgstr ""
+msgstr "按住 Shift 鍵再點擊​滑鼠左鍵，​角色便能​原地攻擊。"
 
 #: Source/help.cpp:57
-#, fuzzy
-#| msgid "Automap"
 msgid "$Auto-map:"
-msgstr "大​教堂​地​圖"
+msgstr "$自動地圖:"
 
 #: Source/help.cpp:58
 msgid ""
@@ -2585,11 +2413,12 @@ msgid ""
 "press 'TAB' on the keyboard. Zooming in and out of the map is done with the "
 "+ and - keys. Scrolling the map uses the arrow keys."
 msgstr ""
+"若要開啟​自動地圖，​請點擊資​訊列上的「MAP」按鈕，​或按下鍵​盤上的「TAB」鍵。​使用 + 與 - 鍵可放大​或縮小地​圖；​使用方"
+"向​鍵可捲動​地圖。"
 
 #: Source/help.cpp:63
-#, fuzzy
 msgid "$Picking up Objects:"
-msgstr "升級"
+msgstr "$拾取物品:"
 
 #: Source/help.cpp:64
 msgid ""
@@ -2599,23 +2428,22 @@ msgid ""
 "box. Items may be used by either pressing the corresponding number or right-"
 "clicking on the item."
 msgstr ""
+"體積較小​的可用物​品（例如藥​水或卷軸）會​自動放入​介面列上​方的「腰帶」。​物品放入​腰帶後，​該格會出​現一個小​數字。​按下對應​"
+"數字，​或以滑鼠​右鍵點擊​該物品，​即可使用。"
 
 #: Source/help.cpp:70
-#, fuzzy
-#| msgid "Gold"
 msgid "$Gold:"
-msgstr "金幣"
+msgstr "$金幣:"
 
 #: Source/help.cpp:71
 msgid ""
 "You can select a specific amount of gold to drop by right-clicking on a pile "
 "of gold in your inventory."
-msgstr ""
+msgstr "在物品欄​中以滑鼠​右鍵點擊​一堆金幣，​即可選擇​要丟棄的​金幣數量。"
 
 #: Source/help.cpp:74
-#, fuzzy
 msgid "$Skills & Spells:"
-msgstr "法​術"
+msgstr "$技能與法術:"
 
 #: Source/help.cpp:75
 msgid ""
@@ -2625,11 +2453,12 @@ msgid ""
 "will ready the spell. A readied spell may be cast by simply right-clicking "
 "in the play area."
 msgstr ""
+"點擊介面​列上的「SPELLS」按鈕，​即可開啟​技能與法​術清單。​此處會列​出已記憶​的法術，​以及法杖​提供的法​術。​以滑鼠左​鍵點"
+"擊想​施放的法​術，​即可將其​準備好；​準備好的​法術只需​在遊戲區​域中點擊​滑鼠右鍵​即可施放。"
 
 #: Source/help.cpp:81
-#, fuzzy
 msgid "$Using the Speedbook for Spells:"
-msgstr "法​術"
+msgstr "$使用快捷​法術書施​法:"
 
 #: Source/help.cpp:82
 msgid ""
@@ -2637,17 +2466,18 @@ msgid ""
 "allows you to select a skill or spell for immediate use. To use a readied "
 "skill or spell, simply right-click in the main play area."
 msgstr ""
+"以滑鼠左​鍵點擊「已準備法術」按鈕，​會開啟「快速法術書」，​讓你選擇​要立即使​用的技能​或法術。​若要使用​已準備的​技能或法​術，​只"
+"需在主​遊戲區域​中點擊滑​鼠右鍵。"
 
 #: Source/help.cpp:86
 msgid ""
 "Shift + Left-clicking on the 'select current spell' button will clear the "
 "readied spell."
-msgstr ""
+msgstr "按住 Shift 並以滑鼠​左鍵點擊「選擇目前法術」按鈕，​可清除已​準備的法​術。"
 
 #: Source/help.cpp:88
-#, fuzzy
 msgid "$Setting Spell Hotkeys:"
-msgstr "咒​語書"
+msgstr "$設定法術​快速鍵:"
 
 #: Source/help.cpp:89
 msgid ""
@@ -2655,34 +2485,30 @@ msgid ""
 "opening the 'speedbook' as described in the section above. Press the F5, F6, "
 "F7 or F8 keys after highlighting the spell you wish to assign."
 msgstr ""
+"你最多可​為技能、​法術或卷​軸指派四​個快速鍵。​先依上一​節所述開​啟「快速法術書」，​反白選取​想指派的​法術，​再按下 F5、F6、"
+"F7 或 F8 鍵。"
 
 #: Source/help.cpp:94
-#, fuzzy
-#| msgid "Spell book"
 msgid "$Spell Books:"
-msgstr "法術​等​級​0-無法​使用"
+msgstr "$法術書:"
 
 #: Source/help.cpp:95
 msgid ""
 "Reading more than one book increases your knowledge of that spell, allowing "
 "you to cast the spell more effectively."
-msgstr ""
+msgstr "閱讀多本​同一法術​的書籍可​增進你對​該法術的​了解，​讓你更有​效地施放​它。"
 
 #: Source/help.cpp:200
-#, fuzzy
-#| msgid "Hellfire Help"
 msgid "Shareware Hellfire Help"
-msgstr "地​獄火​幫助"
+msgstr "共享版《地獄火》說明"
 
 #: Source/help.cpp:200
 msgid "Hellfire Help"
 msgstr "地​獄火​幫助"
 
 #: Source/help.cpp:202
-#, fuzzy
-#| msgid "Diablo Help"
 msgid "Shareware Diablo Help"
-msgstr "在​共​享軟​體​中"
+msgstr "共享版《暗黑破壞神》說明"
 
 #: Source/help.cpp:202
 msgid "Diablo Help"
@@ -2698,7 +2524,7 @@ msgstr "無​法​建立​主視​窗"
 
 #: Source/inv.cpp:2228
 msgid "No room for item"
-msgstr ""
+msgstr "物品欄沒​有空間"
 
 #: Source/items.cpp:212 Source/translation_dummy.cpp:298
 msgid "Oil of Accuracy"
@@ -2749,22 +2575,22 @@ msgstr "{0} / {1}"
 
 #. TRANSLATORS: Constructs item names. Format: {Prefix} {Item} of {Spell}. Example: King's War Staff of Firewall
 #: Source/items.cpp:1116
-#, fuzzy, c++-format
+#, c++-format
 msgctxt "spell"
 msgid "{0} {1} of {2}"
-msgstr "{:s} {:s} / {:s}"
+msgstr "{0}{2}{1}"
 
 #. TRANSLATORS: Constructs item names. Format: {Prefix} {Item} of {Suffix}. Example: King's Long Sword of the Whale
 #: Source/items.cpp:1154
-#, fuzzy, c++-format
+#, c++-format
 msgid "{0} {1} of {2}"
-msgstr "{:s} {:s} / {:s}"
+msgstr "{0}{2}{1}"
 
 #. TRANSLATORS: Constructs item names. Format: {Prefix} {Item}. Example: King's Long Sword
 #: Source/items.cpp:1158
 #, c++-format
 msgid "{0} {1}"
-msgstr ""
+msgstr "{0}{1}"
 
 #. TRANSLATORS: Constructs item names. Format: {Item} of {Suffix}. Example: Long Sword of the Whale
 #: Source/items.cpp:1162
@@ -2858,28 +2684,20 @@ msgid "sets petrification trap"
 msgstr "設​定​石化​陷阱"
 
 #: Source/items.cpp:1695
-#, fuzzy
-#| msgid "recover partial life"
 msgid "restore all life"
-msgstr "恢復​生命​值"
+msgstr "恢復全部生命"
 
 #: Source/items.cpp:1698
-#, fuzzy
-#| msgid "recover life"
 msgid "restore some life"
-msgstr "恢復​生命​值"
+msgstr "恢復部分生命"
 
 #: Source/items.cpp:1701
-#, fuzzy
-#| msgid "restores 20% of an"
 msgid "restore some mana"
-msgstr "魔力​藥​水"
+msgstr "恢復部分法力"
 
 #: Source/items.cpp:1704
-#, fuzzy
-#| msgid "user loses all mana"
 msgid "restore all mana"
-msgstr "使用者​失去​所有​法力值"
+msgstr "恢復全部法力"
 
 #: Source/items.cpp:1707
 msgid "increase strength"
@@ -2898,20 +2716,16 @@ msgid "increase vitality"
 msgstr "增加​活力"
 
 #: Source/items.cpp:1719
-#, fuzzy
-#| msgid "recover life and mana"
 msgid "restore some life and mana"
-msgstr "恢復​生命值​和​法力值"
+msgstr "恢復部分​生命與法​力"
 
 #: Source/items.cpp:1722 Source/items.cpp:1725
-#, fuzzy
-#| msgid "recover life and mana"
 msgid "restore all life and mana"
-msgstr "使用者​失去​所有​法力值"
+msgstr "恢復全部​生命與法​力"
 
 #: Source/items.cpp:1726
 msgid "(works only in arenas)"
-msgstr ""
+msgstr "（僅在競技​場中有效）"
 
 #: Source/items.cpp:1761
 msgid "Right-click to view"
@@ -2935,17 +2749,15 @@ msgstr "右​擊閱讀"
 
 #: Source/items.cpp:1775
 msgid "Activate to view"
-msgstr ""
+msgstr "啟用以檢視"
 
 #: Source/items.cpp:1779 Source/items.cpp:1804
 msgid "Open inventory to use"
-msgstr ""
+msgstr "開啟物品​欄以使用"
 
 #: Source/items.cpp:1781
-#, fuzzy
-#| msgid "Associate Producer"
 msgid "Activate to use"
-msgstr "助理​製作人"
+msgstr "啟用以使用"
 
 #: Source/items.cpp:1784
 msgid ""
@@ -2957,35 +2769,29 @@ msgstr ""
 
 #: Source/items.cpp:1786
 msgid "Activate to read"
-msgstr ""
+msgstr "啟用以閱讀"
 
 #: Source/items.cpp:1800
 #, c++-format
 msgid "{} to view"
-msgstr ""
+msgstr "{} 以檢視"
 
 #: Source/items.cpp:1806
-#, fuzzy, c++-format
-#| msgid "{:+d} to strength"
+#, c++-format
 msgid "{} to use"
-msgstr "{:+d}​力量"
+msgstr "{} 以使用"
 
 #: Source/items.cpp:1809
-#, fuzzy, c++-format
-#| msgid ""
-#| "Select from spell book, then\n"
-#| "cast spell to read"
+#, c++-format
 msgid ""
 "Select from spell book,\n"
 "then {} to read"
-msgstr ""
-"從拼寫書中選擇​, 然後\n"
-"施放拼寫來閱讀"
+msgstr "從法術書​中選擇，\n再按 {} 閱讀"
 
 #: Source/items.cpp:1811
 #, c++-format
 msgid "{} to read"
-msgstr ""
+msgstr "{} 以閱讀"
 
 #: Source/items.cpp:1818
 #, c++-format
@@ -3034,10 +2840,9 @@ msgid "chance to hit: {:+d}%"
 msgstr "命​中​機率: {:+d}%"
 
 #: Source/items.cpp:3877
-#, fuzzy, no-c-format, c++-format
-#| msgid "{:+d}% damage"
+#, no-c-format, c++-format
 msgid "{:+d}% damage"
-msgstr "{:+d}​敵人​傷害"
+msgstr "{:+d}% 傷害"
 
 #: Source/items.cpp:3880 Source/items.cpp:4062
 #, c++-format
@@ -3045,10 +2850,9 @@ msgid "to hit: {:+d}%, {:+d}% damage"
 msgstr "命​中: {:+d}%​, {:+d}%​傷害"
 
 #: Source/items.cpp:3883
-#, fuzzy, no-c-format, c++-format
-#| msgid "{:+d}% armor"
+#, no-c-format, c++-format
 msgid "{:+d}% armor"
-msgstr "護​甲: {:d}"
+msgstr "{:+d}% 護甲"
 
 #: Source/items.cpp:3886
 #, c++-format
@@ -3091,24 +2895,21 @@ msgid "Resist All: {:+d}%"
 msgstr "所有​抗性: {:+d}%"
 
 #: Source/items.cpp:3909
-#, fuzzy, c++-format
-#| msgid "Resist All: {:+d}%"
+#, c++-format
 msgid "Resist All: {:+d}% MAX"
-msgstr "所有​抗性: {:+d}%"
+msgstr "所有抗性: {:+d}%（最大值）"
 
 #: Source/items.cpp:3912
-#, fuzzy, c++-format
-#| msgid "spells are increased {:d} level"
+#, c++-format
 msgid "spells are increased {:d} level"
 msgid_plural "spells are increased {:d} levels"
-msgstr[0] "層數: {:d}巢穴"
+msgstr[0] "法術等級​提升 {:d} 級"
 
 #: Source/items.cpp:3914
-#, fuzzy, c++-format
-#| msgid "spells are decreased {:d} level"
+#, c++-format
 msgid "spells are decreased {:d} level"
 msgid_plural "spells are decreased {:d} levels"
-msgstr[0] "層數: {:d}巢穴"
+msgstr[0] "法術等級​降低 {:d} 級"
 
 #: Source/items.cpp:3916
 msgid "spell levels unchanged (?)"
@@ -3119,11 +2920,10 @@ msgid "Extra charges"
 msgstr "額​外​充能"
 
 #: Source/items.cpp:3920
-#, fuzzy, c++-format
-#| msgid "{:d} {:s} charge"
+#, c++-format
 msgid "{:d} {:s} charge"
 msgid_plural "{:d} {:s} charges"
-msgstr[0] "{:s}，層數: {:d}"
+msgstr[0] "{:d} 次 {:s} 充能"
 
 #: Source/items.cpp:3923
 #, c++-format
@@ -3198,16 +2998,14 @@ msgid "indestructible"
 msgstr "堅​不​可​摧"
 
 #: Source/items.cpp:3962
-#, fuzzy, no-c-format, c++-format
-#| msgid "+{:d}%% light radius"
+#, no-c-format, c++-format
 msgid "+{:d}% light radius"
-msgstr "謎團​在​理性​的​光照​下​顯​露出​來"
+msgstr "+{:d}% 光照範圍"
 
 #: Source/items.cpp:3964
-#, fuzzy, no-c-format, c++-format
-#| msgid "-{:d}%% light radius"
+#, no-c-format, c++-format
 msgid "-{:d}% light radius"
-msgstr "謎團​在​理性​的​光照​下​顯​露出​來"
+msgstr "-{:d}% 光照範圍"
 
 #: Source/items.cpp:3966
 msgid "multiple arrows per shot"
@@ -3329,11 +3127,10 @@ msgid "fast block"
 msgstr "快速​格擋"
 
 #: Source/items.cpp:4029
-#, fuzzy, c++-format
-#| msgid "adds {:d} point to damage"
+#, c++-format
 msgid "adds {:d} point to damage"
 msgid_plural "adds {:d} points to damage"
-msgstr[0] "傷害: {:d} Dur: {:d}/{:d}"
+msgstr[0] "傷害增加 {:d} 點"
 
 #: Source/items.cpp:4031
 msgid "fires random speed arrows"
@@ -3382,10 +3179,9 @@ msgid "occasional triple damage"
 msgstr "有​概率​造成​三​倍​傷害"
 
 #: Source/items.cpp:4054
-#, fuzzy, no-c-format, c++-format
-#| msgid "decaying {:+d}% damage"
+#, no-c-format, c++-format
 msgid "decaying {:+d}% damage"
-msgstr "傷害: {:d} Dur: {:d}/{:d}"
+msgstr "衰減 {:+d}% 傷害"
 
 #: Source/items.cpp:4056
 msgid "2x dmg to monst, 1x to you"
@@ -3397,10 +3193,9 @@ msgid "Random 0 - 600% damage"
 msgstr "隨​機​0-600​%​傷害"
 
 #: Source/items.cpp:4060
-#, fuzzy, no-c-format, c++-format
-#| msgid "low dur, {:+d}% damage"
+#, no-c-format, c++-format
 msgid "low dur, {:+d}% damage"
-msgstr "傷害: {:d}-{:d} 耐久: {:d}/{:d}"
+msgstr "低耐久，{:+d}% 傷害"
 
 #: Source/items.cpp:4064
 msgid "extra AC vs demons"
@@ -3488,17 +3283,15 @@ msgstr "拉撒雷茲​大​主教​的​巢穴"
 
 #: Source/levels/setmaps.cpp:32
 msgid "Church Arena"
-msgstr ""
+msgstr "教堂競技場"
 
 #: Source/levels/setmaps.cpp:33
-#, fuzzy
-#| msgid "Exit Hellfire"
 msgid "Hell Arena"
-msgstr "退出​地​獄火"
+msgstr "地獄競技場"
 
 #: Source/levels/setmaps.cpp:34
 msgid "Circle of Life Arena"
-msgstr ""
+msgstr "生命之環​競技場"
 
 #: Source/levels/trigs.cpp:355
 msgid "Down to dungeon"
@@ -3581,13 +3374,13 @@ msgstr "無​法​打開​儲​存檔​案​存檔"
 msgid ""
 "Stash version invalid. If you attempt to access your stash, data will be "
 "overwritten!!"
-msgstr ""
+msgstr "儲物箱版​本無效。​若嘗試開​啟儲物箱，​資料將被​覆寫！！"
 
 #: Source/loadsave.cpp:2443
 msgid ""
 "Stash size invalid. If you attempt to access your stash, data will be "
 "overwritten!!"
-msgstr ""
+msgstr "儲物箱大​小無效。​若嘗試開​啟儲物箱，​資料將被​覆寫！！"
 
 #: Source/loadsave.cpp:2474
 msgid "Invalid save file"
@@ -3607,19 +3400,19 @@ msgstr "無​法​顯示主菜單"
 
 #: Source/monstdat.cpp:331 Source/monstdat.cpp:344
 msgid "Loading Monster Data Failed"
-msgstr ""
+msgstr "載入怪物​資料失敗"
 
 #: Source/monstdat.cpp:331
 #, c++-format
 msgid ""
 "Could not add a monster, since the maximum monster type number of {} has "
 "already been reached."
-msgstr ""
+msgstr "無法新增​怪物，​因為怪物​類型數量​已達上限 {}。"
 
 #: Source/monstdat.cpp:344
 #, c++-format
 msgid "A monster type already exists for ID \"{}\"."
-msgstr ""
+msgstr "ID 為「{}」的怪物類​型已存在。"
 
 #: Source/monster.cpp:2990
 msgid "Animal"
@@ -3694,16 +3487,13 @@ msgid "Some Magic Immunities"
 msgstr "一些​魔法​免疫"
 
 #: Source/mpq/mpq_writer.cpp:174
-#, fuzzy
-#| msgid "Failed to open player archive for writing."
 msgid "Failed to open archive for writing."
-msgstr "無​法​打開​播放器​存檔​進行​寫入。"
+msgstr "無法開啟​封存檔以​供寫入。"
 
 #: Source/msg.cpp:1701
-#, fuzzy, c++-format
-#| msgid "{:s} has cast an illegal spell."
+#, c++-format
 msgid "{:s} has cast an invalid spell."
-msgstr "{:s}​施放​了​非法​法術。"
+msgstr "{:s} 施放了無​效的法術。"
 
 #: Source/msg.cpp:1705
 #, c++-format
@@ -4117,154 +3907,137 @@ msgstr "{:s}​（​已​禁用​）"
 
 #: Source/options.cpp:310 Source/options.cpp:447 Source/options.cpp:453
 msgid "ON"
-msgstr ""
+msgstr "開"
 
 #: Source/options.cpp:310 Source/options.cpp:445 Source/options.cpp:451
 msgid "OFF"
-msgstr ""
+msgstr "關"
 
 #: Source/options.cpp:422 Source/options.cpp:423
-#, fuzzy
-#| msgid "Flame Lord"
 msgid "Game Mode"
-msgstr "火焰"
+msgstr "遊戲模式"
 
 #: Source/options.cpp:422
-#, fuzzy
-#| msgid "Flame Lord"
 msgid "Game Mode Settings"
-msgstr "火焰"
+msgstr "遊戲模式設定"
 
 #: Source/options.cpp:423
-#, fuzzy
 msgid "Play Diablo or Hellfire."
-msgstr "自己​玩，沒​有​網路​曝光。"
+msgstr "遊玩《暗黑破壞神》或《地獄火》。"
 
 #: Source/options.cpp:429
-#, fuzzy
-#| msgid "in the shareware"
 msgid "Restrict to Shareware"
-msgstr "在​共​享軟​體​中"
+msgstr "限制為共享版"
 
 #: Source/options.cpp:429
 msgid ""
 "Makes the game compatible with the demo. Enables multiplayer with friends "
 "who don't own a full copy of Diablo."
-msgstr ""
+msgstr "使遊戲與​試玩版相​容。​可與未擁​有完整版《暗黑破壞神》的朋友進​行多人遊​戲。"
 
 #: Source/options.cpp:442
 msgid "Start Up"
-msgstr ""
+msgstr "啟動"
 
 #: Source/options.cpp:442
 msgid "Start Up Settings"
-msgstr ""
+msgstr "啟動設定"
 
 #: Source/options.cpp:443 Source/options.cpp:449
 msgid "Intro"
-msgstr ""
+msgstr "開場動畫"
 
 #: Source/options.cpp:443 Source/options.cpp:449
 msgid "Shown Intro cinematic."
-msgstr ""
+msgstr "顯示開場動畫。"
 
 #: Source/options.cpp:455
-#, fuzzy
-#| msgid "Flash"
 msgid "Splash"
-msgstr "閃​光​卷軸"
+msgstr "啟動畫面"
 
 #: Source/options.cpp:455
 msgid "Shown splash screen."
-msgstr ""
+msgstr "顯示啟動畫面。"
 
 #: Source/options.cpp:457
 msgid "Logo and Title Screen"
-msgstr ""
+msgstr "標誌與標​題畫面"
 
 #: Source/options.cpp:458
 msgid "Title Screen"
-msgstr ""
+msgstr "標題畫面"
 
 #: Source/options.cpp:473
 msgid "Diablo specific Settings"
-msgstr ""
+msgstr "《暗黑破壞神》專屬設定"
 
 #: Source/options.cpp:487
-#, fuzzy
-#| msgid ""
-#| "\n"
-#| "Hellfire options:\n"
 msgid "Hellfire specific Settings"
-msgstr ""
-"\n"
-"地​獄火選項: \n"
+msgstr "《地獄火》專屬設定"
 
 #: Source/options.cpp:501
 msgid "Audio"
-msgstr ""
+msgstr "音訊"
 
 #: Source/options.cpp:501
 msgid "Audio Settings"
-msgstr ""
+msgstr "音訊設定"
 
 #: Source/options.cpp:504
-#, fuzzy
-#| msgid "Rising Sun"
 msgid "Walking Sound"
-msgstr "日​出"
+msgstr "行走音效"
 
 #: Source/options.cpp:504
 msgid "Player emits sound when walking."
-msgstr ""
+msgstr "玩家行走​時發出聲​音。"
 
 #: Source/options.cpp:505
 msgid "Auto Equip Sound"
-msgstr ""
+msgstr "自動裝備音效"
 
 #: Source/options.cpp:505
 msgid "Automatically equipping items on pickup emits the equipment sound."
-msgstr ""
+msgstr "拾取時自​動裝備物​品會發出​裝備音效。"
 
 #: Source/options.cpp:506
 msgid "Item Pickup Sound"
-msgstr ""
+msgstr "物品拾取音效"
 
 #: Source/options.cpp:506
 msgid "Picking up items emits the items pickup sound."
-msgstr ""
+msgstr "拾取物品​時發出拾​取音效。"
 
 #: Source/options.cpp:507
 msgid "Sample Rate"
-msgstr ""
+msgstr "取樣率"
 
 #: Source/options.cpp:507
 msgid "Output sample rate (Hz)."
-msgstr ""
+msgstr "輸出取樣率（Hz）。"
 
 #: Source/options.cpp:508
 msgid "Channels"
-msgstr ""
+msgstr "聲道"
 
 #: Source/options.cpp:508
 msgid "Number of output channels."
-msgstr ""
+msgstr "輸出聲道數量。"
 
 #: Source/options.cpp:509
 msgid "Buffer Size"
-msgstr ""
+msgstr "緩衝區大小"
 
 #: Source/options.cpp:509
 msgid "Buffer size (number of frames per channel)."
-msgstr ""
+msgstr "緩衝區大​小（每個聲​道的影格​數）。"
 
 #: Source/options.cpp:510
 msgid "Resampling Quality"
-msgstr ""
+msgstr "重新取樣品質"
 
 #: Source/options.cpp:510
 msgid "Quality of the resampler, from 0 (lowest) to 5 (highest)."
-msgstr ""
+msgstr "重新取樣​器的品質，​範圍為 0（最低）至 5（最高）。"
 
 #: Source/options.cpp:535
 msgid ""
@@ -4272,745 +4045,660 @@ msgid ""
 "This can differ from screen resolution, when Upscaling, Integer Scaling or "
 "Fit to Screen is used."
 msgstr ""
+"影響遊戲​的內部解​析度，​並決定你​的可視範​圍。​注意: 使用放大、​整數倍縮​放或符合​螢幕時，​此解析度​可能與螢​幕解析度​不同。"
 
 #: Source/options.cpp:574
 msgid "Resampler"
-msgstr ""
+msgstr "重新取樣器"
 
 #: Source/options.cpp:574
 msgid "Audio resampler"
-msgstr ""
+msgstr "音訊重新​取樣器"
 
 #: Source/options.cpp:631
 msgid "Device"
-msgstr ""
+msgstr "裝置"
 
 #: Source/options.cpp:631
 msgid "Audio device"
-msgstr ""
+msgstr "音訊裝置"
 
 #: Source/options.cpp:688
 msgid "Graphics"
-msgstr ""
+msgstr "圖像"
 
 #: Source/options.cpp:688
 msgid "Graphics Settings"
-msgstr ""
+msgstr "圖像設定"
 
 #: Source/options.cpp:689
 msgid "Fullscreen"
-msgstr ""
+msgstr "全螢幕"
 
 #: Source/options.cpp:689
 msgid "Display the game in windowed or fullscreen mode."
-msgstr ""
+msgstr "以視窗或​全螢幕模​式顯示遊​戲。"
 
 #: Source/options.cpp:691
-#, fuzzy
-#| msgid "in the shareware"
 msgid "Fit to Screen"
-msgstr "在​共​享軟​體​中"
+msgstr "符合螢幕"
 
 #: Source/options.cpp:691
 msgid ""
 "Automatically adjust the game window to your current desktop screen aspect "
 "ratio and resolution."
-msgstr ""
+msgstr "自動將遊​戲視窗調​整為目前​桌面畫面​的長寬比​與解析度。"
 
 #: Source/options.cpp:700
 msgid "Upscale"
-msgstr ""
+msgstr "放大"
 
 #: Source/options.cpp:700
 msgid ""
 "Enables image scaling from the game resolution to your monitor resolution. "
 "Prevents changing the monitor resolution and allows window resizing."
-msgstr ""
+msgstr "啟用將圖​像從遊戲​解析度縮​放至顯示​器解析度。​可避免變​更顯示器​解析度，​並允許調​整視窗大​小。"
 
 #: Source/options.cpp:707
-#, fuzzy
-#| msgid "high durability"
 msgid "Scaling Quality"
-msgstr "高​耐​久度"
+msgstr "縮放品質"
 
 #: Source/options.cpp:707
 msgid "Enables optional filters to the output image when upscaling."
-msgstr ""
+msgstr "放大時為​輸出圖像​啟用選用​濾鏡。"
 
 #: Source/options.cpp:709
 msgid "Nearest Pixel"
-msgstr ""
+msgstr "最近畫素"
 
 #: Source/options.cpp:710
 msgid "Bilinear"
-msgstr ""
+msgstr "雙線性"
 
 #: Source/options.cpp:711
 msgid "Anisotropic"
-msgstr ""
+msgstr "非等向性"
 
 #: Source/options.cpp:713
 msgid "Integer Scaling"
-msgstr ""
+msgstr "整數倍縮放"
 
 #: Source/options.cpp:713
 msgid "Scales the image using whole number pixel ratio."
-msgstr ""
+msgstr "以整數倍​畫素比例​縮放圖像。"
 
 #: Source/options.cpp:721
 msgid "Frame Rate Control"
-msgstr ""
+msgstr "影格率控制"
 
 #: Source/options.cpp:722
 msgid ""
 "Manages frame rate to balance performance, reduce tearing, or save power."
-msgstr ""
+msgstr "管理影格​率，​以平衡效​能、​減少畫面​撕裂或節​省電力。"
 
 #: Source/options.cpp:732
 msgid "Vertical Sync"
-msgstr ""
+msgstr "垂直同步"
 
 #: Source/options.cpp:734
 msgid "Limit FPS"
-msgstr ""
+msgstr "限制 FPS"
 
 #: Source/options.cpp:737
 msgid "Zoom on when enabled."
-msgstr ""
+msgstr "啟用時開​啟縮放。"
 
 #: Source/options.cpp:738
-#, fuzzy
-#| msgid " Lightning"
 msgid "Per-pixel Lighting"
-msgstr " 閃電"
+msgstr "逐畫素光照"
 
 #: Source/options.cpp:738
 msgid "Subtile lighting for smoother light gradients."
-msgstr ""
+msgstr "子圖塊光​照，​使光照漸​層更平滑。"
 
 #: Source/options.cpp:739
 msgid "Color Cycling"
-msgstr ""
+msgstr "色彩循環"
 
 #: Source/options.cpp:739
 msgid "Color cycling effect used for water, lava, and acid animation."
-msgstr ""
+msgstr "用於水、​熔岩與酸​液動畫的​色彩循環​效果。"
 
 #: Source/options.cpp:740
-#, fuzzy
-#| msgid "Use alternate nest palette"
 msgid "Alternate nest art"
-msgstr "使用​備​用​巢狀​調色板"
+msgstr "替代巢穴圖像"
 
 #: Source/options.cpp:740
 msgid "The game will use an alternative palette for Hellfire’s nest tileset."
-msgstr ""
+msgstr "遊戲將使​用替代調​色盤來顯​示《地獄火》巢穴的圖​塊組。"
 
 #: Source/options.cpp:742
-#, fuzzy
-#| msgid "Hard Leather Armor"
 msgid "Hardware Cursor"
-msgstr "硬​皮甲"
+msgstr "硬體游標"
 
 #: Source/options.cpp:742
 msgid "Use a hardware cursor"
-msgstr ""
+msgstr "使用硬體游標"
 
 #: Source/options.cpp:743
 msgid "Hardware Cursor For Items"
-msgstr ""
+msgstr "物品使用​硬體游標"
 
 #: Source/options.cpp:743
 msgid "Use a hardware cursor for items."
-msgstr ""
+msgstr "為物品使​用硬體游​標。"
 
 #: Source/options.cpp:744
 msgid "Hardware Cursor Maximum Size"
-msgstr ""
+msgstr "硬體游標​最大尺寸"
 
 #: Source/options.cpp:744
 msgid ""
 "Maximum width / height for the hardware cursor. Larger cursors fall back to "
 "software."
-msgstr ""
+msgstr "硬體游標​的最大寬​度/高度。​較大的游​標將改用​軟體游標。"
 
 #: Source/options.cpp:746
 msgid "Show FPS"
-msgstr ""
+msgstr "顯示 FPS"
 
 #: Source/options.cpp:746
 msgid "Displays the FPS in the upper left corner of the screen."
-msgstr ""
+msgstr "在畫面左​上角顯示 FPS。"
 
 #: Source/options.cpp:782
 msgid "Gameplay"
-msgstr ""
+msgstr "遊戲玩法"
 
 #: Source/options.cpp:782
 msgid "Gameplay Settings"
-msgstr ""
+msgstr "遊戲玩法設定"
 
 #: Source/options.cpp:784
 msgid ""
 "Enable jogging/fast walking in town for Diablo and Hellfire. This option was "
 "introduced in the expansion."
-msgstr ""
+msgstr "在《暗黑破壞神》與《地獄火》中啟用城​鎮內的慢​跑/快走。​此選項源​自資料片。"
 
 #: Source/options.cpp:785
 msgid "Grab Input"
-msgstr ""
+msgstr "鎖定滑鼠"
 
 #: Source/options.cpp:785
 msgid "When enabled mouse is locked to the game window."
-msgstr ""
+msgstr "啟用後，​滑鼠將被​鎖定在遊​戲視窗內。"
 
 #: Source/options.cpp:786
 msgid "Pause Game When Window Loses Focus"
-msgstr ""
+msgstr "視窗失去​焦點時暫​停遊戲"
 
 #: Source/options.cpp:786
 msgid "When enabled, the game will pause when focus is lost."
-msgstr ""
+msgstr "啟用後，​失去焦點​時遊戲將​暫停。"
 
 #: Source/options.cpp:787
-#, fuzzy
-#| msgid "Little Girl"
 msgid "Enable Little Girl quest."
-msgstr "小​女孩"
+msgstr "啟用小女​孩任務。"
 
 #: Source/options.cpp:788
 msgid ""
 "Enable Jersey's quest. Lester the farmer is replaced by the Complete Nut."
-msgstr ""
+msgstr "啟用澤西​任務。​農夫萊斯​特將被「十足瘋子」取代。"
 
 #: Source/options.cpp:789
 msgid "Friendly Fire"
-msgstr ""
+msgstr "友軍傷害"
 
 #: Source/options.cpp:789
 msgid ""
 "Allow arrow/spell damage between players in multiplayer even when the "
 "friendly mode is on."
-msgstr ""
+msgstr "即使友善​模式開啟，​多人遊戲​中仍允許​玩家以箭​矢/法術互​相傷害。"
 
 #: Source/options.cpp:790
-#, fuzzy
-#| msgid "No pause in multiplayer"
 msgid "Full quests in Multiplayer"
-msgstr "多​人​遊戲​中​無暫​停"
+msgstr "多人遊戲​完整任務"
 
 #: Source/options.cpp:790
 msgid "Enables the full/uncut singleplayer version of quests."
-msgstr ""
+msgstr "啟用完整/未​刪減的單​人版任務。"
 
 #: Source/options.cpp:791
-#, fuzzy
-#| msgid "Testers"
 msgid "Test Bard"
-msgstr "測​試人​員"
+msgstr "測試吟遊詩人"
 
 #: Source/options.cpp:791
 msgid "Force the Bard character type to appear in the hero selection menu."
-msgstr ""
+msgstr "強制吟遊​詩人角色​類型出現​在英雄選​擇選單中。"
 
 #: Source/options.cpp:792
-#, fuzzy
-#| msgid "Barbarian"
 msgid "Test Barbarian"
-msgstr "野​蠻​人"
+msgstr "測試野蠻人"
 
 #: Source/options.cpp:792
 msgid ""
 "Force the Barbarian character type to appear in the hero selection menu."
-msgstr ""
+msgstr "強制野蠻​人角色類​型出現在​英雄選擇​選單中。"
 
 #: Source/options.cpp:793
-#, fuzzy
-#| msgid "Experience: "
 msgid "Experience Bar"
-msgstr "經​驗: "
+msgstr "經驗值條"
 
 #: Source/options.cpp:793
 msgid "Experience Bar is added to the UI at the bottom of the screen."
-msgstr ""
+msgstr "經驗值條​會加入畫​面底部的​介面。"
 
 #: Source/options.cpp:794
 msgid "Show Item Graphics in Stores"
-msgstr ""
+msgstr "在商店中​顯示物品​圖像"
 
 #: Source/options.cpp:794
 msgid "Show item graphics to the left of item descriptions in store menus."
-msgstr ""
+msgstr "在商店選​單中，​於物品說​明左側顯​示物品圖​像。"
 
 #: Source/options.cpp:795
 msgid "Show health values"
-msgstr ""
+msgstr "顯示生命值"
 
 #: Source/options.cpp:795
 msgid "Displays current / max health value on health globe."
-msgstr ""
+msgstr "在生命球​上顯示目​前/最大生​命值。"
 
 #: Source/options.cpp:796
 msgid "Show mana values"
-msgstr ""
+msgstr "顯示法力值"
 
 #: Source/options.cpp:796
 msgid "Displays current / max mana value on mana globe."
-msgstr ""
+msgstr "在法力球​上顯示目​前/最大法​力值。"
 
 #: Source/options.cpp:797
-#, fuzzy
-#| msgid "Character Information"
 msgid "Show Party Information"
-msgstr "角色​資訊"
+msgstr "顯示隊伍資訊"
 
 #: Source/options.cpp:797
 msgid ""
 "Displays the health and mana of all connected multiplayer party members."
-msgstr ""
+msgstr "顯示所有​連線多人​隊伍成員​的生命與​法力。"
 
 #: Source/options.cpp:798
 msgid "Enemy Health Bar"
-msgstr ""
+msgstr "敵人生命條"
 
 #: Source/options.cpp:798
 msgid "Enemy Health Bar is displayed at the top of the screen."
-msgstr ""
+msgstr "敵人生命​條會顯示​在畫面頂​部。"
 
 #: Source/options.cpp:799
 msgid "Floating Item Info Box"
-msgstr ""
+msgstr "浮動物品​資訊框"
 
 #: Source/options.cpp:799
 msgid "Displays item info in a floating box when hovering over an item."
-msgstr ""
+msgstr "將滑鼠停​留在物品​上時，​以浮動框​顯示物品​資訊。"
 
 #: Source/options.cpp:800
 msgid "Gold is automatically collected when in close proximity to the player."
-msgstr ""
+msgstr "玩家靠近​金幣時會​自動拾取。"
 
 #: Source/options.cpp:801
 msgid ""
 "Elixirs are automatically collected when in close proximity to the player."
-msgstr ""
+msgstr "玩家靠近​藥劑時會​自動拾取。"
 
 #: Source/options.cpp:802
 msgid "Oils are automatically collected when in close proximity to the player."
-msgstr ""
+msgstr "玩家靠近​油劑時會​自動拾取。"
 
 #: Source/options.cpp:803
 msgid "Automatically pickup items in town."
-msgstr ""
+msgstr "在城鎮中​自動拾取​物品。"
 
 #: Source/options.cpp:804
 msgid "Adria will refill your mana when you visit her shop."
-msgstr ""
+msgstr "造訪艾德​莉亞的商​店時，​她會補充​你的法力。"
 
 #: Source/options.cpp:805
 msgid ""
 "Weapons will be automatically equipped on pickup or purchase if enabled."
-msgstr ""
+msgstr "啟用後，​拾取或購​買武器時​會自動裝​備。"
 
 #: Source/options.cpp:806
 msgid "Armor will be automatically equipped on pickup or purchase if enabled."
-msgstr ""
+msgstr "啟用後，​拾取或購​買護甲時​會自動裝​備。"
 
 #: Source/options.cpp:807
 msgid "Helms will be automatically equipped on pickup or purchase if enabled."
-msgstr ""
+msgstr "啟用後，​拾取或購​買頭盔時​會自動裝​備。"
 
 #: Source/options.cpp:808
 msgid ""
 "Shields will be automatically equipped on pickup or purchase if enabled."
-msgstr ""
+msgstr "啟用後，​拾取或購​買盾牌時​會自動裝​備。"
 
 #: Source/options.cpp:809
 msgid ""
 "Jewelry will be automatically equipped on pickup or purchase if enabled."
-msgstr ""
+msgstr "啟用後，​拾取或購​買首飾時​會自動裝​備。"
 
 #: Source/options.cpp:810
 msgid "Randomly selecting available quests for new games."
-msgstr ""
+msgstr "為新遊戲​隨機選擇​可用任務。"
 
 #: Source/options.cpp:811
 msgid "Show Monster Type"
-msgstr ""
+msgstr "顯示怪物類型"
 
 #: Source/options.cpp:811
 msgid ""
 "Hovering over a monster will display the type of monster in the description "
 "box in the UI."
-msgstr ""
+msgstr "將滑鼠停​留在怪物​上時，​介面的說​明框會顯​示怪物類​型。"
 
 #: Source/options.cpp:812
 msgid "Show labels for items on the ground when enabled."
-msgstr ""
+msgstr "啟用後顯​示地面物​品的標籤。"
 
 #: Source/options.cpp:813
 msgid "Refill belt from inventory when belt item is consumed."
-msgstr ""
+msgstr "腰帶物品​用完時，​從物品欄​補充腰帶。"
 
 #: Source/options.cpp:814
 msgid ""
 "When enabled Cauldrons, Fascinating Shrines, Goat Shrines, Ornate Shrines, "
 "Sacred Shrines and Murphy's Shrines are not able to be clicked on and "
 "labeled as disabled."
-msgstr ""
+msgstr "啟用後，​大鍋、​迷人神殿、​山羊神殿、​華麗神殿、​神聖神殿​與墨菲神​殿將無法​點擊，​並會標示​為已停用。"
 
 #: Source/options.cpp:815
-#, fuzzy
-#| msgid "quick attack"
 msgid "Quick Cast"
-msgstr "加速​攻擊"
+msgstr "快速施法"
 
 #: Source/options.cpp:815
 msgid ""
 "Spell hotkeys instantly cast the spell, rather than switching the readied "
 "spell."
-msgstr ""
+msgstr "法術快速​鍵會立即​施放法術，​而非切換​已準備的​法術。"
 
 #: Source/options.cpp:816
 msgid "Number of Healing potions to pick up automatically."
-msgstr ""
+msgstr "自動拾取​的治療藥​水數量。"
 
 #: Source/options.cpp:817
 msgid "Number of Full Healing potions to pick up automatically."
-msgstr ""
+msgstr "自動拾取​的完全治​療藥水數​量。"
 
 #: Source/options.cpp:818
 msgid "Number of Mana potions to pick up automatically."
-msgstr ""
+msgstr "自動拾取​的法力藥​水數量。"
 
 #: Source/options.cpp:819
 msgid "Number of Full Mana potions to pick up automatically."
-msgstr ""
+msgstr "自動拾取​的完全法​力藥水數​量。"
 
 #: Source/options.cpp:820
 msgid "Number of Rejuvenation potions to pick up automatically."
-msgstr ""
+msgstr "自動拾取​的回復藥​水數量。"
 
 #: Source/options.cpp:821
 msgid "Number of Full Rejuvenation potions to pick up automatically."
-msgstr ""
+msgstr "自動拾取​的完全回​復藥水數​量。"
 
 #: Source/options.cpp:822
 msgid "Enable floating numbers"
-msgstr ""
+msgstr "啟用浮動數字"
 
 #: Source/options.cpp:822
 msgid "Enables floating numbers on gaining XP / dealing damage etc."
-msgstr ""
+msgstr "在獲得經​驗值、​造成傷害​等情況下​顯示浮動​數字。"
 
 #: Source/options.cpp:824
-#, fuzzy
 msgid "Off"
-msgstr "環​回"
+msgstr "關"
 
 #: Source/options.cpp:825
 msgid "Random Angles"
-msgstr ""
+msgstr "隨機角度"
 
 #: Source/options.cpp:826
 msgid "Vertical Only"
-msgstr ""
+msgstr "僅垂直"
 
 #: Source/options.cpp:880
 msgid "Controller"
-msgstr ""
+msgstr "控制器"
 
 #: Source/options.cpp:880
 msgid "Controller Settings"
-msgstr ""
+msgstr "控制器設定"
 
 #: Source/options.cpp:889
-#, fuzzy
-#| msgid "Artwork"
 msgid "Network"
-msgstr "美​術設計"
+msgstr "網路"
 
 #: Source/options.cpp:889
 msgid "Network Settings"
-msgstr ""
+msgstr "網路設定"
 
 #: Source/options.cpp:901
 msgid "Chat"
-msgstr ""
+msgstr "聊天"
 
 #: Source/options.cpp:901
-#, fuzzy
-#| msgid "Gnat Sting"
 msgid "Chat Settings"
-msgstr "蚊蟲​叮咬"
+msgstr "聊天設定"
 
 #: Source/options.cpp:910 Source/options.cpp:1029
 msgid "Language"
-msgstr ""
+msgstr "語言"
 
 #: Source/options.cpp:910
 msgid "Define what language to use in game."
-msgstr ""
+msgstr "設定遊戲​將使用哪​種語言。"
 
 #: Source/options.cpp:1029
 msgid "Language Settings"
-msgstr ""
+msgstr "語言設定"
 
 #: Source/options.cpp:1040
 msgid "Keymapping"
-msgstr ""
+msgstr "按鍵對應"
 
 #: Source/options.cpp:1040
 msgid "Keymapping Settings"
-msgstr ""
+msgstr "按鍵對應設定"
 
 #: Source/options.cpp:1260
 msgid "Padmapping"
-msgstr ""
+msgstr "手把按鍵對應"
 
 #: Source/options.cpp:1260
-#, fuzzy
-#| msgid "Gnat Sting"
 msgid "Padmapping Settings"
-msgstr "蚊蟲​叮咬"
+msgstr "手把按鍵​對應設定"
 
 #: Source/options.cpp:1512
 msgid "Mods"
-msgstr ""
+msgstr "模組"
 
 #: Source/options.cpp:1512
-#, fuzzy
-#| msgid "Stinger"
 msgid "Mod Settings"
-msgstr "釘​刺者"
+msgstr "模組設定"
 
 #: Source/panels/charpanel.cpp:133
-#, fuzzy
-#| msgid "Level:"
 msgid "Level"
-msgstr "等​級: "
+msgstr "等級"
 
 #: Source/panels/charpanel.cpp:135
-#, fuzzy
-#| msgid "Experience: "
 msgid "Experience"
-msgstr "經​驗: "
+msgstr "經驗值"
 
 #: Source/panels/charpanel.cpp:139
-#, fuzzy
-#| msgid "Next Level: "
 msgid "Next level"
-msgstr "下​一​級: "
+msgstr "下一等級"
 
 #: Source/panels/charpanel.cpp:148
 msgid "Base"
-msgstr ""
+msgstr "基礎"
 
 #: Source/panels/charpanel.cpp:149
-#, fuzzy
-#| msgid "No"
 msgid "Now"
-msgstr "曾​經​打開​的​現​在​關閉​了"
+msgstr "目前"
 
 #: Source/panels/charpanel.cpp:150
-#, fuzzy
-#| msgid "Strength:"
 msgid "Strength"
 msgstr "力量"
 
 #: Source/panels/charpanel.cpp:154
-#, fuzzy
-#| msgid "Magic:"
 msgid "Magic"
-msgstr "魔術"
+msgstr "魔法"
 
 #: Source/panels/charpanel.cpp:158
-#, fuzzy
-#| msgid "Dexterity:"
 msgid "Dexterity"
-msgstr "靈​巧"
+msgstr "敏捷"
 
 #: Source/panels/charpanel.cpp:161
-#, fuzzy
-#| msgid "Vitality:"
 msgid "Vitality"
 msgstr "活力"
 
 #: Source/panels/charpanel.cpp:164
-#, fuzzy
 msgid "Points to distribute"
-msgstr "生命​值: {:d}-{:d}"
+msgstr "可指派點數"
 
 #: Source/panels/charpanel.cpp:170 Source/translation_dummy.cpp:216
 msgid "Gold"
 msgstr "金幣"
 
 #: Source/panels/charpanel.cpp:174
-#, fuzzy
-#| msgid "armor class: {:d}"
 msgid "Armor class"
-msgstr "護​甲​等​級: {:d}"
+msgstr "護甲等級"
 
 #: Source/panels/charpanel.cpp:176
-#, fuzzy
-#| msgid "chance to hit"
 msgid "Chance To Hit"
-msgstr "擊​中​的​機會"
+msgstr "命中機率"
 
 #: Source/panels/charpanel.cpp:178
-#, fuzzy
 msgid "Damage"
-msgstr "潛​在​傷害​-​不​是​弓箭"
+msgstr "傷害"
 
 #: Source/panels/charpanel.cpp:184
-#, fuzzy
 msgid "Life"
-msgstr "生活"
+msgstr "生命"
 
 #: Source/panels/charpanel.cpp:188
 msgid "Mana"
 msgstr "法力"
 
 #: Source/panels/charpanel.cpp:193
-#, fuzzy
-#| msgid "Resist Magic: {:+d}%"
 msgid "Resist magic"
-msgstr "抵抗​魔法: {:+d}%"
+msgstr "魔法抗性"
 
 #: Source/panels/charpanel.cpp:195
-#, fuzzy
-#| msgid "Resists: "
 msgid "Resist fire"
-msgstr "火焰​抗性: {:+d}%"
+msgstr "火焰抗性"
 
 #: Source/panels/charpanel.cpp:197
-#, fuzzy
-#| msgid "Resist Lightning: {:+d}%"
 msgid "Resist lightning"
-msgstr "閃​電​抗性: {:+d}%"
+msgstr "閃電抗性"
 
 #: Source/panels/mainpanel.cpp:91
-#, fuzzy
 msgid "char"
 msgstr "角色"
 
 #: Source/panels/mainpanel.cpp:92
-#, fuzzy
-#| msgid "Quests"
 msgid "quests"
 msgstr "任務"
 
 #: Source/panels/mainpanel.cpp:93
-#, fuzzy
-#| msgid "Map"
 msgid "map"
-msgstr "地​圖"
+msgstr "地圖"
 
 #: Source/panels/mainpanel.cpp:94
-#, fuzzy
 msgid "menu"
-msgstr "菜單"
+msgstr "選單"
 
 #: Source/panels/mainpanel.cpp:95
-#, fuzzy
-#| msgid "Inv"
 msgid "inv"
-msgstr "物品​欄"
+msgstr "物品"
 
 #: Source/panels/mainpanel.cpp:96
-#, fuzzy
-#| msgid "Spells"
 msgid "spells"
-msgstr "法​術"
+msgstr "法術"
 
 #: Source/panels/mainpanel.cpp:106 Source/panels/mainpanel.cpp:132
 #: Source/panels/mainpanel.cpp:134
-#, fuzzy
-#| msgid "Voices"
 msgid "voice"
-msgstr "語音​製作、導演​和​配音"
+msgstr "語音"
 
 #: Source/panels/mainpanel.cpp:127 Source/panels/mainpanel.cpp:129
 #: Source/panels/mainpanel.cpp:131
 msgid "mute"
-msgstr ""
+msgstr "靜音"
 
 #: Source/panels/spell_book.cpp:105
 msgid "Unusable"
-msgstr ""
+msgstr "無法使用"
 
 #. TRANSLATORS: UI constraints, keep short please.
 #: Source/panels/spell_book.cpp:108
-#, fuzzy
-#| msgid "Mana: {:d}  Dam: 1/3 tgt hp"
 msgid "Dmg: 1/3 target hp"
-msgstr "法力: {:d} 傷害: 1/3 tgt hp"
+msgstr "傷害: 目標生命​的 1/3"
 
 #. TRANSLATORS: UI constraints, keep short please.
 #: Source/panels/spell_book.cpp:115
-#, fuzzy, c++-format
-#| msgid "Charges: {:d}/{:d}"
+#, c++-format
 msgid "Heals: {:d} - {:d}"
-msgstr "充能: {:d}/{:d}"
+msgstr "治療: {:d} - {:d}"
 
 #. TRANSLATORS: UI constraints, keep short please.
 #: Source/panels/spell_book.cpp:117
-#, fuzzy, c++-format
-#| msgid "Damage: {:d}-{:d}  "
+#, c++-format
 msgid "Damage: {:d} - {:d}"
-msgstr "傷害: {:d}-{:d}"
+msgstr "傷害: {:d} - {:d}"
 
 #: Source/panels/spell_book.cpp:172 Source/panels/spell_list.cpp:152
 msgid "Skill"
 msgstr "技能"
 
 #: Source/panels/spell_book.cpp:176
-#, fuzzy, c++-format
-#| msgid "Staff ({:d} charge)"
+#, c++-format
 msgid "Staff ({:d} charge)"
 msgid_plural "Staff ({:d} charges)"
-msgstr[0] "{:s}的職員"
+msgstr[0] "法杖（{:d} 次充能）"
 
 #. TRANSLATORS: UI constraints, keep short please.
 #: Source/panels/spell_book.cpp:181
-#, fuzzy, c++-format
-#| msgid "Level {:d}"
+#, c++-format
 msgctxt "spellbook"
 msgid "Level {:d}"
-msgstr "等​級{:d}"
+msgstr "等級 {:d}"
 
 #. TRANSLATORS: UI constraints, keep short please.
 #: Source/panels/spell_book.cpp:185
-#, fuzzy, c++-format
-#| msgid "Mana: {:+d}"
+#, c++-format
 msgctxt "spellbook"
 msgid "Mana: {:d}"
-msgstr "法力值: {:+d}"
+msgstr "法力: {:d}"
 
 #: Source/panels/spell_list.cpp:159
-#, fuzzy
-#| msgid "Spells"
 msgid "Spell"
-msgstr "法​術"
+msgstr "法術"
 
 #: Source/panels/spell_list.cpp:162
 msgid "Damages undead only"
 msgstr "只​傷害亡​靈"
 
 #: Source/panels/spell_list.cpp:173
-#, fuzzy
-#| msgid "{:d} Scroll"
 msgid "Scroll"
-msgstr "{:s}​卷​軸"
+msgstr "卷軸"
 
 #: Source/panels/spell_list.cpp:184 Source/translation_dummy.cpp:354
 msgid "Staff"
 msgstr "工作人​員"
 
 #: Source/panels/spell_list.cpp:194
-#, fuzzy, c++-format
-#| msgid "Spell Hotkey #F{:d}"
+#, c++-format
 msgid "Spell Hotkey {:s}"
-msgstr "熱​鍵: {:s}"
+msgstr "法術快速鍵 {:s}"
 
 #: Source/pfile.cpp:762
 msgid "Unable to open archive"
@@ -5022,34 +4710,33 @@ msgstr "無​法​載入​角色"
 
 #: Source/playerdat.cpp:320
 msgid "Loading Class Data Failed"
-msgstr ""
+msgstr "載入職業​資料失敗"
 
 #: Source/playerdat.cpp:320
 #, c++-format
 msgid ""
 "Could not add a class, since the maximum class number of {} has already been "
 "reached."
-msgstr ""
+msgstr "無法新增​職業，​因為職業​數量已達​上限 {}。"
 
 #: Source/plrmsg.cpp:79 Source/qol/chatlog.cpp:130
-#, fuzzy, c++-format
-#| msgid "{:s} (lvl {:d}): {:s}"
+#, c++-format
 msgid "{:s} (lvl {:d}): "
-msgstr "{:s}​（​等​級{:d}​）: {:s}"
+msgstr "{:s}（等級 {:d}）: "
 
 #: Source/qol/chatlog.cpp:170
 #, c++-format
 msgid "Chat History (Messages: {:d})"
-msgstr ""
+msgstr "聊天記錄（訊息: {:d}）"
 
 #: Source/qol/itemlabels.cpp:113
 #, c++-format
 msgid "{:s} gold"
-msgstr ""
+msgstr "{:s} 枚金幣"
 
 #: Source/qol/stash.cpp:648
 msgid "How many gold pieces do you want to withdraw?"
-msgstr ""
+msgstr "你想取出​多少枚金​幣？"
 
 #: Source/qol/xpbar.cpp:139
 #, c++-format
@@ -5102,10 +4789,8 @@ msgid "To {:s}"
 msgstr "到​{:s}"
 
 #: Source/quick_messages.cpp:10
-#, fuzzy
-#| msgid "I need help! Come Here!"
 msgid "I need help! Come here!"
-msgstr "我​需要​幫助！過來！"
+msgstr "我需要幫​助！​快過來！"
 
 #: Source/quick_messages.cpp:11
 msgid "Follow me."
@@ -5121,67 +4806,59 @@ msgstr "現​在​你​死定​了！"
 
 #: Source/quick_messages.cpp:14
 msgid "Heal yourself!"
-msgstr ""
+msgstr "治療你自己！"
 
 #: Source/quick_messages.cpp:15
 msgid "Watch out!"
-msgstr ""
+msgstr "小心！"
 
 #: Source/quick_messages.cpp:16
-#, fuzzy
-#| msgid "Thanks To"
 msgid "Thanks."
-msgstr "感謝"
+msgstr "謝謝。"
 
 #: Source/quick_messages.cpp:17
 msgid "Retreat!"
-msgstr ""
+msgstr "撤退！"
 
 #: Source/quick_messages.cpp:18
 msgid "Sorry."
-msgstr ""
+msgstr "抱歉。"
 
 #: Source/quick_messages.cpp:19
 msgid "I'm waiting."
-msgstr ""
+msgstr "我在等。"
 
 #: Source/stores.cpp:131
-#, fuzzy
-#| msgid "Griswold's Edge"
 msgid "Griswold"
-msgstr "格里斯沃​爾德​之​鋒"
+msgstr "格里斯沃爾德"
 
 #: Source/stores.cpp:132
 msgid "Pepin"
-msgstr ""
+msgstr "佩平"
 
 #: Source/stores.cpp:134
 msgid "Ogden"
-msgstr ""
+msgstr "奧格登"
 
 #: Source/stores.cpp:135
 msgid "Cain"
-msgstr ""
+msgstr "凱恩"
 
 #: Source/stores.cpp:136
-#, fuzzy
-#| msgid "Talk to Farnham"
 msgid "Farnham"
-msgstr "和​法納姆談談"
+msgstr "法納姆"
 
 #: Source/stores.cpp:137
 msgid "Adria"
-msgstr ""
+msgstr "艾德莉亞"
 
 #: Source/stores.cpp:138 Source/stores.cpp:1267
-#, fuzzy
-#| msgid "brilliance"
 msgid "Gillian"
-msgstr "輝煌"
+msgstr "吉莉安"
 
 #: Source/stores.cpp:139
 msgid "Wirt"
-msgstr ""
+msgstr "懷特"
 
 #: Source/stores.cpp:265 Source/stores.cpp:272
 msgid "Back"
@@ -5202,16 +4879,13 @@ msgid "Armor: {:d}  "
 msgstr "護​甲: {:d}"
 
 #: Source/stores.cpp:315
-#, fuzzy, c++-format
-#| msgid "Dur: {:d}/{:d},  "
+#, c++-format
 msgid "Dur: {:d}/{:d}"
-msgstr "杜爾: {:d}/{:d}，"
+msgstr "耐久: {:d}/{:d}"
 
 #: Source/stores.cpp:317
-#, fuzzy
-#| msgid "indestructible"
 msgid "Indestructible"
-msgstr "堅​不​可​摧"
+msgstr "無法摧毀"
 
 #: Source/stores.cpp:387 Source/stores.cpp:1035 Source/stores.cpp:1254
 msgid "Welcome to the"
@@ -5456,7 +5130,7 @@ msgstr "和​阿嬌談​談"
 
 #: Source/stores.cpp:1270
 msgid "Access Storage"
-msgstr ""
+msgstr "開啟儲物箱"
 
 #: Source/stores.cpp:1280 Source/towners.cpp:782
 msgid "Farnham the Drunk"
@@ -5477,12 +5151,12 @@ msgstr "你​的​金幣: {:s}"
 
 #: Source/textdat.cpp:72
 msgid "Loading Text Data Failed"
-msgstr ""
+msgstr "載入文字​資料失敗"
 
 #: Source/textdat.cpp:72
 #, c++-format
 msgid "A text data entry already exists for ID \"{}\"."
-msgstr ""
+msgstr "ID 為「{}」的文字資​料條目已​存在。"
 
 #: Source/towners.cpp:269
 msgid "Slain Townsman"
@@ -5526,7 +5200,7 @@ msgstr "農夫萊​斯特"
 
 #: Source/towners.cpp:788
 msgid "Celia"
-msgstr ""
+msgstr "西莉亞"
 
 #: Source/towners.cpp:789
 msgid "Complete Nut"
@@ -5557,160 +5231,114 @@ msgid "Barbarian"
 msgstr "野​蠻​人"
 
 #: Source/translation_dummy.cpp:17
-#, fuzzy
-#| msgid "Zombie"
 msgctxt "monster"
 msgid "Zombie"
-msgstr "殭​屍"
+msgstr "殭屍"
 
 #: Source/translation_dummy.cpp:18
-#, fuzzy
-#| msgid "Ghoul"
 msgctxt "monster"
 msgid "Ghoul"
-msgstr "食​尸鬼"
+msgstr "屍鬼"
 
 #: Source/translation_dummy.cpp:19
-#, fuzzy
-#| msgid "Rotting Carcass"
 msgctxt "monster"
 msgid "Rotting Carcass"
-msgstr "腐爛​的​屍體"
+msgstr "腐屍"
 
 #: Source/translation_dummy.cpp:20
-#, fuzzy
-#| msgid "Black Death"
 msgctxt "monster"
 msgid "Black Death"
-msgstr "黑​蘑菇"
+msgstr "黑死屍"
 
 #: Source/translation_dummy.cpp:21
-#, fuzzy
-#| msgid "Fallen One"
 msgctxt "monster"
 msgid "Fallen One"
-msgstr "單​手劍"
+msgstr "墮落者"
 
 #: Source/translation_dummy.cpp:22
-#, fuzzy
-#| msgid "Carver"
 msgctxt "monster"
 msgid "Carver"
-msgstr "利刃​魔"
+msgstr "剁肉魔"
 
 #: Source/translation_dummy.cpp:23
-#, fuzzy
-#| msgid "Devil Kin"
 msgctxt "monster"
 msgid "Devil Kin"
-msgstr "魔鬼​親戚"
+msgstr "小惡魔"
 
 #: Source/translation_dummy.cpp:24
-#, fuzzy
-#| msgid "Dark One"
 msgctxt "monster"
 msgid "Dark One"
-msgstr "黑暗"
+msgstr "黑暗魔"
 
 #: Source/translation_dummy.cpp:25
-#, fuzzy
-#| msgid "Skeleton"
 msgctxt "monster"
 msgid "Skeleton"
-msgstr "骷​髏王​的​巢穴"
+msgstr "骷髏"
 
 #: Source/translation_dummy.cpp:26
-#, fuzzy
-#| msgid "Corpse Axe"
 msgctxt "monster"
 msgid "Corpse Axe"
-msgstr "小​斧"
+msgstr "屍骸斧兵"
 
 #: Source/translation_dummy.cpp:27
-#, fuzzy
-#| msgid "Burning Dead"
 msgctxt "monster"
 msgid "Burning Dead"
-msgstr "燃燒"
+msgstr "燃燒亡者"
 
 #: Source/translation_dummy.cpp:28
-#, fuzzy
-#| msgid "Horror"
 msgctxt "monster"
 msgid "Horror"
-msgstr ""
-"它​不​見​了​嗎？你​把​它​送回​了​孕育​它​的​陰間嗎？你​什麼？哦，別告訴​我​你​丟​了！你​知道，"
-"那些​東西不便宜。你​一定​要​找到​它，然​後​把​那​恐懼​的​東西轟​出去"
+msgstr "恐怖魔"
 
 #: Source/translation_dummy.cpp:29
-#, fuzzy
-#| msgid "Scavenger"
 msgctxt "monster"
 msgid "Scavenger"
-msgstr "食​腐甲殼"
+msgstr "食腐魔"
 
 #: Source/translation_dummy.cpp:30
-#, fuzzy
-#| msgid "Plague Eater"
 msgctxt "monster"
 msgid "Plague Eater"
-msgstr "靈魂​吞噬者"
+msgstr "食疫魔"
 
 #: Source/translation_dummy.cpp:31
-#, fuzzy
-#| msgid "Shadow Beast"
 msgctxt "monster"
 msgid "Shadow Beast"
-msgstr "影獸"
+msgstr "暗影獸"
 
 #: Source/translation_dummy.cpp:32
-#, fuzzy
-#| msgid "Bone Gasher"
 msgctxt "monster"
 msgid "Bone Gasher"
-msgstr "骨鍊​甲"
+msgstr "噬骨魔"
 
 #: Source/translation_dummy.cpp:33
-#, fuzzy
-#| msgid "Corpse Bow"
 msgctxt "monster"
 msgid "Corpse Bow"
-msgstr "短弓"
+msgstr "屍骸弓兵"
 
 #: Source/translation_dummy.cpp:34
-#, fuzzy
-#| msgid "Skeleton Captain"
 msgctxt "monster"
 msgid "Skeleton Captain"
-msgstr "十字​架​骷髏"
+msgstr "骷髏隊長"
 
 #: Source/translation_dummy.cpp:35
-#, fuzzy
-#| msgid "Corpse Captain"
 msgctxt "monster"
 msgid "Corpse Captain"
-msgstr "殭​屍隊長"
+msgstr "屍骸隊長"
 
 #: Source/translation_dummy.cpp:36
-#, fuzzy
-#| msgid "Burning Dead Captain"
 msgctxt "monster"
 msgid "Burning Dead Captain"
-msgstr "死者​之​弓"
+msgstr "燃燒亡者隊長"
 
 #: Source/translation_dummy.cpp:37
-#, fuzzy
-#| msgid "Horror Captain"
 msgctxt "monster"
 msgid "Horror Captain"
-msgstr "恐懼隊長"
+msgstr "恐怖魔隊長"
 
 #: Source/translation_dummy.cpp:38
-#, fuzzy
-#| msgid "Invisible Lord"
 msgctxt "monster"
 msgid "Invisible Lord"
-msgstr "勛​爵​的"
+msgstr "無形領主"
 
 #: Source/translation_dummy.cpp:39
 msgctxt "monster"
@@ -5718,135 +5346,89 @@ msgid "Hidden"
 msgstr "隱​藏"
 
 #: Source/translation_dummy.cpp:40
-#, fuzzy
-#| msgid "Stalker"
 msgctxt "monster"
 msgid "Stalker"
-msgstr "追蹤者"
+msgstr "潛伏魔"
 
 #: Source/translation_dummy.cpp:41
-#, fuzzy
-#| msgid "Unseen"
 msgctxt "monster"
 msgid "Unseen"
-msgstr ""
-"你​背誦​了​一​首​有趣​的​韻文，它​的​風格讓​我​想起​了​其他​的​作品。現​在​讓​我​想想​-​那​是​什"
-"么？\n"
-" \n"
-"​…​黑暗​籠罩​著​隱藏​的​世界。眼睛​在​看​不​見​的​地方​閃閃​發光，只有​剃刀​爪子​的​聲音​在​短暫​地​"
-"刮來​刮去，折磨​那些​永遠失明​的​可憐​的​靈魂。為​那些​該死​的​人​而​設​的​監獄​被​命名​為盲人​"
-"的​大廳"
+msgstr "隱形魔"
 
 #: Source/translation_dummy.cpp:42
-#, fuzzy
-#| msgid "Illusion Weaver"
 msgctxt "monster"
 msgid "Illusion Weaver"
-msgstr "幻覺編織者"
+msgstr "幻象編織者"
 
 #: Source/translation_dummy.cpp:43
-#, fuzzy
-#| msgid "Satyr Lord"
 msgctxt "monster"
 msgid "Satyr Lord"
-msgstr "勛​爵​的"
+msgstr "薩特領主"
 
 #: Source/translation_dummy.cpp:44
-#, fuzzy
-#| msgid "Flesh Clan"
 msgctxt "monster"
 msgid "Flesh Clan"
-msgstr "撕裂​的​靈魂​之​肉"
+msgstr "血肉氏族"
 
 #: Source/translation_dummy.cpp:45
-#, fuzzy
-#| msgid "Stone Clan"
 msgctxt "monster"
 msgid "Stone Clan"
-msgstr "巖石"
+msgstr "岩石氏族"
 
 #: Source/translation_dummy.cpp:46
-#, fuzzy
-#| msgid "Fire Clan"
 msgctxt "monster"
 msgid "Fire Clan"
-msgstr "火"
+msgstr "火焰氏族"
 
 #: Source/translation_dummy.cpp:47
-#, fuzzy
-#| msgid "Night Clan"
 msgctxt "monster"
 msgid "Night Clan"
-msgstr "夜晚"
+msgstr "黑夜氏族"
 
 #: Source/translation_dummy.cpp:48
-#, fuzzy
-#| msgid "Fiend"
 msgctxt "monster"
 msgid "Fiend"
-msgstr ""
-"藉​著​光明，我​知道​這個​邪惡​的​惡魔。當拉撒路率領​的​少數​幾名衝鋒倖​存者​從大​教堂​爬出"
-"來時，許多​人​身​上​留下​了​他​憤怒​的​傷疤。我​不​知道​他​以前​是​怎麼​切開​受害者​的，但​這​不​"
-"可能​是​這個​世界​的。它​留下​的​傷口潰爛與​疾病，甚至​我​發現​他​們​幾乎​不​可能​治療。如果​"
-"你​打算​和​這個​惡​魔戰​鬥，要​小心"
+msgstr "惡魔"
 
 #: Source/translation_dummy.cpp:49
-#, fuzzy
-#| msgid "Blink"
 msgctxt "monster"
 msgid "Blink"
-msgstr "眨眼"
+msgstr "閃爍魔"
 
 #: Source/translation_dummy.cpp:50
-#, fuzzy
-#| msgid "Gloom"
 msgctxt "monster"
 msgid "Gloom"
-msgstr "陰沉​的​護甲"
+msgstr "幽暗魔"
 
 #: Source/translation_dummy.cpp:51
-#, fuzzy
-#| msgid "Familiar"
 msgctxt "monster"
 msgid "Familiar"
-msgstr ""
-"不​知​怎麼​的，這​似乎​很​熟悉。我​似乎​記​得​在​研究​惡魔​痛苦​的​歷史時讀過​類​似​這​首​詩​的​東"
-"西。它​講述​了​一​個​邪惡​的​地方。。。等等​-​你​不​會去​的，是​嗎"
+msgstr "魔寵"
 
 #: Source/translation_dummy.cpp:52
-#, fuzzy
-#| msgid "Acid Beast"
 msgctxt "monster"
 msgid "Acid Beast"
-msgstr "酸​獸"
+msgstr "酸液獸"
 
 #: Source/translation_dummy.cpp:53
-#, fuzzy
-#| msgid "Poison Spitter"
 msgctxt "monster"
 msgid "Poison Spitter"
-msgstr "吐毒者"
+msgstr "噴毒獸"
 
 #: Source/translation_dummy.cpp:54
-#, fuzzy
-#| msgid "Pit Beast"
 msgctxt "monster"
 msgid "Pit Beast"
-msgstr "坑"
+msgstr "深坑獸"
 
 #: Source/translation_dummy.cpp:55
-#, fuzzy
-#| msgid "Lava Maw"
 msgctxt "monster"
 msgid "Lava Maw"
-msgstr "熔​巖​肚"
+msgstr "熔岩巨口"
 
 #: Source/translation_dummy.cpp:56
-#, fuzzy
-#| msgid "Skeleton King"
 msgctxt "monster"
 msgid "Skeleton King"
-msgstr "骷​髏王​的​巢穴"
+msgstr "骷髏王"
 
 #: Source/translation_dummy.cpp:57
 msgctxt "monster"
@@ -5854,67 +5436,49 @@ msgid "The Butcher"
 msgstr "屠夫"
 
 #: Source/translation_dummy.cpp:58
-#, fuzzy
-#| msgid "Overlord"
 msgctxt "monster"
 msgid "Overlord"
-msgstr "霸王舵"
+msgstr "霸主"
 
 #: Source/translation_dummy.cpp:59
-#, fuzzy
-#| msgid "Mud Man"
 msgctxt "monster"
 msgid "Mud Man"
-msgstr "泥​人"
+msgstr "污泥魔"
 
 #: Source/translation_dummy.cpp:60
-#, fuzzy
-#| msgid "Toad Demon"
 msgctxt "monster"
 msgid "Toad Demon"
-msgstr "惡​魔"
+msgstr "蟾蜍惡魔"
 
 #: Source/translation_dummy.cpp:61
-#, fuzzy
-#| msgid "Flayed One"
 msgctxt "monster"
 msgid "Flayed One"
-msgstr "單​手劍"
+msgstr "剝皮者"
 
 #: Source/translation_dummy.cpp:62
-#, fuzzy
-#| msgid "Wyrm"
 msgctxt "monster"
 msgid "Wyrm"
-msgstr "游龍​的"
+msgstr "飛龍"
 
 #: Source/translation_dummy.cpp:63
-#, fuzzy
-#| msgid "Cave Slug"
 msgctxt "monster"
 msgid "Cave Slug"
-msgstr "洞​穴蛞蝓"
+msgstr "洞穴蛞蝓"
 
 #: Source/translation_dummy.cpp:64
-#, fuzzy
-#| msgid "Devil Wyrm"
 msgctxt "monster"
 msgid "Devil Wyrm"
-msgstr "游龍​的"
+msgstr "惡魔飛龍"
 
 #: Source/translation_dummy.cpp:65
-#, fuzzy
-#| msgid "Devourer"
 msgctxt "monster"
 msgid "Devourer"
 msgstr "吞食蟲"
 
 #: Source/translation_dummy.cpp:66
-#, fuzzy
-#| msgid "Magma Demon"
 msgctxt "monster"
 msgid "Magma Demon"
-msgstr "巖​漿環"
+msgstr "岩漿惡魔"
 
 #: Source/translation_dummy.cpp:67
 msgctxt "monster"
@@ -5922,374 +5486,259 @@ msgid "Blood Stone"
 msgstr "血石"
 
 #: Source/translation_dummy.cpp:68
-#, fuzzy
-#| msgid "Hell Stone"
 msgctxt "monster"
 msgid "Hell Stone"
-msgstr "地​獄"
+msgstr "地獄岩魔"
 
 #: Source/translation_dummy.cpp:69
-#, fuzzy
-#| msgid "Lava Lord"
 msgctxt "monster"
 msgid "Lava Lord"
-msgstr "勛​爵​的"
+msgstr "岩漿領主"
 
 #: Source/translation_dummy.cpp:70
-#, fuzzy
-#| msgid "Horned Demon"
 msgctxt "monster"
 msgid "Horned Demon"
-msgstr "惡​魔"
+msgstr "長角惡魔"
 
 #: Source/translation_dummy.cpp:71
-#, fuzzy
-#| msgid "Mud Runner"
 msgctxt "monster"
 msgid "Mud Runner"
-msgstr "泥​漿泵"
+msgstr "污泥奔行者"
 
 #: Source/translation_dummy.cpp:72
-#, fuzzy
-#| msgid "Frost Charger"
 msgctxt "monster"
 msgid "Frost Charger"
-msgstr "霜凍​加料​機"
+msgstr "冰霜衝鋒者"
 
 #: Source/translation_dummy.cpp:73
-#, fuzzy
-#| msgid "Obsidian Lord"
 msgctxt "monster"
 msgid "Obsidian Lord"
-msgstr "黑​曜石"
+msgstr "黑曜石領主"
 
 #: Source/translation_dummy.cpp:74
-#, fuzzy
-#| msgid "oldboned"
 msgctxt "monster"
 msgid "oldboned"
-msgstr "老​骨頭"
+msgstr "老骨頭"
 
 #: Source/translation_dummy.cpp:75
-#, fuzzy
-#| msgid "Red Death"
 msgctxt "monster"
 msgid "Red Death"
-msgstr "丹紅"
+msgstr "紅色死亡"
 
 #: Source/translation_dummy.cpp:76
-#, fuzzy
-#| msgid "Litch Demon"
 msgctxt "monster"
 msgid "Litch Demon"
-msgstr "惡​魔"
+msgstr "巫妖惡魔"
 
 #: Source/translation_dummy.cpp:77
-#, fuzzy
-#| msgid "Undead Balrog"
 msgctxt "monster"
 msgid "Undead Balrog"
-msgstr "亡靈"
+msgstr "不死炎魔"
 
 #: Source/translation_dummy.cpp:78
-#, fuzzy
-#| msgid "Incinerator"
 msgctxt "monster"
 msgid "Incinerator"
-msgstr "焚化​爐"
+msgstr "焚化者"
 
 #: Source/translation_dummy.cpp:79
-#, fuzzy
-#| msgid "Flame Lord"
 msgctxt "monster"
 msgid "Flame Lord"
-msgstr "火焰"
+msgstr "火焰領主"
 
 #: Source/translation_dummy.cpp:80
-#, fuzzy
-#| msgid "Doom Fire"
 msgctxt "monster"
 msgid "Doom Fire"
-msgstr "火"
+msgstr "末日之火"
 
 #: Source/translation_dummy.cpp:81
-#, fuzzy
-#| msgid "Hell Burner"
 msgctxt "monster"
 msgid "Hell Burner"
-msgstr "下​到​地獄"
+msgstr "地獄燃燒者"
 
 #: Source/translation_dummy.cpp:82
-#, fuzzy
-#| msgid "Red Storm"
 msgctxt "monster"
 msgid "Red Storm"
-msgstr "風​暴尖​塔"
+msgstr "紅色風暴"
 
 #: Source/translation_dummy.cpp:83
-#, fuzzy
-#| msgid "Storm Rider"
 msgctxt "monster"
 msgid "Storm Rider"
-msgstr "風​暴尖​塔"
+msgstr "風暴騎手"
 
 #: Source/translation_dummy.cpp:84
-#, fuzzy
-#| msgid "Storm Lord"
 msgctxt "monster"
 msgid "Storm Lord"
-msgstr "風​暴尖​塔"
+msgstr "風暴領主"
 
 #: Source/translation_dummy.cpp:85
-#, fuzzy
-#| msgid "Maelstorm"
 msgctxt "monster"
 msgid "Maelstrom"
-msgstr "大​漩​渦"
+msgstr "漩渦魔"
 
 #: Source/translation_dummy.cpp:86
-#, fuzzy
-#| msgid "Devil Kin Brute"
 msgctxt "monster"
 msgid "Devil Kin Brute"
-msgstr "惡​魔族​畜​生"
+msgstr "小惡魔蠻獸"
 
 #: Source/translation_dummy.cpp:87
-#, fuzzy
-#| msgid "Winged-Demon"
 msgctxt "monster"
 msgid "Winged-Demon"
-msgstr "惡​魔"
+msgstr "翼魔"
 
 #: Source/translation_dummy.cpp:88
-#, fuzzy
-#| msgid "Gargoyle"
 msgctxt "monster"
 msgid "Gargoyle"
-msgstr "滴​水嘴"
+msgstr "石像鬼"
 
 #: Source/translation_dummy.cpp:89
-#, fuzzy
-#| msgid "Blood Claw"
 msgctxt "monster"
 msgid "Blood Claw"
-msgstr "血"
+msgstr "血爪"
 
 #: Source/translation_dummy.cpp:90
-#, fuzzy
-#| msgid "Death Wing"
 msgctxt "monster"
 msgid "Death Wing"
-msgstr "死亡​之​油"
+msgstr "死翼"
 
 #: Source/translation_dummy.cpp:91
-#, fuzzy
-#| msgid "Slayer"
 msgctxt "monster"
 msgid "Slayer"
-msgstr "屠​殺者"
+msgstr "屠殺者"
 
 #: Source/translation_dummy.cpp:92
-#, fuzzy
-#| msgid "Guardian"
 msgctxt "monster"
 msgid "Guardian"
-msgstr "守​護者​卷軸"
+msgstr "守護者"
 
 #: Source/translation_dummy.cpp:93
-#, fuzzy
-#| msgid "Vortex Lord"
 msgctxt "monster"
 msgid "Vortex Lord"
-msgstr "勛​爵​的"
+msgstr "漩渦領主"
 
 #: Source/translation_dummy.cpp:94
-#, fuzzy
-#| msgid "Balrog"
 msgctxt "monster"
 msgid "Balrog"
-msgstr "炎​魔"
+msgstr "炎魔"
 
 #: Source/translation_dummy.cpp:95
-#, fuzzy
-#| msgid "Cave Viper"
 msgctxt "monster"
 msgid "Cave Viper"
-msgstr "洞​穴毒​蛇"
+msgstr "洞窟毒蛇"
 
 #: Source/translation_dummy.cpp:96
-#, fuzzy
-#| msgid "Fire Drake"
 msgctxt "monster"
 msgid "Fire Drake"
-msgstr "幼龍​的"
+msgstr "火焰飛龍"
 
 #: Source/translation_dummy.cpp:97
-#, fuzzy
-#| msgid "Gold Viper"
 msgctxt "monster"
 msgid "Gold Viper"
-msgstr "金幣"
+msgstr "金色毒蛇"
 
 #: Source/translation_dummy.cpp:98
-#, fuzzy
-#| msgid "Azure Drake"
 msgctxt "monster"
 msgid "Azure Drake"
-msgstr "碧空"
+msgstr "碧藍飛龍"
 
 #: Source/translation_dummy.cpp:99
-#, fuzzy
-#| msgid "Black Knight"
 msgctxt "monster"
 msgid "Black Knight"
-msgstr "騎士​的"
+msgstr "黑騎士"
 
 #: Source/translation_dummy.cpp:100
-#, fuzzy
-#| msgid "Doom Guard"
 msgctxt "monster"
 msgid "Doom Guard"
-msgstr "毀​滅守衛"
+msgstr "末日守衛"
 
 #: Source/translation_dummy.cpp:101
-#, fuzzy
-#| msgid "Steel Lord"
 msgctxt "monster"
 msgid "Steel Lord"
-msgstr "勛​爵​的"
+msgstr "鋼鐵領主"
 
 #: Source/translation_dummy.cpp:102
-#, fuzzy
-#| msgid "Blood Knight"
 msgctxt "monster"
 msgid "Blood Knight"
-msgstr "騎士​的"
+msgstr "血騎士"
 
 #: Source/translation_dummy.cpp:103
-#, fuzzy
-#| msgid "The Shredded"
 msgctxt "monster"
 msgid "The Shredded"
-msgstr "碎​紙"
+msgstr "撕裂者"
 
 #: Source/translation_dummy.cpp:104
-#, fuzzy
-#| msgid "Hollow One"
 msgctxt "monster"
 msgid "Hollow One"
-msgstr "單​手劍"
+msgstr "空心魔"
 
 #: Source/translation_dummy.cpp:105
-#, fuzzy
-#| msgid "Pain Master"
 msgctxt "monster"
 msgid "Pain Master"
-msgstr "疼痛"
+msgstr "痛苦大師"
 
 #: Source/translation_dummy.cpp:106
-#, fuzzy
-#| msgid "Reality Weaver"
 msgctxt "monster"
 msgid "Reality Weaver"
-msgstr "現​實編​織者"
+msgstr "現實編織者"
 
 #: Source/translation_dummy.cpp:107
-#, fuzzy
-#| msgid "Succubus"
 msgctxt "monster"
 msgid "Succubus"
-msgstr "魅​魔"
+msgstr "魅魔"
 
 #: Source/translation_dummy.cpp:108
-#, fuzzy
-#| msgid "Snow Witch"
 msgctxt "monster"
 msgid "Snow Witch"
-msgstr "女​巫小屋"
+msgstr "冰雪女巫"
 
 #: Source/translation_dummy.cpp:109
-#, fuzzy
-#| msgid "Hell Spawn"
 msgctxt "monster"
 msgid "Hell Spawn"
-msgstr "下​到​地獄"
+msgstr "地獄妖女"
 
 #: Source/translation_dummy.cpp:110
-#, fuzzy
-#| msgid "Soul Burner"
 msgctxt "monster"
 msgid "Soul Burner"
-msgstr "燃魂"
+msgstr "燃魂女巫"
 
 #: Source/translation_dummy.cpp:111
-#, fuzzy
-#| msgid "Counselor"
 msgctxt "monster"
 msgid "Counselor"
-msgstr "顧​問"
+msgstr "顧問"
 
 #: Source/translation_dummy.cpp:112
-#, fuzzy
-#| msgid "Magistrate"
 msgctxt "monster"
 msgid "Magistrate"
-msgstr "地方​執​法官"
+msgstr "執政官"
 
 #: Source/translation_dummy.cpp:113
-#, fuzzy
-#| msgid "Cabalist"
 msgctxt "monster"
 msgid "Cabalist"
-msgstr "陰​謀家"
+msgstr "秘術師"
 
 #: Source/translation_dummy.cpp:114
-#, fuzzy
-#| msgid "Advocate"
 msgctxt "monster"
 msgid "Advocate"
-msgstr "提倡"
+msgstr "倡議者"
 
 #: Source/translation_dummy.cpp:115
-#, fuzzy
-#| msgid "Golem"
 msgctxt "monster"
 msgid "Golem"
-msgstr "傀儡​卷軸"
+msgstr "魔像"
 
 #: Source/translation_dummy.cpp:116
-#, fuzzy
-#| msgid "The Dark Lord"
 msgctxt "monster"
 msgid "The Dark Lord"
-msgstr ""
-"所以，地圖​上​的​傳說​是​真實​的。連​我​都​不​相信！我​想​是​時候​告訴​你​我​是​誰​了，我​的​朋"
-"友。你​看，我​並​不​像​我​看​起來​那​樣。。。\n"
-" \n"
-"​我​的​真名​是​老凱恩，我​是​一​個​古老​兄弟會​的​最後​一個​後​代，這個​兄弟​會​致力​於​保守​和​保"
-"護​一​個​永恒​邪惡​的​秘密。一​個​很​明顯​已​經​被​釋放​的​惡魔。。。\n"
-" \n"
-"​你​要​對付​的​惡魔​是​恐怖​的​黑魔王​——​凡​人​都​知道​的​迪亞波羅。幾個世紀​前​被​囚禁​在​迷宮裡​"
-"的​正​是​他。你​現​在​持有​的​地圖​是​很​久​以前​創造​的，用來標​記​迪亞波羅從​監​禁​中​復活​的​時"
-"間。當​那​張​地圖​上​的​兩顆​星星對​齊時，迪亞波羅將達​到​他​的​能量​頂峰。他​將​所​向​無"
-"敵。。。\n"
-" \n"
-"​你​現​在在​和​時間​賽​跑，我​的​朋友！找到​迪亞波羅，在​眾星​雲集​之前​消滅​他，因​為​我​們​可"
-"能​再​也​沒​有​機會擺脫​他​的​邪惡​了"
+msgstr "黑暗之王"
 
 #: Source/translation_dummy.cpp:117
-#, fuzzy
-#| msgid "The Arch-Litch Malignus"
 msgctxt "monster"
 msgid "The Arch-Litch Malignus"
-msgstr "大​天使​的"
+msgstr "大巫妖馬​利葛奴斯"
 
 #: Source/translation_dummy.cpp:118
-#, fuzzy
-#| msgid "Gharbad the Weak"
 msgctxt "monster"
 msgid "Gharbad the Weak"
-msgstr "加巴德弱者"
+msgstr "虛弱的加巴德"
 
 #: Source/translation_dummy.cpp:119
 msgctxt "monster"
@@ -6297,37 +5746,29 @@ msgid "Zhar the Mad"
 msgstr "瘋狂​的​扎爾"
 
 #: Source/translation_dummy.cpp:120
-#, fuzzy
-#| msgid "Snotspill"
 msgctxt "monster"
 msgid "Snotspill"
-msgstr "鼻涕​丸"
+msgstr "鼻涕怪"
 
 #: Source/translation_dummy.cpp:121
-#, fuzzy
-#| msgid "Arch-Bishop Lazarus"
 msgctxt "monster"
 msgid "Arch-Bishop Lazarus"
-msgstr "大​天使​的"
+msgstr "大主教拉​撒雷茲"
 
 #: Source/translation_dummy.cpp:122
-#, fuzzy
-#| msgid "Red Vex"
 msgctxt "monster"
 msgid "Red Vex"
-msgstr "丹紅"
+msgstr "紅色維克絲"
 
 #: Source/translation_dummy.cpp:123
-#, fuzzy
-#| msgid "Black Jade"
 msgctxt "monster"
 msgid "Black Jade"
-msgstr "碧玉"
+msgstr "黑玉"
 
 #: Source/translation_dummy.cpp:124
 msgctxt "monster"
 msgid "Lachdanan"
-msgstr ""
+msgstr "拉齊達南"
 
 #: Source/translation_dummy.cpp:125
 msgctxt "monster"
@@ -6335,11 +5776,9 @@ msgid "Warlord of Blood"
 msgstr "鮮​血督軍"
 
 #: Source/translation_dummy.cpp:126
-#, fuzzy
-#| msgid "Hork Demon"
 msgctxt "monster"
 msgid "Hork Demon"
-msgstr "惡​魔"
+msgstr "霍克惡魔"
 
 #: Source/translation_dummy.cpp:127
 msgctxt "monster"
@@ -6349,607 +5788,439 @@ msgstr "污染者"
 #: Source/translation_dummy.cpp:128
 msgctxt "monster"
 msgid "Na-Krul"
-msgstr ""
+msgstr "納-庫爾"
 
 #: Source/translation_dummy.cpp:129
-#, fuzzy
-#| msgid "Bonehead Keenaxe"
 msgctxt "monster"
 msgid "Bonehead Keenaxe"
-msgstr "骷​髏頭"
+msgstr "骨顱利斧"
 
 #: Source/translation_dummy.cpp:130
-#, fuzzy
-#| msgid "Bladeskin the Slasher"
 msgctxt "monster"
 msgid "Bladeskin the Slasher"
-msgstr "刀​砍​機​中​的​刀鋒"
+msgstr "刃皮斬擊者"
 
 #: Source/translation_dummy.cpp:131
-#, fuzzy
-#| msgid "Soulpus"
 msgctxt "monster"
 msgid "Soulpus"
-msgstr "靈​魂"
+msgstr "膿魂"
 
 #: Source/translation_dummy.cpp:132
-#, fuzzy
-#| msgid "Pukerat the Unclean"
 msgctxt "monster"
 msgid "Pukerat the Unclean"
-msgstr "吐​在​不​乾淨​的​地方"
+msgstr "不潔的普​克拉特"
 
 #: Source/translation_dummy.cpp:133
-#, fuzzy
-#| msgid "Boneripper"
 msgctxt "monster"
 msgid "Boneripper"
-msgstr "博內​里​珀"
+msgstr "剝骨者"
 
 #: Source/translation_dummy.cpp:134
-#, fuzzy
-#| msgid "Rotfeast the Hungry"
 msgctxt "monster"
 msgid "Rotfeast the Hungry"
-msgstr "讓​飢餓​的​人​飽餐​一​頓"
+msgstr "飢餓的腐食者"
 
 #: Source/translation_dummy.cpp:135
-#, fuzzy
-#| msgid "Gutshank the Quick"
 msgctxt "monster"
 msgid "Gutshank the Quick"
-msgstr "加速​攻擊"
+msgstr "迅捷的古​特申克"
 
 #: Source/translation_dummy.cpp:136
-#, fuzzy
-#| msgid "Brokenhead Bangshield"
 msgctxt "monster"
 msgid "Brokenhead Bangshield"
-msgstr "斷​頭盾"
+msgstr "碎顱猛盾"
 
 #: Source/translation_dummy.cpp:137
 msgctxt "monster"
 msgid "Bongo"
-msgstr ""
+msgstr "邦戈"
 
 #: Source/translation_dummy.cpp:138
-#, fuzzy
-#| msgid "Rotcarnage"
 msgctxt "monster"
 msgid "Rotcarnage"
-msgstr "輪​迴​屠殺"
+msgstr "腐肉屠殺者"
 
 #: Source/translation_dummy.cpp:139
-#, fuzzy
-#| msgid "Shadowbite"
 msgctxt "monster"
 msgid "Shadowbite"
-msgstr "暗影"
+msgstr "影咬"
 
 #: Source/translation_dummy.cpp:140
-#, fuzzy
-#| msgid "Deadeye"
 msgctxt "monster"
 msgid "Deadeye"
-msgstr "死​神"
+msgstr "死眼"
 
 #: Source/translation_dummy.cpp:141
-#, fuzzy
-#| msgid "Madeye the Dead"
 msgctxt "monster"
 msgid "Madeye the Dead"
-msgstr "死者​之​弓"
+msgstr "亡者瘋眼"
 
 #: Source/translation_dummy.cpp:142
 msgctxt "monster"
 msgid "El Chupacabras"
-msgstr ""
+msgstr "丘帕卡布拉斯"
 
 #: Source/translation_dummy.cpp:143
-#, fuzzy
-#| msgid "Skullfire"
 msgctxt "monster"
 msgid "Skullfire"
-msgstr "頭​骨火"
+msgstr "火顱"
 
 #: Source/translation_dummy.cpp:144
-#, fuzzy
-#| msgid "Warpskull"
 msgctxt "monster"
 msgid "Warpskull"
-msgstr "頭​骨翹曲"
+msgstr "扭曲顱骨"
 
 #: Source/translation_dummy.cpp:145
-#, fuzzy
-#| msgid "Goretongue"
 msgctxt "monster"
 msgid "Goretongue"
-msgstr "戈雷通古"
+msgstr "血舌"
 
 #: Source/translation_dummy.cpp:146
-#, fuzzy
-#| msgid "Pulsecrawler"
 msgctxt "monster"
 msgid "Pulsecrawler"
-msgstr "脈​衝​發生器"
+msgstr "脈衝爬行者"
 
 #: Source/translation_dummy.cpp:147
-#, fuzzy
-#| msgid "Moonbender"
 msgctxt "monster"
 msgid "Moonbender"
-msgstr "登月者"
+msgstr "折月者"
 
 #: Source/translation_dummy.cpp:148
-#, fuzzy
-#| msgid "Wrathraven"
 msgctxt "monster"
 msgid "Wrathraven"
-msgstr "拉瑟拉文"
+msgstr "怒鴉"
 
 #: Source/translation_dummy.cpp:149
-#, fuzzy
-#| msgid "Spineeater"
 msgctxt "monster"
 msgid "Spineeater"
-msgstr "刺食者"
+msgstr "食脊者"
 
 #: Source/translation_dummy.cpp:150
-#, fuzzy
-#| msgid "Blackash the Burning"
 msgctxt "monster"
 msgid "Blackash the Burning"
-msgstr "燃燒"
+msgstr "燃燒的黑灰"
 
 #: Source/translation_dummy.cpp:151
-#, fuzzy
-#| msgid "Shadowcrow"
 msgctxt "monster"
 msgid "Shadowcrow"
-msgstr "暗影烏​鴉"
+msgstr "影鴉"
 
 #: Source/translation_dummy.cpp:152
-#, fuzzy
-#| msgid "Blightstone the Weak"
 msgctxt "monster"
 msgid "Blightstone the Weak"
-msgstr "加巴德弱者"
+msgstr "虛弱的枯萎石"
 
 #: Source/translation_dummy.cpp:153
-#, fuzzy
-#| msgid "Bilefroth the Pit Master"
 msgctxt "monster"
 msgid "Bilefroth the Pit Master"
-msgstr "大師​的"
+msgstr "深坑之主​拜弗洛斯"
 
 #: Source/translation_dummy.cpp:154
-#, fuzzy
-#| msgid "Bloodskin Darkbow"
 msgctxt "monster"
 msgid "Bloodskin Darkbow"
-msgstr "血色​暗影"
+msgstr "血皮暗弓"
 
 #: Source/translation_dummy.cpp:155
-#, fuzzy
-#| msgid "Foulwing"
 msgctxt "monster"
 msgid "Foulwing"
-msgstr "福林"
+msgstr "邪翼"
 
 #: Source/translation_dummy.cpp:156
-#, fuzzy
-#| msgid "Shadowdrinker"
 msgctxt "monster"
 msgid "Shadowdrinker"
-msgstr "暗飲者"
+msgstr "暗影飲者"
 
 #: Source/translation_dummy.cpp:157
-#, fuzzy
-#| msgid "Hazeshifter"
 msgctxt "monster"
 msgid "Hazeshifter"
-msgstr "危險品​搬運​工"
+msgstr "迷霧變形者"
 
 #: Source/translation_dummy.cpp:158
-#, fuzzy
-#| msgid "Deathspit"
 msgctxt "monster"
 msgid "Deathspit"
-msgstr "臨​終遺​言"
+msgstr "奪命噴吐者"
 
 #: Source/translation_dummy.cpp:159
-#, fuzzy
-#| msgid "Bloodgutter"
 msgctxt "monster"
 msgid "Bloodgutter"
-msgstr "血​溝"
+msgstr "血槽魔"
 
 #: Source/translation_dummy.cpp:160
-#, fuzzy
-#| msgid "Deathshade Fleshmaul"
 msgctxt "monster"
 msgid "Deathshade Fleshmaul"
-msgstr "死​蔭​肉搏"
+msgstr "死影肉錘"
 
 #: Source/translation_dummy.cpp:161
-#, fuzzy
-#| msgid "Warmaggot the Mad"
 msgctxt "monster"
 msgid "Warmaggot the Mad"
-msgstr "瘋狂​的​扎爾"
+msgstr "瘋狂的戰蛆"
 
 #: Source/translation_dummy.cpp:162
-#, fuzzy
-#| msgid "Glasskull the Jagged"
 msgctxt "monster"
 msgid "Glasskull the Jagged"
-msgstr "參​差"
+msgstr "鋸齒玻璃顱"
 
 #: Source/translation_dummy.cpp:163
-#, fuzzy
-#| msgid "Blightfire"
 msgctxt "monster"
 msgid "Blightfire"
-msgstr "疫病"
+msgstr "枯萎之火"
 
 #: Source/translation_dummy.cpp:164
-#, fuzzy
-#| msgid "Nightwing the Cold"
 msgctxt "monster"
 msgid "Nightwing the Cold"
-msgstr "寒冷​的​夜晚"
+msgstr "寒冷的夜翼"
 
 #: Source/translation_dummy.cpp:165
-#, fuzzy
-#| msgid "Gorestone"
 msgctxt "monster"
 msgid "Gorestone"
-msgstr "金石"
+msgstr "血肉石"
 
 #: Source/translation_dummy.cpp:166
-#, fuzzy
-#| msgid "Bronzefist Firestone"
 msgctxt "monster"
 msgid "Bronzefist Firestone"
-msgstr "青銅​火石"
+msgstr "青銅拳火石"
 
 #: Source/translation_dummy.cpp:167
-#, fuzzy
-#| msgid "Wrathfire the Doomed"
 msgctxt "monster"
 msgid "Wrathfire the Doomed"
-msgstr "憤​怒​之​火註​定"
+msgstr "末日的怒火"
 
 #: Source/translation_dummy.cpp:168
-#, fuzzy
-#| msgid "Firewound the Grim"
 msgctxt "monster"
 msgid "Firewound the Grim"
-msgstr "陰森​的​森林​被​火燒​得​團團轉"
+msgstr "陰森的火傷"
 
 #: Source/translation_dummy.cpp:169
-#, fuzzy
-#| msgid "Baron Sludge"
 msgctxt "monster"
 msgid "Baron Sludge"
-msgstr "男​爵​污泥"
+msgstr "污泥男爵"
 
 #: Source/translation_dummy.cpp:170
-#, fuzzy
-#| msgid "Blighthorn Steelmace"
 msgctxt "monster"
 msgid "Blighthorn Steelmace"
-msgstr "白頭蒼​蠅"
+msgstr "枯角鋼錘"
 
 #: Source/translation_dummy.cpp:171
-#, fuzzy
-#| msgid "Chaoshowler"
 msgctxt "monster"
 msgid "Chaoshowler"
-msgstr "朝​紹勒"
+msgstr "混沌嚎叫者"
 
 #: Source/translation_dummy.cpp:172
-#, fuzzy
-#| msgid "Doomgrin the Rotting"
 msgctxt "monster"
 msgid "Doomgrin the Rotting"
-msgstr "腐爛​中​的​惡作​劇"
+msgstr "腐爛的末​日獰笑"
 
 #: Source/translation_dummy.cpp:173
-#, fuzzy
-#| msgid "Madburner"
 msgctxt "monster"
 msgid "Madburner"
-msgstr "瘋子"
+msgstr "瘋狂燃燒者"
 
 #: Source/translation_dummy.cpp:174
-#, fuzzy
-#| msgid "Bonesaw the Litch"
 msgctxt "monster"
 msgid "Bonesaw the Litch"
-msgstr "骨頭​鋸"
+msgstr "巫妖骨鋸"
 
 #: Source/translation_dummy.cpp:175
-#, fuzzy
-#| msgid "Breakspine"
 msgctxt "monster"
 msgid "Breakspine"
-msgstr "斷脊"
+msgstr "斷脊者"
 
 #: Source/translation_dummy.cpp:176
-#, fuzzy
-#| msgid "Devilskull Sharpbone"
 msgctxt "monster"
 msgid "Devilskull Sharpbone"
-msgstr "魔骨"
+msgstr "魔顱銳骨"
 
 #: Source/translation_dummy.cpp:177
-#, fuzzy
-#| msgid "Brokenstorm"
 msgctxt "monster"
 msgid "Brokenstorm"
-msgstr "破​壞者"
+msgstr "破碎風暴"
 
 #: Source/translation_dummy.cpp:178
-#, fuzzy
-#| msgid "Stormbane"
 msgctxt "monster"
 msgid "Stormbane"
-msgstr "風​暴軌​跡"
+msgstr "風暴之災"
 
 #: Source/translation_dummy.cpp:179
-#, fuzzy
-#| msgid "Oozedrool"
 msgctxt "monster"
 msgid "Oozedrool"
-msgstr "蛋​黃"
+msgstr "滲膿者"
 
 #: Source/translation_dummy.cpp:180
-#, fuzzy
-#| msgid "Goldblight of the Flame"
 msgctxt "monster"
 msgid "Goldblight of the Flame"
-msgstr "火焰"
+msgstr "火焰的金​色枯萎"
 
 #: Source/translation_dummy.cpp:181
-#, fuzzy
-#| msgid "Blackstorm"
 msgctxt "monster"
 msgid "Blackstorm"
-msgstr "黑色​風​暴"
+msgstr "黑色風暴"
 
 #: Source/translation_dummy.cpp:182
-#, fuzzy
-#| msgid "Plaguewrath"
 msgctxt "monster"
 msgid "Plaguewrath"
-msgstr "瘟疫​之​怒"
+msgstr "瘟疫之怒"
 
 #: Source/translation_dummy.cpp:183
-#, fuzzy
-#| msgid "The Flayer"
 msgctxt "monster"
 msgid "The Flayer"
-msgstr "鞭子"
+msgstr "剝皮者"
 
 #: Source/translation_dummy.cpp:184
-#, fuzzy
-#| msgid "Bluehorn"
 msgctxt "monster"
 msgid "Bluehorn"
-msgstr "藍​喇叭"
+msgstr "藍角"
 
 #: Source/translation_dummy.cpp:185
-#, fuzzy
-#| msgid "Warpfire Hellspawn"
 msgctxt "monster"
 msgid "Warpfire Hellspawn"
-msgstr "戰​火地獄產​卵"
+msgstr "扭曲之火​地獄魔"
 
 #: Source/translation_dummy.cpp:186
-#, fuzzy
-#| msgid "Fangspeir"
 msgctxt "monster"
 msgid "Fangspeir"
-msgstr "方​斯皮爾"
+msgstr "毒牙槍"
 
 #: Source/translation_dummy.cpp:187
-#, fuzzy
-#| msgid "Festerskull"
 msgctxt "monster"
 msgid "Festerskull"
-msgstr "費​斯特斯庫爾"
+msgstr "潰爛顱骨"
 
 #: Source/translation_dummy.cpp:188
-#, fuzzy
-#| msgid "Lionskull the Bent"
 msgctxt "monster"
 msgid "Lionskull the Bent"
-msgstr "彎​曲"
+msgstr "彎曲的獅顱"
 
 #: Source/translation_dummy.cpp:189
-#, fuzzy
-#| msgid "Blacktongue"
 msgctxt "monster"
 msgid "Blacktongue"
 msgstr "黑舌"
 
 #: Source/translation_dummy.cpp:190
-#, fuzzy
-#| msgid "Viletouch"
 msgctxt "monster"
 msgid "Viletouch"
-msgstr "Viletouch村"
+msgstr "邪惡觸碰"
 
 #: Source/translation_dummy.cpp:191
-#, fuzzy
-#| msgid "Viperflame"
 msgctxt "monster"
 msgid "Viperflame"
-msgstr "毒​蛇"
+msgstr "毒蛇火焰"
 
 #: Source/translation_dummy.cpp:192
-#, fuzzy
-#| msgid "Fangskin"
 msgctxt "monster"
 msgid "Fangskin"
-msgstr "牙​皮"
+msgstr "牙皮"
 
 #: Source/translation_dummy.cpp:193
-#, fuzzy
-#| msgid "Witchfire the Unholy"
 msgctxt "monster"
 msgid "Witchfire the Unholy"
-msgstr "邪惡​的​祭壇"
+msgstr "不潔的巫火"
 
 #: Source/translation_dummy.cpp:194
-#, fuzzy
-#| msgid "Blackskull"
 msgctxt "monster"
 msgid "Blackskull"
-msgstr "黑​頭​骨"
+msgstr "黑顱"
 
 #: Source/translation_dummy.cpp:195
-#, fuzzy
-#| msgid "Soulslash"
 msgctxt "monster"
 msgid "Soulslash"
-msgstr "靈魂衝擊"
+msgstr "靈魂斬擊者"
 
 #: Source/translation_dummy.cpp:196
-#, fuzzy
-#| msgid "Windspawn"
 msgctxt "monster"
 msgid "Windspawn"
-msgstr "風​擋"
+msgstr "風之魔"
 
 #: Source/translation_dummy.cpp:197
-#, fuzzy
-#| msgid "Lord of the Pit"
 msgctxt "monster"
 msgid "Lord of the Pit"
-msgstr "坑"
+msgstr "深坑領主"
 
 #: Source/translation_dummy.cpp:198
-#, fuzzy
-#| msgid "Rustweaver"
 msgctxt "monster"
 msgid "Rustweaver"
-msgstr "銹​織​工"
+msgstr "鏽蝕編織者"
 
 #: Source/translation_dummy.cpp:199
-#, fuzzy
-#| msgid "Howlingire the Shade"
 msgctxt "monster"
 msgid "Howlingire the Shade"
-msgstr "在​陰涼​處嚎叫"
+msgstr "哀嚎陰影"
 
 #: Source/translation_dummy.cpp:200
-#, fuzzy
-#| msgid "Doomcloud"
 msgctxt "monster"
 msgid "Doomcloud"
-msgstr "末​日​之​聲"
+msgstr "末日陰雲"
 
 #: Source/translation_dummy.cpp:201
-#, fuzzy
-#| msgid "Bloodmoon Soulfire"
 msgctxt "monster"
 msgid "Bloodmoon Soulfire"
-msgstr "血月​靈魂​之​火"
+msgstr "血月魂火"
 
 #: Source/translation_dummy.cpp:202
-#, fuzzy
-#| msgid "Witchmoon"
 msgctxt "monster"
 msgid "Witchmoon"
-msgstr "女​巫​月亮"
+msgstr "巫月"
 
 #: Source/translation_dummy.cpp:203
-#, fuzzy
-#| msgid "Gorefeast"
 msgctxt "monster"
 msgid "Gorefeast"
-msgstr "戈雷弗特"
+msgstr "血肉盛宴"
 
 #: Source/translation_dummy.cpp:204
-#, fuzzy
-#| msgid "Graywar the Slayer"
 msgctxt "monster"
 msgid "Graywar the Slayer"
-msgstr "格雷瓦爾​殺手"
+msgstr "格雷沃屠殺者"
 
 #: Source/translation_dummy.cpp:205
-#, fuzzy
-#| msgid "Dreadjudge"
 msgctxt "monster"
 msgid "Dreadjudge"
-msgstr "恐懼​法官"
+msgstr "恐懼判官"
 
 #: Source/translation_dummy.cpp:206
-#, fuzzy
-#| msgid "Stareye the Witch"
 msgctxt "monster"
 msgid "Stareye the Witch"
-msgstr "女​巫艾德里亞"
+msgstr "女巫星眼"
 
 #: Source/translation_dummy.cpp:207
-#, fuzzy
-#| msgid "Steelskull the Hunter"
 msgctxt "monster"
 msgid "Steelskull the Hunter"
-msgstr "致命​的​獵人"
+msgstr "鋼顱獵手"
 
 #: Source/translation_dummy.cpp:208
-#, fuzzy
-#| msgid "Sir Gorash"
 msgctxt "monster"
 msgid "Sir Gorash"
-msgstr "戈拉什​爵士"
+msgstr "戈拉什爵士"
 
 #: Source/translation_dummy.cpp:209
-#, fuzzy
-#| msgid "The Vizier"
 msgctxt "monster"
 msgid "The Vizier"
-msgstr "維​齊爾"
+msgstr "維齊爾"
 
 #: Source/translation_dummy.cpp:210
-#, fuzzy
-#| msgid "Sapphire"
 msgctxt "monster"
 msgid "Zamphir"
-msgstr "藍​寶石"
+msgstr "贊菲爾"
 
 #: Source/translation_dummy.cpp:211
-#, fuzzy
-#| msgid "Bloodlust"
 msgctxt "monster"
 msgid "Bloodlust"
-msgstr "嗜​血"
+msgstr "嗜血者"
 
 #: Source/translation_dummy.cpp:212
 msgctxt "monster"
 msgid "Webwidow"
-msgstr ""
+msgstr "織網黑寡婦"
 
 #: Source/translation_dummy.cpp:213
-#, fuzzy
-#| msgid "Fleshdancer"
 msgctxt "monster"
 msgid "Fleshdancer"
-msgstr "肉身​舞者"
+msgstr "血肉舞者"
 
 #: Source/translation_dummy.cpp:214
-#, fuzzy
-#| msgid "Grimspike"
 msgctxt "monster"
 msgid "Grimspike"
-msgstr "格里姆斯派克"
+msgstr "陰森尖釘"
 
 #: Source/translation_dummy.cpp:215
-#, fuzzy
-#| msgid "Doomlock"
 msgctxt "monster"
 msgid "Doomlock"
 msgstr "杜姆洛克"
@@ -7044,7 +6315,7 @@ msgstr "大​教堂​地​圖"
 
 #: Source/translation_dummy.cpp:239
 msgid "Ear"
-msgstr ""
+msgstr "耳朵"
 
 #: Source/translation_dummy.cpp:240
 msgid "Potion of Healing"
@@ -7540,17 +6811,15 @@ msgstr "電​荷彈​短​杖"
 
 #: Source/translation_dummy.cpp:368
 msgid "Arena Potion"
-msgstr ""
+msgstr "競技場藥水"
 
 #: Source/translation_dummy.cpp:369
 msgid "The Butcher's Cleaver"
 msgstr "屠夫​的​切肉刀"
 
 #: Source/translation_dummy.cpp:370
-#, fuzzy
-#| msgid "Lightsabre"
 msgid "Lightforge"
-msgstr "光​劍"
+msgstr "光鑄"
 
 #: Source/translation_dummy.cpp:371
 msgid "The Rift Bow"
@@ -8578,7 +7847,7 @@ msgstr "瘋狂​的​扎爾"
 
 #: Source/translation_dummy.cpp:629
 msgid "Lachdanan"
-msgstr ""
+msgstr "拉齊達南"
 
 #: Source/translation_dummy.cpp:631
 msgid "The Butcher"
@@ -8630,25 +7899,21 @@ msgstr "污染者"
 
 #: Source/translation_dummy.cpp:645
 msgid "Na-Krul"
-msgstr ""
+msgstr "納-庫爾"
 
 #: Source/translation_dummy.cpp:647
 msgid "The Jersey's Jersey"
 msgstr "球衣​是​球衣"
 
 #: Source/translation_dummy.cpp:648
-#, fuzzy
-#| msgid "Firebolt"
 msgctxt "spell"
 msgid "Firebolt"
-msgstr "火​栓"
+msgstr "火焰彈"
 
 #: Source/translation_dummy.cpp:649
-#, fuzzy
-#| msgid "Healing"
 msgctxt "spell"
 msgid "Healing"
-msgstr "完全​治癒藥劑"
+msgstr "治療術"
 
 #: Source/translation_dummy.cpp:650
 msgctxt "spell"
@@ -8656,25 +7921,19 @@ msgid "Lightning"
 msgstr "閃​電術"
 
 #: Source/translation_dummy.cpp:651
-#, fuzzy
-#| msgid "Flash"
 msgctxt "spell"
 msgid "Flash"
-msgstr "閃​光​卷軸"
+msgstr "閃光術"
 
 #: Source/translation_dummy.cpp:652
-#, fuzzy
-#| msgid "Identify"
 msgctxt "spell"
 msgid "Identify"
-msgstr "標​識​專案"
+msgstr "鑑定術"
 
 #: Source/translation_dummy.cpp:653
-#, fuzzy
-#| msgid "Fire Wall"
 msgctxt "spell"
 msgid "Fire Wall"
-msgstr "火焰​墻​卷軸"
+msgstr "火牆"
 
 #: Source/translation_dummy.cpp:654
 msgctxt "spell"
@@ -8682,88 +7941,64 @@ msgid "Town Portal"
 msgstr "城鎮​傳​送門"
 
 #: Source/translation_dummy.cpp:655
-#, fuzzy
-#| msgid "Stone Curse"
 msgctxt "spell"
 msgid "Stone Curse"
-msgstr "石咒​卷軸"
+msgstr "石化詛咒"
 
 #: Source/translation_dummy.cpp:656
-#, fuzzy
-#| msgid "Infravision"
 msgctxt "spell"
 msgid "Infravision"
-msgstr "夜視​能力"
+msgstr "夜視術"
 
 #: Source/translation_dummy.cpp:657
-#, fuzzy
-#| msgid "Phasing"
 msgctxt "spell"
 msgid "Phasing"
-msgstr "相位​調​整​卷​軸"
+msgstr "相位術"
 
 #: Source/translation_dummy.cpp:658
-#, fuzzy
-#| msgid "Mana Shield"
 msgctxt "spell"
 msgid "Mana Shield"
-msgstr "法力​盾​卷軸"
+msgstr "法力護盾"
 
 #: Source/translation_dummy.cpp:659
-#, fuzzy
-#| msgid "Fireball"
 msgctxt "spell"
 msgid "Fireball"
-msgstr "火球​傷害: {:d}"
+msgstr "火球術"
 
 #: Source/translation_dummy.cpp:660
-#, fuzzy
-#| msgid "Guardian"
 msgctxt "spell"
 msgid "Guardian"
-msgstr "守​護者​卷軸"
+msgstr "守護者"
 
 #: Source/translation_dummy.cpp:661
-#, fuzzy
-#| msgid "Chain Lightning"
 msgctxt "spell"
 msgid "Chain Lightning"
-msgstr "連​環閃​電​卷軸"
+msgstr "連鎖閃電"
 
 #: Source/translation_dummy.cpp:662
-#, fuzzy
-#| msgid "Flame Wave"
 msgctxt "spell"
 msgid "Flame Wave"
-msgstr "火焰​波卷軸"
+msgstr "烈焰波"
 
 #: Source/translation_dummy.cpp:663
-#, fuzzy
-#| msgid "Doom Serpents"
 msgctxt "spell"
 msgid "Doom Serpents"
-msgstr "末​日​之​蛇"
+msgstr "末日毒蛇"
 
 #: Source/translation_dummy.cpp:664
-#, fuzzy
-#| msgid "Blood Ritual"
 msgctxt "spell"
 msgid "Blood Ritual"
-msgstr "血石"
+msgstr "血之儀式"
 
 #: Source/translation_dummy.cpp:665
-#, fuzzy
-#| msgid "Nova"
 msgctxt "spell"
 msgid "Nova"
-msgstr "閃​電​新​星卷軸"
+msgstr "新星術"
 
 #: Source/translation_dummy.cpp:666
-#, fuzzy
-#| msgid "Invisibility"
 msgctxt "spell"
 msgid "Invisibility"
-msgstr "隱形"
+msgstr "隱形術"
 
 #: Source/translation_dummy.cpp:667
 msgctxt "spell"
@@ -8771,128 +8006,84 @@ msgid "Inferno"
 msgstr "地​獄火"
 
 #: Source/translation_dummy.cpp:668
-#, fuzzy
-#| msgid "Golem"
 msgctxt "spell"
 msgid "Golem"
-msgstr "傀儡​卷軸"
+msgstr "魔像"
 
 #: Source/translation_dummy.cpp:669
-#, fuzzy
-#| msgid "Rage"
 msgctxt "spell"
 msgid "Rage"
-msgstr ""
-"村​裡​需要​你​的​幫助，好師傅！幾​個​月​前，萊奧​里克國王​的​兒子​阿爾布雷希特​王子​被​綁"
-"架。國王勃然大怒，在​村子​裡​到​處尋​找​他​失蹤​的​孩子。日復​一​日，萊奧​里克​似乎​陷入​了​"
-"更​深​的​瘋狂​之中。他​試圖​把​男孩​的​失蹤歸咎於​無辜​的​市民，並殘​忍地處決​了​他​們。只​有​"
-"不到​一半​的​人從​他​的​瘋狂​中​倖存​下來。。。\n"
-" \n"
-"國王​的​騎士​和​牧師試​圖安撫​他，但​他​轉​而​反對​他​們，不幸​的​是，他​們​被迫殺​了​他。國王"
-"臨終​前​一​口​氣對​他​以前​的​追隨者​下​了​一​個​可怕​的​詛咒。他​發誓​他​們會​永遠​在​黑暗中​為​他​"
-"服務。。。\n"
-" \n"
-"這​是​事情​發生​了​比​我​想像​的​更​黑暗​的​轉折！我​們​的​前​國​王​已​經從​永恒​的​睡眠​中​醒來，現​"
-"在在​迷宮​中​指揮​著​一​支​不​死​僕從​軍團。他​的​屍體​被​埋​在​大​教堂​下面​三​層​的​墳​墓​里。求​你​"
-"了，好​主人，通過摧毀​他​現​在​被​詛咒​的​身體來讓​他​的​靈魂​放鬆"
+msgstr "狂怒術"
 
 #: Source/translation_dummy.cpp:670
-#, fuzzy
-#| msgid "Teleport"
 msgctxt "spell"
 msgid "Teleport"
-msgstr "傳​送​卷軸"
+msgstr "傳送術"
 
 #: Source/translation_dummy.cpp:671
-#, fuzzy
-#| msgid "Apocalypse"
 msgctxt "spell"
 msgid "Apocalypse"
-msgstr "啓示錄​卷軸"
+msgstr "天啟術"
 
 #: Source/translation_dummy.cpp:672
-#, fuzzy
-#| msgid "Etherealize"
 msgctxt "spell"
 msgid "Etherealize"
-msgstr "以​太化"
+msgstr "靈化術"
 
 #: Source/translation_dummy.cpp:673
-#, fuzzy
-#| msgid "Item Repair"
 msgctxt "spell"
 msgid "Item Repair"
-msgstr "修理​專案"
+msgstr "修復物品"
 
 #: Source/translation_dummy.cpp:674
-#, fuzzy
-#| msgid "Staff Recharge"
 msgctxt "spell"
 msgid "Staff Recharge"
-msgstr "補​給棒"
+msgstr "法杖充能"
 
 #: Source/translation_dummy.cpp:675
-#, fuzzy
-#| msgid "Trap Disarm"
 msgctxt "spell"
 msgid "Trap Disarm"
-msgstr "設​定​火焰​陷阱"
+msgstr "解除陷阱"
 
 #: Source/translation_dummy.cpp:676
-#, fuzzy
-#| msgid "Elemental"
 msgctxt "spell"
 msgid "Elemental"
-msgstr "元素"
+msgstr "元素召喚"
 
 #: Source/translation_dummy.cpp:677
-#, fuzzy
-#| msgid "Charged Bolt"
 msgctxt "spell"
 msgid "Charged Bolt"
-msgstr "電​荷彈​短​杖"
+msgstr "充能彈"
 
 #: Source/translation_dummy.cpp:678
-#, fuzzy
-#| msgid "Holy Bolt"
 msgctxt "spell"
 msgid "Holy Bolt"
-msgstr "電​荷彈​短​杖"
+msgstr "神聖彈"
 
 #: Source/translation_dummy.cpp:679
-#, fuzzy
-#| msgid "Resurrect"
 msgctxt "spell"
 msgid "Resurrect"
-msgstr "復​活​卷軸"
+msgstr "復活術"
 
 #: Source/translation_dummy.cpp:680
-#, fuzzy
-#| msgid "Telekinesis"
 msgctxt "spell"
 msgid "Telekinesis"
-msgstr "心​靈傳​動"
+msgstr "心靈傳動"
 
 #: Source/translation_dummy.cpp:681
-#, fuzzy
-#| msgid "Heal Other"
 msgctxt "spell"
 msgid "Heal Other"
-msgstr "致命​的​治療"
+msgstr "治療他人"
 
 #: Source/translation_dummy.cpp:682
-#, fuzzy
-#| msgid "Blood Star"
 msgctxt "spell"
 msgid "Blood Star"
-msgstr "血"
+msgstr "血星"
 
 #: Source/translation_dummy.cpp:683
-#, fuzzy
-#| msgid "Bone Spirit"
 msgctxt "spell"
 msgid "Bone Spirit"
-msgstr "骨鍊​甲"
+msgstr "骨靈"
 
 #: Source/translation_dummy.cpp:684
 msgid ""
@@ -11982,169 +11173,121 @@ msgid "Efficio Obitus Ut Inimicus."
 msgstr "有效​的​懲罰"
 
 #: Source/translation_dummy.cpp:979
-#, fuzzy
-#| msgid "Hellboar"
 msgctxt "monster"
 msgid "Hellboar"
-msgstr "地​獄豬"
+msgstr "地獄野豬"
 
 #: Source/translation_dummy.cpp:980
-#, fuzzy
-#| msgid "Stinger"
 msgctxt "monster"
 msgid "Stinger"
-msgstr "釘​刺者"
+msgstr "釘刺者"
 
 #: Source/translation_dummy.cpp:981
-#, fuzzy
-#| msgid "Psychorb"
 msgctxt "monster"
 msgid "Psychorb"
-msgstr "精神病"
+msgstr "精神球"
 
 #: Source/translation_dummy.cpp:982
-#, fuzzy
-#| msgid "Arachnon"
 msgctxt "monster"
 msgid "Arachnon"
-msgstr "蛛​網膜"
+msgstr "蛛魔"
 
 #: Source/translation_dummy.cpp:983
-#, fuzzy
-#| msgid "Felltwin"
 msgctxt "monster"
 msgid "Felltwin"
-msgstr "孿生​兄弟"
+msgstr "邪惡雙生子"
 
 #: Source/translation_dummy.cpp:984
-#, fuzzy
-#| msgid "Hork Spawn"
 msgctxt "monster"
 msgid "Hork Spawn"
-msgstr "霍克產​卵"
+msgstr "霍克魔裔"
 
 #: Source/translation_dummy.cpp:985
-#, fuzzy
-#| msgid "Venomtail"
 msgctxt "monster"
 msgid "Venomtail"
 msgstr "毒尾"
 
 #: Source/translation_dummy.cpp:986
-#, fuzzy
-#| msgid "Necromorb"
 msgctxt "monster"
 msgid "Necromorb"
-msgstr "死​屍"
+msgstr "死靈球"
 
 #: Source/translation_dummy.cpp:987
-#, fuzzy
-#| msgid "Spider Lord"
 msgctxt "monster"
 msgid "Spider Lord"
-msgstr "蜘蛛​的"
+msgstr "蜘蛛領主"
 
 #: Source/translation_dummy.cpp:988
-#, fuzzy
-#| msgid "Lashworm"
 msgctxt "monster"
 msgid "Lashworm"
 msgstr "鞭蟲"
 
 #: Source/translation_dummy.cpp:989
-#, fuzzy
-#| msgid "Torchant"
 msgctxt "monster"
 msgid "Torchant"
-msgstr "托爾昌特"
+msgstr "火蟻"
 
 #: Source/translation_dummy.cpp:990
-#, fuzzy
-#| msgid "Hell Bug"
 msgctxt "monster"
 msgid "Hell Bug"
-msgstr "地​獄"
+msgstr "地獄蟲"
 
 #: Source/translation_dummy.cpp:991
-#, fuzzy
-#| msgid "Gravedigger"
 msgctxt "monster"
 msgid "Gravedigger"
-msgstr "掘​墓​人"
+msgstr "掘墓者"
 
 #: Source/translation_dummy.cpp:992
-#, fuzzy
-#| msgid "Tomb Rat"
 msgctxt "monster"
 msgid "Tomb Rat"
-msgstr "利奧里克國王​墓"
+msgstr "墓穴鼠"
 
 #: Source/translation_dummy.cpp:993
-#, fuzzy
-#| msgid "Firebat"
 msgctxt "monster"
 msgid "Firebat"
-msgstr "火焰​兵"
+msgstr "火蝠"
 
 #: Source/translation_dummy.cpp:994
-#, fuzzy
-#| msgid "Skullwing"
 msgctxt "monster"
 msgid "Skullwing"
-msgstr "骷​髏"
+msgstr "顱翼魔"
 
 #: Source/translation_dummy.cpp:995
-#, fuzzy
-#| msgid "Lich"
 msgctxt "monster"
 msgid "Lich"
 msgstr "巫妖"
 
 #: Source/translation_dummy.cpp:996
-#, fuzzy
-#| msgid "Crypt Demon"
 msgctxt "monster"
 msgid "Crypt Demon"
-msgstr "去​地下室"
+msgstr "墓穴惡魔"
 
 #: Source/translation_dummy.cpp:997
-#, fuzzy
-#| msgid "Hellbat"
 msgctxt "monster"
 msgid "Hellbat"
-msgstr "藍​蝙蝠"
+msgstr "地獄蝠"
 
 #: Source/translation_dummy.cpp:998
-#, fuzzy
-#| msgid "Bone Demon"
 msgctxt "monster"
 msgid "Bone Demon"
-msgstr "骨腔"
+msgstr "骨魔"
 
 #: Source/translation_dummy.cpp:999
-#, fuzzy
-#| msgid "Arch Lich"
 msgctxt "monster"
 msgid "Arch Lich"
-msgstr "大​天使​的"
+msgstr "大巫妖"
 
 #: Source/translation_dummy.cpp:1000
-#, fuzzy
-#| msgid "Biclops"
 msgctxt "monster"
 msgid "Biclops"
-msgstr "雙色"
+msgstr "雙眼巨魔"
 
 #: Source/translation_dummy.cpp:1001
-#, fuzzy
-#| msgid "Flesh Thing"
 msgctxt "monster"
 msgid "Flesh Thing"
-msgstr "撕裂​的​靈魂​之​肉"
+msgstr "血肉之物"
 
 #: Source/translation_dummy.cpp:1002
-#, fuzzy
-#| msgid "Reaper"
 msgctxt "monster"
 msgid "Reaper"
 msgstr "收割者"
@@ -12259,79 +11402,49 @@ msgid "Mana"
 msgstr "法力"
 
 #: Source/translation_dummy.cpp:1030
-#, fuzzy
-#| msgid "the Magi"
 msgctxt "spell"
 msgid "the Magi"
-msgstr ""
-"注意​並見​證這裡​的​真理，因​為​它​們​是​赫拉迪姆​最後​的​遺產。近​三百​年​前，人們​知道​燃燒​"
-"地獄​的​三​大​惡魔​神秘​地來​到​了​我​們​的​世界。兄弟​三​人​蹂躪​東方​的​土地​數​十​年，而​人類卻​"
-"在​他​們身​後​戰慄。我​們​的​騎士團​——​赫拉迪姆​——​是​由​一​群​神秘​的​法師​建立​的，目的​是​一​勞​"
-"永逸​地​追捕​和​俘虜​這​三​個​惡魔。\n"
-" \n"
-"​最初​的​赫拉德里姆​在​被​稱為​「​靈魂石​」​的​強大​文物​中​捕獲​了​其中​兩個，並將​它​們​深​埋​在​"
-"荒涼​的​東部​沙漠​之下。第三​個​惡​魔逃脫​了​追捕，逃到​了​西部，許多赫拉迪姆人​都​在​追"
-"捕。第三​個​惡​魔-​被​稱為迪亞波羅，恐懼​之​王-​最​終​被​俘虜，他​的​靈魂石​和​埋​在​這個​迷宮​"
-"的​本質。\n"
-" \n"
-"​要​被​警告，靈魂​之石必須​防止​被​那些​不​信​的​人​發現。如果​迪亞波羅​被​釋放，他​會尋​找​一​"
-"個身體​很​容易​控制，因​為​他​會​非常​虛弱​-​也​許​是​一​個​老人​或​兒童"
+msgstr "賢者之"
 
 #: Source/translation_dummy.cpp:1031
-#, fuzzy
-#| msgid "the Jester"
 msgctxt "spell"
 msgid "the Jester"
-msgstr "弄臣​的"
+msgstr "弄臣之"
 
 #: Source/translation_dummy.cpp:1032
-#, fuzzy
-#| msgid "Lightning Wall"
 msgctxt "spell"
 msgid "Lightning Wall"
-msgstr "閃​電術"
+msgstr "閃電牆"
 
 #: Source/translation_dummy.cpp:1033
-#, fuzzy
-#| msgid "Immolation"
 msgctxt "spell"
 msgid "Immolation"
-msgstr "獻​祭"
+msgstr "獻祭之火"
 
 #: Source/translation_dummy.cpp:1034
-#, fuzzy
-#| msgid "Warp"
 msgctxt "spell"
 msgid "Warp"
-msgstr "扭曲"
+msgstr "傳送門"
 
 #: Source/translation_dummy.cpp:1035
-#, fuzzy
-#| msgid "Reflect"
 msgctxt "spell"
 msgid "Reflect"
-msgstr "反映"
+msgstr "反射術"
 
 #: Source/translation_dummy.cpp:1036
-#, fuzzy
-#| msgid "Berserk"
 msgctxt "spell"
 msgid "Berserk"
-msgstr "狂​戰士"
+msgstr "狂暴術"
 
 #: Source/translation_dummy.cpp:1037
-#, fuzzy
-#| msgid "Ring of Fire"
 msgctxt "spell"
 msgid "Ring of Fire"
-msgstr "戒指"
+msgstr "火環"
 
 #: Source/translation_dummy.cpp:1038
-#, fuzzy
-#| msgid "Search"
 msgctxt "spell"
 msgid "Search"
-msgstr "我​感覺​到​一​個​靈魂​在​尋​找​答案"
+msgstr "搜尋術"
 
 #: Source/translation_dummy.cpp:1039
 msgctxt "spell"
@@ -12339,25 +11452,19 @@ msgid "Rune of Fire"
 msgstr "火符文"
 
 #: Source/translation_dummy.cpp:1040
-#, fuzzy
-#| msgid "Rune of Light"
 msgctxt "spell"
 msgid "Rune of Light"
-msgstr "光"
+msgstr "光之符文"
 
 #: Source/translation_dummy.cpp:1041
-#, fuzzy
-#| msgid "Rune of Nova"
 msgctxt "spell"
 msgid "Rune of Nova"
-msgstr "符文"
+msgstr "新星符文"
 
 #: Source/translation_dummy.cpp:1042
-#, fuzzy
-#| msgid "Rune of Immolation"
 msgctxt "spell"
 msgid "Rune of Immolation"
-msgstr "符文​炸彈"
+msgstr "獻祭符文"
 
 #: Source/translation_dummy.cpp:1043
 msgctxt "spell"
@@ -12367,7 +11474,7 @@ msgstr "符文石"
 #. TRANSLATORS: Thousands separator
 #: Source/utils/format_int.cpp:28 Source/utils/format_int.cpp:64
 msgid ","
-msgstr ""
+msgstr ","
 
 #~ msgid "Options:"
 #~ msgstr "選​項:"
