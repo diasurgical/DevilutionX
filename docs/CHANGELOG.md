@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Hellfire: Use Hellfire's own default quick messages
 
+#### Graphics / Audio
+
+- Bring back the Upscale option in the settings menu
+
 ### Bug Fixes
 
 #### Platforms
