@@ -1907,11 +1907,11 @@ size_t OnAwakeGolem(const TCmd *pCmd, size_t pnum)
 
 	if (gbBufferMsgs == 1) {
 		SendPacket(pnum, &message, sizeof(message));
-	} else if (InDungeonBounds(position)) {
+	} else if (InDungeonBounds(position) && IsValidLevelForMultiplayer(message._currlevel)) {
 		Player &player = Players[pnum];
-		if (!player.isOnActiveLevel()) {
-			DeltaSyncGolem(message, pnum, message._currlevel);
-		} else if (&player != MyPlayer) {
+		// Always update the delta, otherwise joining players don't get the new golem if a previous one died on the level
+		DeltaSyncGolem(message, pnum, message._currlevel);
+		if (player.isOnActiveLevel() && &player != MyPlayer) {
 			// Check if this player already has an active golem
 			for (auto &missile : Missiles) {
 				if (missile._mitype == MissileID::Golem && &Players[missile._misource] == &player) {

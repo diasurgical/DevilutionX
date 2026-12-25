@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix connection issues during the ZeroTier handshake
 - Fix crash when reopening the chat box after closing it with text selected
 - Fix crashes and memory corruption caused by malformed network messages from other players
+- Fix golems being invisible to joining players if an earlier golem had died on the level
 
 #### Translations
 

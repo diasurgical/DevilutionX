@@ -348,5 +348,39 @@ TEST_F(MsgTest, MonsterDeltaOutOfBounds)
 	EXPECT_EQ(Monsters[10].position.tile, Point(30, 30));
 }
 
+TEST_F(MsgTest, NewGolemReplacesDeadGolemInDelta)
+{
+	MyPlayer->plrlevel = 1;
+	currlevel = 1;
+	leveltype = DTYPE_CATHEDRAL;
+	Monster &golem = Monsters[MyPlayerId];
+	delta_kill_monster(golem, { 20, 20 }, *MyPlayer);
+
+	TCmdGolem message {};
+	message.bCmd = CMD_AWAKEGOLEM;
+	message._mx = 30;
+	message._my = 31;
+	message._mhitpoints = SDL_SwapLE32(640);
+	message._currlevel = 1;
+	EXPECT_EQ(ParseCmd(MyPlayerId, reinterpret_cast<const TCmd *>(&message), sizeof(message)), sizeof(message));
+
+	golem.position.tile = { 1, 0 };
+	DeltaLoadLevel();
+	EXPECT_EQ(golem.position.tile, Point(30, 31));
+	EXPECT_EQ(golem.hitPoints, 640);
+	golem.hitPoints = 0;
+	dMonster[30][31] = 0;
+}
+
+TEST_F(MsgTest, GolemOnInvalidLevel)
+{
+	TCmdGolem message {};
+	message.bCmd = CMD_AWAKEGOLEM;
+	message._mx = 30;
+	message._my = 31;
+	message._currlevel = 255;
+	EXPECT_EQ(Parse(ToBytes(message)), sizeof(message));
+}
+
 } // namespace
 } // namespace devilution
