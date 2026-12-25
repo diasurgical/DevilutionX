@@ -225,6 +225,37 @@ bool IsPlayfieldPosition(Point position)
 }
 
 /**
+ * @brief Closes the open tab when the playfield is tapped outside of it.
+ *
+ * The tabs are drawn over the game world, so a touch that lands on the world
+ * while one of them is open is a touch outside the tab: it closes the tab
+ * instead of walking the hero. The tap belongs to the tab and is not passed on
+ * to the world.
+ *
+ * @param event Finger event to handle.
+ * @return true when an open tab was closed and the touch was consumed.
+ */
+bool CloseOpenTabForPlayfieldTap(const SDL_Event &event)
+{
+	if (!IsFingerDown(event))
+		return false;
+	if (!(invflag || CharFlag || SpellbookFlag || QuestLogIsOpen))
+		return false;
+	if (!IsPlayfieldPosition(TouchPosition(event)))
+		return false;
+
+	if (invflag)
+		CloseInventory();
+	if (CharFlag)
+		CloseCharPanel();
+	if (QuestLogIsOpen)
+		QuestLogIsOpen = false;
+	if (SpellbookFlag)
+		SpellbookFlag = false;
+	return true;
+}
+
+/**
  * @brief A finger that is currently pressing the game world.
  *
  * The finger is tracked by id so that another finger, e.g. one on the gamepad, does not
@@ -307,6 +338,9 @@ void HandleTouchEvent(const SDL_Event &event)
 	// the panel buttons drawn underneath the gamepad. A press that started elsewhere keeps its
 	// gesture, so the finger can still be lifted over the gamepad.
 	if (!playfieldPress.active && VirtualGamepadState.isOverButtons(TouchPosition(event)))
+		return;
+
+	if (CloseOpenTabForPlayfieldTap(event))
 		return;
 
 	if (HandlePlayfieldTouch(event))
