@@ -215,26 +215,17 @@ void InvDrawSlotBack(int X, int Y, int W, int H)
 }
 
 #if VERSION == 100
-PAD_NAMES(inv_DrawInv, 0, 0, 0, 3)
+PAD_NAMES(inv_DrawInv, 0, 0, 1, 3)
 #endif
 /**
  * @brief Render the inventory panel to the back buffer
  */
 void DrawInv()
 {
-#if !defined(HELLFIRE) && VERSION < 105
-	int frame, screen_y;
-	BOOL invtest[NUM_INV_GRID_ELEM];
-	int frame_width, unused; // the original has three more locals here
+	int j, ii;
+	int frame, frame_width, screen_x, screen_y, color, i;
 	BYTE *pBuff;
-	int color, screen_x, i, unused2, unused3;
-#else
-	int ii;
 	BOOL invtest[NUM_INV_GRID_ELEM];
-	int screen_y, color, j, frame_width;
-	BYTE *pBuff;
-	int i, frame, screen_x;
-#endif
 
 	assert(gpBuffer);
 	CelDraw(RIGHT_PANEL_X, 351 + SCREEN_Y, pInvCels, 1, 320);
@@ -616,11 +607,7 @@ void DrawInv()
 		}
 	}
 
-#if !defined(HELLFIRE) && VERSION < 105
-	for (int j = 0; j < NUM_INV_GRID_ELEM; j++) {
-#else
 	for (j = 0; j < NUM_INV_GRID_ELEM; j++) {
-#endif
 		invtest[j] = FALSE;
 		if (plr[myplr].InvGrid[j] != 0) {
 			InvDrawSlotBack(
@@ -634,16 +621,9 @@ void DrawInv()
 	}
 
 	{
-#if !defined(HELLFIRE) && VERSION < 105
-		int j;
-#endif
-
 		for (j = 0; j < NUM_INV_GRID_ELEM; j++) {
 			if (plr[myplr].InvGrid[j] > 0) // first slot of an item
 			{
-#if !defined(HELLFIRE) && VERSION < 105
-				int ii;
-#endif
 				ii = plr[myplr].InvGrid[j] - 1;
 
 				invtest[j] = TRUE;
@@ -792,7 +772,7 @@ void DrawInvBelt()
 }
 
 #if VERSION == 100
-PAD_NAMES(inv_AutoPlace, 0, 0, 0, e)
+PAD_NAMES(inv_AutoPlace, 0, 0, 0, 2)
 #endif
 BOOL AutoPlace(int pnum, int ii, int sx, int sy, BOOL saveflag)
 {

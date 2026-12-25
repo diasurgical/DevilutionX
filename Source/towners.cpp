@@ -879,9 +879,7 @@ void TalkToTowner(int p, int t)
 			towner[t]._tMsgSaid = TRUE;
 		}
 		if ((plr[p]._pLvlVisited[2] || plr[p]._pLvlVisited[4]) && quests[Q_SKELKING]._qactive != QUEST_NOTAVAIL) {
-#ifdef HELLFIRE
 			if (quests[Q_SKELKING]._qactive != QUEST_NOTAVAIL)
-#endif
 				if (quests[Q_SKELKING]._qvar2 == 0 && !towner[t]._tMsgSaid) {
 					quests[Q_SKELKING]._qvar2 = 1;
 					quests[Q_SKELKING]._qlog = TRUE;

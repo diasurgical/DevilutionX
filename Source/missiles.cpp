@@ -275,7 +275,7 @@ void GetDamageAmt(int i, int *mind, int *maxd)
 		*maxd = -1;
 		break;
 	case SPL_FLARE:
-#if !defined(HELLFIRE) && VERSION < 108
+#if VERSION >= 105 && VERSION < 108
 		k = plr[myplr]._pMagic;
 		*mind = (k >> 1) + 3 * sl - (k >> 3);
 #else
@@ -505,12 +505,21 @@ static
 void GetMissileVel(int i, int sx, int sy, int dx, int dy, int v)
 {
 	double dxp, dyp, dr;
+#if !defined(HELLFIRE) && VERSION > 100 && VERSION < 105
+	int xd;
+#endif
 
 #if VERSION >= 105
 	if (dx != sx || dy != sy) {
 #endif
+#if !defined(HELLFIRE) && VERSION > 100 && VERSION < 105
+		xd = dx - sx;
+		dxp = (xd * 32 - (dy - sy) * 32) << 16;
+		dyp = (xd * 32 + (dy - sy) * 32) << 16;
+#else
 		dxp = ((dx - sx) * 32 - (dy - sy) * 32) << 16;
 		dyp = ((dx - sx) * 32 + (dy - sy) * 32) << 16;
+#endif
 #if VERSION == 105
 		double yy = dyp * dyp;
 		double xx = dxp * dxp;
@@ -1246,7 +1255,7 @@ BOOL Plr2PlrMHit(int pnum, int p, int mindam, int maxdam, int dist, int mtype, B
 			dam = mindam + random_(70, maxdam - mindam + 1);
 			if (missiledata[mtype].mType == 0) {
 				dam += dam * plr[pnum]._pIBonusDam / 100;
-#if VERSION == 100
+#if VERSION < 107
 				const int damageMod = plr[pnum]._pDamageMod;
 				dam += damageMod + plr[pnum]._pIBonusDamMod;
 #else
@@ -4987,7 +4996,7 @@ void MI_Lightning(int i)
 }
 
 #if VERSION == 100
-PAD_NAMES(missiles_MI_Town, 0, 0, 1, c)
+PAD_NAMES(missiles_MI_Town, 0, 0, 1, e)
 #endif
 void MI_Town(int i)
 {
@@ -5141,7 +5150,8 @@ void mi_reflect(int i)
 
 void MI_Manashield(int i)
 {
-	int id, diff;
+	int j, id;
+	int diff, pct;
 
 	assert((DWORD)i < MAXMISSILES);
 	id = missile[i]._misource;
@@ -5166,67 +5176,69 @@ void MI_Manashield(int i)
 	if (id != myplr) {
 		if (currlevel != plr[id].plrlevel)
 			missile[i]._miDelFlag = TRUE;
-	} else {
-		if (plr[id]._pMana <= 0 || !plr[id].plractive)
+		PutMissile(i);
+		return;
+	}
+
+	if (plr[id]._pMana <= 0 || !plr[id].plractive)
+		missile[i]._mirange = 0;
+	if (plr[id]._pHitPoints < missile[i]._miVar1) {
+		diff = missile[i]._miVar1 - plr[id]._pHitPoints;
+#if VERSION < 107
+		pct = 0;
+		for (j = 0; j < missile[i]._mispllvl && j < 7; j++) {
+			pct += 3;
+		}
+		if (pct > 0)
+			diff -= diff / pct;
+#else
+		if (missile[i]._mispllvl > 0) {
+			diff += diff / -3;
+		}
+#endif
+
+		if (diff < 0)
+			diff = 0;
+		drawmanaflag = TRUE;
+		drawhpflag = TRUE;
+
+		if (plr[id]._pMana >= diff) {
+			plr[id]._pHitPoints = missile[i]._miVar1;
+			plr[id]._pHPBase = missile[i]._miVar2;
+			plr[id]._pMana -= diff;
+			plr[id]._pManaBase -= diff;
+		} else {
+#if VERSION < 107
+			plr[id]._pHitPoints += plr[id]._pMana - diff;
+			plr[id]._pHPBase += plr[id]._pMana - diff;
+#else
+			plr[id]._pHitPoints = plr[id]._pMana + missile[i]._miVar1 - diff;
+			plr[id]._pHPBase = plr[id]._pMana + missile[i]._miVar2 - diff;
+#endif
+			plr[id]._pMana = 0;
+			plr[id]._pManaBase = plr[id]._pMaxManaBase - plr[id]._pMaxMana;
 			missile[i]._mirange = 0;
-		if (plr[id]._pHitPoints < missile[i]._miVar1) {
-			diff = missile[i]._miVar1 - plr[id]._pHitPoints;
-#if VERSION < 107
-			int div = 0;
-			for (int m = 0; m < missile[i]._mispllvl && m < 7; m++) {
-				div += 3;
-			}
-			if (div > 0)
-				diff -= diff / div;
-#else
-			if (missile[i]._mispllvl > 0) {
-				diff += diff / -3;
-			}
-#endif
-
-			if (diff < 0)
-				diff = 0;
-			drawmanaflag = TRUE;
-			drawhpflag = TRUE;
-
-			if (plr[id]._pMana >= diff) {
-				plr[id]._pHitPoints = missile[i]._miVar1;
-				plr[id]._pHPBase = missile[i]._miVar2;
-				plr[id]._pMana -= diff;
-				plr[id]._pManaBase -= diff;
-			} else {
-#if VERSION < 107
-				plr[id]._pHitPoints += plr[id]._pMana - diff;
-				plr[id]._pHPBase += plr[id]._pMana - diff;
-#else
-				plr[id]._pHitPoints = plr[id]._pMana + missile[i]._miVar1 - diff;
-				plr[id]._pHPBase = plr[id]._pMana + missile[i]._miVar2 - diff;
-#endif
-				plr[id]._pMana = 0;
-				plr[id]._pManaBase = plr[id]._pMaxManaBase - plr[id]._pMaxMana;
-				missile[i]._mirange = 0;
-				missile[i]._miDelFlag = TRUE;
-				if (plr[id]._pHitPoints < 0)
-					SetPlayerHitPoints(id, 0);
-				if ((plr[id]._pHitPoints >> 6) == 0 && id == myplr) {
-					SyncPlrKill(id, missile[i]._miVar8);
-				}
+			missile[i]._miDelFlag = TRUE;
+			if (plr[id]._pHitPoints < 0)
+				SetPlayerHitPoints(id, 0);
+			if ((plr[id]._pHitPoints >> 6) == 0 && id == myplr) {
+				SyncPlrKill(id, missile[i]._miVar8);
 			}
 		}
+	}
 
 #if VERSION >= 107
-		if (id == myplr && plr[id]._pHitPoints == 0 && missile[i]._miVar1 == 0 && plr[id]._pmode != PM_DEATH) {
-			missile[i]._mirange = 0;
-			missile[i]._miDelFlag = TRUE;
-			SyncPlrKill(id, -1);
-		}
+	if (id == myplr && plr[id]._pHitPoints == 0 && missile[i]._miVar1 == 0 && plr[id]._pmode != PM_DEATH) {
+		missile[i]._mirange = 0;
+		missile[i]._miDelFlag = TRUE;
+		SyncPlrKill(id, -1);
+	}
 #endif
-		missile[i]._miVar1 = plr[id]._pHitPoints;
-		missile[i]._miVar2 = plr[id]._pHPBase;
-		if (missile[i]._mirange == 0) {
-			missile[i]._miDelFlag = TRUE;
-			NetSendCmd(TRUE, CMD_ENDSHIELD);
-		}
+	missile[i]._miVar1 = plr[id]._pHitPoints;
+	missile[i]._miVar2 = plr[id]._pHPBase;
+	if (missile[i]._mirange == 0) {
+		missile[i]._miDelFlag = TRUE;
+		NetSendCmd(TRUE, CMD_ENDSHIELD);
 	}
 	PutMissile(i);
 }
@@ -5916,6 +5928,9 @@ void MI_Apoca(int i)
 	}
 }
 
+#if VERSION == 100
+PAD_NAMES(missiles_MI_Wave, 0, 0, 2, 0)
+#endif
 void MI_Wave(int i)
 {
 	int dira, v2, j;
@@ -5973,7 +5988,7 @@ void MI_Wave(int i)
 }
 
 #if VERSION == 100
-PAD_NAMES(missiles_MI_Nova, 0, 0, 6, 9)
+PAD_NAMES(missiles_MI_Nova, 0, 0, 4, 8)
 #endif
 void MI_Nova(int i)
 {

@@ -1145,7 +1145,7 @@ void DRLG_CreateThemeRoom(int themeIndex)
 
 void DRLG_PlaceThemeRooms(int minSize, int maxSize, int floor, int freq, int rndSize)
 {
-#if !defined(HELLFIRE) && VERSION < 105
+#if VERSION < 102
 	int rv2, themeH, i, themeW, min, j, max;
 #else
 	int i, themeW, min, j, max, rv2, themeH;

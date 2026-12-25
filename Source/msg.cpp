@@ -783,14 +783,14 @@ void DeltaSaveLevel()
 
 void DeltaLoadLevel()
 {
-#if defined(HELLFIRE) || (VERSION >= 105 && VERSION < 108)
-	int ot, xx;
-	BOOL done;
-	int y, j, ii, i, k, x, yy, l;
-#else
+#if VERSION == 100
 	int ot, xx, l;
 	BOOL done;
 	int y, yy, j, i, ii, k, x;
+#else
+	int ot, ii;
+	BOOL done;
+	int x, i, y, k, l, j, yy, xx;
 #endif
 
 	if (gbMaxPlayers == 1)
@@ -1563,7 +1563,7 @@ DWORD ParseCmd(int pnum, TCmd *pCmd)
 					else
 						InvGetItem(myplr, ii);
 					SetItemRecord(p->dwSeed, p->wCI, p->wIndx);
-				} else if (!NetSendCmdReq2(CMD_REQUESTGITEM, myplr, p->bPnum, p))
+				} else if (ii == -1 && !NetSendCmdReq2(CMD_REQUESTGITEM, myplr, p->bPnum, p))
 					NetSendCmdExtra(p);
 			}
 		}
@@ -1663,7 +1663,7 @@ DWORD ParseCmd(int pnum, TCmd *pCmd)
 					else
 						AutoGetItem(myplr, p->bCursitem);
 					SetItemRecord(p->dwSeed, p->wCI, p->wIndx);
-				} else if (!NetSendCmdReq2(CMD_REQUESTAGITEM, myplr, p->bPnum, p))
+				} else if (ii == -1 && !NetSendCmdReq2(CMD_REQUESTAGITEM, myplr, p->bPnum, p))
 					NetSendCmdExtra(p);
 			}
 		}
@@ -2744,7 +2744,7 @@ static DWORD On_REQUESTGITEM(TCmd *pCmd, int pnum)
 				else
 					InvGetItem(myplr, ii);
 				SetItemRecord(p->dwSeed, p->wCI, p->wIndx);
-			} else if (!NetSendCmdReq2(CMD_REQUESTGITEM, myplr, p->bPnum, p))
+			} else if (ii == -1 && !NetSendCmdReq2(CMD_REQUESTGITEM, myplr, p->bPnum, p))
 				NetSendCmdExtra(p);
 		}
 	}
@@ -2811,7 +2811,7 @@ static DWORD On_REQUESTAGITEM(TCmd *pCmd, int pnum)
 				else
 					AutoGetItem(myplr, p->bCursitem);
 				SetItemRecord(p->dwSeed, p->wCI, p->wIndx);
-			} else if (!NetSendCmdReq2(CMD_REQUESTAGITEM, myplr, p->bPnum, p))
+			} else if (ii == -1 && !NetSendCmdReq2(CMD_REQUESTAGITEM, myplr, p->bPnum, p))
 				NetSendCmdExtra(p);
 		}
 	}

@@ -4960,13 +4960,12 @@ void SyncInitPlrPos(int pnum)
 
 	for (i = 0; i < 8; i++) {
 #if VERSION < 105
-		y = plr[pnum]._py + plryoff2[i];
-		x = plr[pnum]._px + plrxoff2[i];
+		if (PosOkPlayer(pnum, plr[pnum]._px + plrxoff2[i], plr[pnum]._py + plryoff2[i])) {
 #else
 		x = plr[pnum]._px + plrxoff2[i];
 		y = plr[pnum]._py + plryoff2[i];
-#endif
 		if (PosOkPlayer(pnum, x, y)) {
+#endif
 			break;
 		}
 	}

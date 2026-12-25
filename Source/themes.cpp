@@ -157,7 +157,7 @@ BOOL TFit_SkelRoom(int t)
 {
 	int i;
 
-#if !defined(HELLFIRE) && VERSION < 105
+#if VERSION < 102
 	if (leveltype != DTYPE_CATHEDRAL && leveltype != DTYPE_CATACOMBS) {
 		return FALSE;
 	}

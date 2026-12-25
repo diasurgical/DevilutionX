@@ -4004,7 +4004,7 @@ PAD_NAMES(engine_Cl2DrawOutline, 0, 0, 0, d)
  */
 void Cl2DrawOutline(BYTE col, int sx, int sy, BYTE *pCelBuff, int nCel, int nWidth, int CelSkip, int CelCap)
 {
-#if !defined(HELLFIRE) && VERSION < 105
+#if VERSION < 102
 	int nDataStart, nDataCap;
 	BYTE *pRLEBytes;
 	int nDataSize, nSize;

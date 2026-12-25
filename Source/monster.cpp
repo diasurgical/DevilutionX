@@ -389,7 +389,7 @@ void GetLevelMTypes()
 		} else {
 
 			while (nt > 0 && nummtypes < MAX_LVLMTYPES && monstimgtot < 4000) {
-#if !defined(HELLFIRE) && VERSION < 105
+#if VERSION < 102
 				for (j = 0; j < nt;) {
 					if (monsterdata[typelist[j]].mImage > 4000 - monstimgtot) {
 						typelist[j] = typelist[--nt];
@@ -1314,7 +1314,7 @@ void LoadDiabMonsts()
 void InitMonsters()
 {
 	int mtype, numplacemonsters, i, numscattypes, scattertypes[NUM_MTYPES], s;
-#if !defined(HELLFIRE) && VERSION < 105
+#if VERSION < 102
 	int unused; // the original has one more local here
 #endif
 	int na, t, nt;
@@ -4377,12 +4377,16 @@ void MAI_Bat(int i)
 		Monst->_mAnimData = Monst->MType->Anims[MA_STAND].Data[md];
 }
 
+#if VERSION == 100
+PAD_NAMES(monster_MAI_SkelBow, 0, 0, 0, 4)
+#endif
 void MAI_SkelBow(int i)
 {
-	int mx, md, v;
-	BOOL walking;
 	MonsterStruct *Monst;
-	int my;
+	int mx, my, md;
+	int fx, fy;
+	BOOL walking;
+	int v;
 
 	walking = FALSE;
 	if ((DWORD)i >= MAXMONSTERS)
@@ -4413,11 +4417,11 @@ void MAI_SkelBow(int i)
 		}
 	}
 
-	mx = Monst->_menemyx;
-	my = Monst->_menemyy;
+	fx = Monst->_menemyx;
+	fy = Monst->_menemyy;
 	if (!walking) {
 		if (random_(110, 100) < 2 * Monst->_mint + 3) {
-			if (LineClear(Monst->_mx, Monst->_my, mx, my))
+			if (LineClear(Monst->_mx, Monst->_my, fx, fy))
 				M_StartRAttack(i, MIS_ARROW, 4);
 		}
 	}
@@ -4541,7 +4545,7 @@ void MAI_Sneak(int i)
 }
 
 #if VERSION == 100
-PAD_NAMES(monster_MAI_Fireman, 0, 0, 1, 6)
+PAD_NAMES(monster_MAI_Fireman, 0, 0, 1, 0)
 #endif
 void MAI_Fireman(int i)
 {
@@ -4725,7 +4729,9 @@ void MAI_Cleaver(int i)
 #if VERSION == 100
 PAD_NAMES(monster_MAI_Round, 0, 0, 2, c)
 #elif VERSION == 107
-PAD_NAMES(monster_MAI_Round, 0, 0, 8, 5)
+PAD_NAMES(monster_MAI_Round, 0, 0, 8, 3)
+#elif HELLFIRE >= 101 || VERSION == 105
+PAD_NAMES(monster_MAI_Round, 0, 0, 3, e)
 #endif
 void MAI_Round(int i, BOOL special)
 {
@@ -6200,8 +6206,12 @@ void ProcessMonsters()
 			}
 #else
 			_menemy = Monst->_menemy;
+#if defined(HELLFIRE) || VERSION == 100 || VERSION >= 105
 			// tested twice to match the original, the second one is optimised away
 			if ((DWORD)_menemy >= MAXMONSTERS && (DWORD)_menemy >= MAXMONSTERS) {
+#else
+			if ((DWORD)_menemy >= MAXMONSTERS) {
+#endif
 #if HELLFIRE >= 101
 				return;
 #else

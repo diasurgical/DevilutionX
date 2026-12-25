@@ -590,13 +590,18 @@ void DrawWarLord(int x, int y)
 	mem_free_dbg(setp);
 }
 
+#if VERSION == 100
+PAD_NAMES(quests_DrawSChamber, 0, 0, 0, f)
+#endif
 void DrawSChamber(int q, int x, int y)
 {
-	int xx;
-	BYTE *sp;
-	int i, rw;
-	BYTE *setp;
-	int j, v, rh, yy;
+	int i, j;
+	int rw, rh;
+	int xx, yy;
+	BYTE *sp, *setp;
+#if defined(HELLFIRE) || VERSION >= 105
+	int v;
+#endif
 
 	setp = LoadFileInMem("Levels\\L2Data\\Bonestr1.DUN", NULL);
 	rw = *setp;
@@ -637,7 +642,7 @@ void DrawSChamber(int q, int x, int y)
 }
 
 #if VERSION == 100
-PAD_NAMES(quests_DrawLTBanner, 0, 0, 8, a)
+PAD_NAMES(quests_DrawLTBanner, 0, 0, 7, c)
 #endif
 void DrawLTBanner(int x, int y)
 {
@@ -694,9 +699,13 @@ void DrawBlind(int x, int y)
 	MemFreeDbg(setp);
 }
 
+#if VERSION == 100
+PAD_NAMES(quests_DrawBlood, 0, 0, 0, e)
+#endif
 void DrawBlood(int x, int y)
 {
-	int rw, i, j, rh;
+	int rw, rh;
+	int i, j;
 	BYTE *sp, *setp;
 
 	setp = LoadFileInMem("Levels\\L2Data\\Blood2.DUN", NULL);
@@ -722,7 +731,7 @@ void DrawBlood(int x, int y)
 }
 
 #if VERSION == 100
-PAD_NAMES(quests_DRLG_CheckQuests, 0, 0, 0, 2)
+PAD_NAMES(quests_DRLG_CheckQuests, 0, 0, 3, 4)
 #endif
 void DRLG_CheckQuests(int x, int y)
 {
@@ -938,6 +947,9 @@ void ResyncQuests()
 #endif
 }
 
+#if VERSION == 100
+PAD_NAMES(quests_PrintQLString, 0, 0, 0, 5)
+#endif
 void PrintQLString(int x, int y, BOOL cjustflag, const char *str, int col)
 {
 	int width, i;
@@ -990,6 +1002,9 @@ void DrawQuestLog()
 	qspin = (qspin & 7) + 1;
 }
 
+#if VERSION == 100
+PAD_NAMES(quests_StartQuestlog, 0, 0, 7, b)
+#endif
 void StartQuestlog()
 {
 	DWORD i;

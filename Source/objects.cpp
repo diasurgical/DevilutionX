@@ -1747,7 +1747,7 @@ void AddShrine(int i)
 {
 	int val;
 	DIABOOL slist[NUM_SHRINETYPE];
-#ifdef HELLFIRE
+#if VERSION < 105
 	unsigned int j;
 #else
 	int j;
@@ -4093,14 +4093,14 @@ void OperateShrine(int pnum, int i, int sType)
 	PAD_NAMES(objects_OperateShrine_4, 0, 0, 0, 5)
 	int cnt;
 #else
-	int yy, v4;
-	unsigned __int64 spell;
-	int v3;
-	DWORD t;
-	int j, v1, cnt;
-	unsigned __int64 spells;
+	int r;
+	int xx, yy;
+	int cnt;
+	int v1, v2, v3, v4;
 	DWORD lv;
-	int v2, r, xx;
+	DWORD t;
+	unsigned __int64 spell, spells;
+	int j;
 #endif
 
 	if (dropGoldFlag) {
@@ -5727,7 +5727,7 @@ void BreakObject(int pnum, int oi)
 }
 
 #if VERSION == 100
-PAD_NAMES(objects_SyncBreakObj, 0, 0, 1, b)
+PAD_NAMES(objects_SyncBreakObj, 0, 0, 1, a)
 #endif
 void SyncBreakObj(int pnum, int oi)
 {
@@ -5746,11 +5746,9 @@ void SyncL1Doors(int i)
 	if (object[i]._oVar4 == 0) {
 		object[i]._oMissFlag = FALSE;
 		return;
-	}
-#ifdef HELLFIRE
-	else
-#endif
+	} else {
 		object[i]._oMissFlag = TRUE;
+	}
 
 	x = object[i]._ox;
 	y = object[i]._oy;

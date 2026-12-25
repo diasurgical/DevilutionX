@@ -402,7 +402,7 @@ static void PrintStoreItem(ItemStruct *x, int l, char iclr)
 	}
 	if (x->_itype == ITYPE_MISC)
 		sstr[0] = '\0';
-#if !defined(HELLFIRE) && VERSION < 107
+#if VERSION == 105
 	mag = x->_iMinMag;
 	str = x->_iMinStr;
 	dex = x->_iMinDex;

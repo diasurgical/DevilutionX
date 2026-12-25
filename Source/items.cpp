@@ -799,12 +799,12 @@ void CalcPlrItemVals(int p, BOOL Loadgfx)
 				bdam += itm->_iPLDam;
 				btohit += itm->_iPLToHit;
 				if (itm->_iPLAC) {
-#ifdef HELLFIRE
-					int tmpac = itm->_iAC;
-					tmpac *= itm->_iPLAC;
-#else
+#if VERSION >= 105 && VERSION < 108
 					int tmpac = itm->_iPLAC;
 					tmpac *= itm->_iAC;
+#else
+					int tmpac = itm->_iAC;
+					tmpac *= itm->_iPLAC;
 #endif
 					tmpac /= 100;
 					if (tmpac == 0)
@@ -3711,7 +3711,7 @@ PAD_NAMES(items_FreeItemGFX, 0, 0, 0, b)
 #endif
 void FreeItemGFX()
 {
-#ifdef HELLFIRE
+#if VERSION < 105
 	DWORD i;
 #else
 	int i;
