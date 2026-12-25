@@ -89,9 +89,11 @@ void CalculatePreferredWindowSize(int &width, int &height)
 	}
 
 	if (*sgOptions.Graphics.integerScaling) {
-		int factor = std::min(mode.w / width, mode.h / height);
-		width = mode.w / factor;
-		height = mode.h / factor;
+		// The factor would be 0 if the resolution exceeds the display, use the display's own resolution in that case.
+		const int factor = std::max(std::min(mode.w / width, mode.h / height), 1);
+		// The UI needs at least 640x480, even if the display is smaller than that.
+		width = std::max(mode.w / factor, 640);
+		height = std::max(mode.h / factor, 480);
 		return;
 	}
 
