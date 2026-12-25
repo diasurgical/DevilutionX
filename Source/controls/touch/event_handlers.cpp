@@ -287,6 +287,67 @@ bool HandlePlayfieldTouch(const SDL_Event &event)
 	return IsFingerMotion(event);
 }
 
+/**
+ * @brief Handles a touch on the belt.
+ *
+ * While the inventory is closed a tap on a belt slot uses the item, the same
+ * as a belt hotkey does. While the inventory is open the tap lifts the item
+ * onto the cursor, the same as a left click, so that the item can be put into
+ * an inventory slot with the next tap.
+ *
+ * @param event Finger event to handle.
+ * @return true when the touch was on a belt slot.
+ */
+bool HandleBeltInteraction(const SDL_Event &event)
+{
+	if (!IsFingerDown(event))
+		return false;
+
+	if (!GetMainPanel().contains(TouchPosition(event)))
+		return false;
+
+	// The cursor state has not been recalculated for the new touch position
+	// yet, so pcursinvitem would still be the item of the previous position.
+	CheckCursMove();
+
+	if (pcursinvitem < INVITEM_BELT_FIRST || pcursinvitem > INVITEM_BELT_LAST)
+		return false;
+
+	if (invflag) {
+		CheckInvItem();
+		return true;
+	}
+
+	// A belt hotkey only uses an item that is actually in the slot.
+	const Player &myPlayer = *MyPlayer;
+	const Item &beltItem = myPlayer.SpdList[pcursinvitem - INVITEM_BELT_FIRST];
+	if (!beltItem.isEmpty())
+		UseInvItem(pcursinvitem);
+	return true;
+}
+
+/**
+ * @brief Handles a touch on the inventory panel.
+ *
+ * An item lifted from the belt is put into the inventory slot that is tapped,
+ * the same as a left click puts the item into the slot under the mouse.
+ *
+ * @param event Finger event to handle.
+ * @return true when the touch put the held item into the inventory.
+ */
+bool HandleInventoryInteraction(const SDL_Event &event)
+{
+	if (!IsFingerDown(event) || !invflag)
+		return false;
+	if (MyPlayer->HoldItem.isEmpty())
+		return false;
+	if (!GetRightPanel().contains(TouchPosition(event)))
+		return false;
+
+	CheckInvItem();
+	return true;
+}
+
 } // namespace
 
 void HandleTouchEvent(const SDL_Event &event)
@@ -316,6 +377,12 @@ void HandleTouchEvent(const SDL_Event &event)
 		return;
 
 	if (HandleStoreInteraction(event))
+		return;
+
+	if (HandleBeltInteraction(event))
+		return;
+
+	if (HandleInventoryInteraction(event))
 		return;
 
 	if (HandleSpeedBookInteraction(event))
