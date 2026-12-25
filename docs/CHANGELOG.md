@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hellfire: Quick and Fast Attack now also speed up bow attacks
 - Shareware: Items no longer roll affixes and unique items that are not in the shareware version
 - Fix Cost of Wisdom shrine resetting base mana to 0
+- Fix crash when loading a save with invalid light sources
 
 #### Graphics / Audio
 
