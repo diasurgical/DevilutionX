@@ -166,9 +166,9 @@ void CreateBackBuffer()
 		PalSurface = GetOutputSurface();
 		RenderDirectlyToOutputSurface = true;
 	} else {
-#ifdef PSP
-		// Release the old 8-bit buffer before allocating a wider one when
-		// changing the PSP resolution from the menu.
+#if defined(PSP) || defined(__PS2__)
+		// Release the old 8-bit buffer before allocating a new one when
+		// changing resolution from the menu.
 		PinnedPalSurface = nullptr;
 		PalSurface = nullptr;
 #endif
@@ -354,6 +354,10 @@ void RenderPresent()
 			if (SDL_RenderCopy(renderer, texture.get(), nullptr, nullptr) <= -1)
 				ErrSdl();
 		}
+#elif defined(__PS2__)
+		const SDL_Rect dstRect = { 0, 0, Ps2ScreenWidth, Ps2ScreenHeight };
+		if (SDL_UpdateTexture(texture.get(), nullptr, surface->pixels, surface->pitch) <= -1) ErrSdl();
+		if (SDL_RenderCopy(renderer, texture.get(), nullptr, &dstRect) <= -1) ErrSdl();
 #else
 		if (SDL_UpdateTexture(texture.get(), nullptr, surface->pixels, surface->pitch) <= -1) ErrSdl();
 		if (SDL_RenderCopy(renderer, texture.get(), nullptr, nullptr) <= -1) ErrSdl();

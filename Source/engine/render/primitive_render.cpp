@@ -74,7 +74,10 @@ void DrawHalfTransparentBlendedRectTo(const Surface &out, unsigned sx, unsigned 
 	DrawHalfTransparentAligned32BlendedRectTo(out, sx, sy, width, height);
 }
 #else
-#define DrawHalfTransparentBlendedRectTo DrawHalfTransparentUnalignedBlendedRectTo
+void DrawHalfTransparentBlendedRectTo(const Surface &out, unsigned sx, unsigned sy, unsigned width, unsigned height)
+{
+	DrawHalfTransparentUnalignedBlendedRectTo(out, sx, sy, width, height, 0);
+}
 #endif
 
 } // namespace

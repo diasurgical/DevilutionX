@@ -108,7 +108,7 @@ const std::string &PrefPath()
 		prefPath = std::string();
 #elif defined(__IPHONEOS__) || (defined(USE_SDL3) && defined(SDL_PLATFORM_IOS))
 		prefPath = FromSDL(IOSGetPrefPath());
-#elif defined(PSP) || defined(__wii__)
+#elif defined(PSP) || defined(__wii__) || defined(__PS2__)
 		prefPath = BasePath();
 #elif defined(NXDK)
 		prefPath = NxdkGetPrefPath();
@@ -131,7 +131,7 @@ const std::string &ConfigPath()
 		configPath = std::string();
 #elif defined(__IPHONEOS__) || (defined(USE_SDL3) && defined(SDL_PLATFORM_IOS))
 		configPath = FromSDL(IOSGetPrefPath());
-#elif defined(PSP) || defined(__wii__)
+#elif defined(PSP) || defined(__wii__) || defined(__PS2__)
 		configPath = BasePath();
 #elif defined(NXDK)
 		configPath = NxdkGetPrefPath();

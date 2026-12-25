@@ -184,6 +184,15 @@ If you'd like to use this option, scan the QR code below.
 
 </details>
 
+<details><summary>PlayStation 2</summary>
+
+- Copy `devilutionx.elf` and the `assets` and `mods` folders from `devilutionx-ps2.zip` to a folder on your USB drive (e.g. `mass:/APPS/devilutionx/`), internal HDD, MX4SIO, or SMB share
+- Copy the MPQ files to the same folder
+
+[PlayStation 2 manual](/docs/manual/platforms/ps2.md)
+
+</details>
+
 <details><summary>Nintendo Wii</summary>
 
 - Copy `devilution.dol`, the `assets` and `mods` folders from `devilutionx-wii.zip` to `apps/devilutionx/` on your SD card

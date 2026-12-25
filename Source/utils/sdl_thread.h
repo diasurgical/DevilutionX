@@ -15,6 +15,9 @@
 
 #include "appfat.h"
 #include "utils/attributes.h"
+#ifdef __PS2__
+#include "platform/ps2/thread_yield.hpp"
+#endif
 
 namespace devilution {
 
@@ -37,8 +40,10 @@ inline SDL_threadID get_id()
 // stretch longer than one buffer starves the device into playing silence.
 inline void yield()
 {
-#ifdef __DJGPP__ // DOS is currently the only cooperative platform
+#ifdef __DJGPP__ // DOS is cooperative
 	SDL_Delay(0);
+#elif defined(__PS2__)
+	ps2::YieldThread();
 #endif
 }
 } // namespace this_sdl_thread

@@ -963,7 +963,13 @@ void NotifyGameLoopEnd()
 
 	if (IsRunning() && !HeadlessMode) {
 		const float seconds = (SDL_GetTicks() - StartTime) / 1000.0F;
+#ifdef __cpp_lib_to_chars
 		Log("{} frames, {:.2f} seconds: {:.1f} fps", LogicTick, seconds, LogicTick / seconds);
+#else
+		char buf[64];
+		std::snprintf(buf, sizeof(buf), "%d frames, %.2f seconds: %.1f fps", LogicTick, static_cast<double>(seconds), static_cast<double>(LogicTick / seconds));
+		Log(std::string_view { buf });
+#endif
 		gbRunGameResult = false;
 		gbRunGame = false;
 

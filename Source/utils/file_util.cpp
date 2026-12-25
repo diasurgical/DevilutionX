@@ -35,7 +35,7 @@
 #endif
 #endif
 
-#if _POSIX_C_SOURCE >= 200112L || defined(_BSD_SOURCE) || defined(__APPLE__) || defined(__DJGPP__)
+#if _POSIX_C_SOURCE >= 200112L || defined(_BSD_SOURCE) || defined(__APPLE__) || defined(__DJGPP__) || defined(__PS2__)
 #define DVL_HAS_POSIX_2001
 #endif
 
@@ -198,7 +198,7 @@ bool DirectoryExists(const char *path)
 #elif defined(DVL_HAS_FILESYSTEM)
 	std::error_code error;
 	return std::filesystem::is_directory(reinterpret_cast<const char8_t *>(path), error);
-#elif (_POSIX_C_SOURCE >= 200112L || defined(_BSD_SOURCE) || defined(__APPLE__)) && !defined(__ANDROID__)
+#elif defined(DVL_HAS_POSIX_2001) && !defined(__ANDROID__)
 	struct ::stat statResult;
 	return ::stat(path, &statResult) == 0 && S_ISDIR(statResult.st_mode);
 #endif
@@ -304,7 +304,7 @@ bool CreateDir(const char *path)
 #endif
 #else
 	const int result = ::mkdir(path, 0777);
-	if (result != 0 && result != EEXIST) {
+	if (result != 0 && errno != EEXIST) {
 		LogError("failed to create directory {}", path);
 		return false;
 	}
@@ -326,6 +326,10 @@ void RecursivelyCreateDir(const char *path)
 	std::vector<std::string> paths;
 	std::string cur { path };
 	do {
+#ifdef __PS2__
+		if (cur.empty() || cur.back() == ':' || cur.ends_with(":/"))
+			break;
+#endif
 		paths.push_back(cur);
 		std::string_view parent = Dirname(cur);
 		if (parent == cur)
@@ -698,14 +702,22 @@ std::vector<std::string> ListDirectories(const char *path)
 			dirs.push_back(folder);
 	} while (FindNextFileA(hFind, &findData));
 	FindClose(hFind);
-#elif (_POSIX_C_SOURCE >= 200112L || defined(_BSD_SOURCE) || defined(__APPLE__))
+#elif defined(DVL_HAS_POSIX_2001)
 	DIR *d = ::opendir(path);
 	if (d != nullptr) {
 		struct dirent *dir;
 		while ((dir = ::readdir(d)) != nullptr) {
-			if (dir->d_type != DT_DIR) continue;
 			const std::string_view name = dir->d_name;
 			if (name == "." || name == "..") continue;
+			if (dir->d_type == DT_UNKNOWN) {
+				std::string fullPath(path);
+				if (!fullPath.empty() && fullPath.back() != DirectorySeparator && fullPath.back() != ':')
+					fullPath += DirectorySeparator;
+				fullPath += name;
+				if (!DirectoryExists(fullPath.c_str())) continue;
+			} else if (dir->d_type != DT_DIR) {
+				continue;
+			}
 			dirs.emplace_back(name);
 		}
 		::closedir(d);
@@ -743,14 +755,23 @@ std::vector<std::string> ListFiles(const char *path)
 			files.push_back(file);
 	} while (FindNextFileA(hFind, &findData));
 	FindClose(hFind);
-#elif (_POSIX_C_SOURCE >= 200112L || defined(_BSD_SOURCE) || defined(__APPLE__))
+#elif defined(DVL_HAS_POSIX_2001)
 	DIR *d = ::opendir(path);
 	if (d != nullptr) {
 		struct dirent *dir;
 		while ((dir = ::readdir(d)) != nullptr) {
-			if (dir->d_type != DT_REG) continue;
 			const std::string_view name = dir->d_name;
 			if (name == "." || name == "..") continue;
+			if (dir->d_type == DT_UNKNOWN) {
+				std::string fullPath(path);
+				if (!fullPath.empty() && fullPath.back() != DirectorySeparator && fullPath.back() != ':')
+					fullPath += DirectorySeparator;
+				fullPath += name;
+				struct ::stat statResult;
+				if (::stat(fullPath.c_str(), &statResult) != 0 || !S_ISREG(statResult.st_mode)) continue;
+			} else if (dir->d_type != DT_REG) {
+				continue;
+			}
 			files.emplace_back(name);
 		}
 		::closedir(d);

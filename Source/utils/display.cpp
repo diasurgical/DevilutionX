@@ -97,7 +97,7 @@ const Rectangle &GetUIRectangle()
 
 namespace {
 
-#if !defined(USE_SDL1) && !defined(PSP)
+#if !defined(USE_SDL1) && !defined(PSP) && !defined(__PS2__)
 void CalculatePreferredWindowSize(int &width, int &height)
 {
 	SDL_DisplayMode mode;
@@ -153,6 +153,11 @@ Size GetPreferredWindowSize()
 	// The selected resolution is the logical size that is scaled to fit it.
 	AdjustToScreenGeometry(windowSize == PspWidescreenLogicalSize ? PspWidescreenLogicalSize : PspStandardLogicalSize);
 	return { PspScreenWidth, PspScreenHeight };
+#elif defined(__PS2__)
+	// The PS2 gsKit framebuffer is fixed at 640x448 (NTSC).
+	// The selected resolution is the logical size scaled into 640x448.
+	AdjustToScreenGeometry(windowSize == Ps2WidescreenLogicalSize ? Ps2WidescreenLogicalSize : Ps2StandardLogicalSize);
+	return { Ps2ScreenWidth, Ps2ScreenHeight };
 #else
 #ifndef USE_SDL1
 	if (*GetOptions().Graphics.upscale && *GetOptions().Graphics.fitToScreen) {
@@ -199,6 +204,14 @@ void UpdateAvailableResolutions()
 	graphicsOptions.resolution.setAvailableResolutions({
 	    { PspStandardLogicalSize, "640x480 (4:3)" },
 	    { PspWidescreenLogicalSize, "848x480 (Widescreen)" },
+	});
+	return;
+#elif defined(__PS2__)
+	// The PS2 gsKit output stays fixed at 640x448. Only expose the two
+	// GS-friendly (64-pixel aligned) logical resolutions.
+	graphicsOptions.resolution.setAvailableResolutions({
+	    { Ps2StandardLogicalSize, "640x480 (4:3)" },
+	    { Ps2WidescreenLogicalSize, "832x480 (Widescreen)" },
 	});
 	return;
 #endif
@@ -573,6 +586,9 @@ bool SpawnWindow(const char *lpWindowName)
 #if defined(USE_SDL3) && defined(__DJGPP__)
 	SDL_SetHint(SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER, "1");
 #endif
+#ifdef __PS2__
+	SDL_SetHint(SDL_HINT_PS2_DYNAMIC_VSYNC, "1");
+#endif
 
 	int initFlags = SDL_INIT_VIDEO | SDL_INIT_JOYSTICK;
 #ifndef NOSOUND
@@ -632,6 +648,11 @@ bool SpawnWindow(const char *lpWindowName)
 #else
 	int flags = SDL_WINDOW_ALLOW_HIGHDPI;
 #endif
+#ifdef __PS2__
+	// Keep the SDL window at 640x448 to match gsKit's NTSC framebuffer.
+	// Passing SDL_WINDOW_FULLSCREEN_DESKTOP would override the height to 480.
+	flags = 0;
+#else
 	if (*GetOptions().Graphics.upscale) {
 		if (*GetOptions().Graphics.fullscreen) {
 #ifdef USE_SDL3
@@ -644,6 +665,7 @@ bool SpawnWindow(const char *lpWindowName)
 	} else if (*GetOptions().Graphics.fullscreen) {
 		flags |= SDL_WINDOW_FULLSCREEN;
 	}
+#endif
 
 #ifdef USE_SDL3
 	if (*GetOptions().Graphics.upscale) {
@@ -745,6 +767,14 @@ void ReinitializeTexture()
 		PspRightTexture = SDLWrap::CreateTexture(renderer, DEVILUTIONX_DISPLAY_TEXTURE_FORMAT, SDL_TEXTUREACCESS_STREAMING, gnScreenWidth - PspFirstTextureWidth, gnScreenHeight);
 #else
 	texture = SDLWrap::CreateTexture(renderer, DEVILUTIONX_DISPLAY_TEXTURE_FORMAT, SDL_TEXTUREACCESS_STREAMING, gnScreenWidth, gnScreenHeight);
+#ifdef __PS2__
+	// SDL2's PS2 gsKit backend forwards vertex RGBA directly into GS_RGBAQ without
+	// halving for the GS's 0x80 = 1.0x texture modulation scale, making default
+	// 0xFF textures render at 2x brightness. Modulate by 0x80 for exact 1.0x color.
+	SDL_SetTextureColorMod(texture.get(), 0x80, 0x80, 0x80);
+	SDL_SetTextureAlphaMod(texture.get(), 0x80);
+	SDL_SetTextureBlendMode(texture.get(), SDL_BLENDMODE_NONE);
+#endif
 #endif
 #endif
 }
@@ -792,7 +822,12 @@ void ReinitializeRenderer()
 #ifdef USE_SDL3
 			renderer = SDL_CreateRenderer(ghMainWnd, nullptr);
 #else
-#ifdef PSP
+#if defined(PSP) || defined(__PS2__)
+#ifdef __PS2__
+			// Use interrupt-driven VSync semaphore instead of gsKit_vsync_wait()'s
+			// busy-wait spin loop so the EE audio thread and IOP RPCs are not starved.
+			SDL_SetHint(SDL_HINT_PS2_DYNAMIC_VSYNC, "1");
+#endif
 			renderer = SDL_CreateRenderer(ghMainWnd, -1, SDL_RENDERER_ACCELERATED);
 #else
 			renderer = SDL_CreateRenderer(ghMainWnd, -1, 0);
@@ -817,6 +852,7 @@ void ReinitializeRenderer()
 			ErrSdl();
 		}
 #else
+#if !defined(__PS2__)
 		if (SDL_RenderSetIntegerScale(renderer, *GetOptions().Graphics.integerScaling ? SDL_TRUE : SDL_FALSE) < 0) {
 			ErrSdl();
 		}
@@ -825,8 +861,9 @@ void ReinitializeRenderer()
 			ErrSdl();
 		}
 #endif
+#endif
 
-#ifdef PSP
+#if defined(PSP) || defined(__PS2__)
 		// Do not keep both viewport sizes in memory during a menu change.
 		RendererTextureSurface = nullptr;
 #endif
@@ -904,6 +941,14 @@ void ResizeWindow()
 {
 	if (ghMainWnd == nullptr)
 		return;
+
+#ifdef __PS2__
+	GetPreferredWindowSize();
+	ReinitializeRenderer();
+	CreateBackBuffer();
+	RedrawEverything();
+	return;
+#endif
 
 	const Size windowSize = GetPreferredWindowSize();
 
