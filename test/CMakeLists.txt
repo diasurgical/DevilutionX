@@ -29,6 +29,7 @@ set(tests
   lighting_test
   math_test
   missiles_test
+  mpq_writer_test
   pack_test
   path_test
   player_test

@@ -54,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix crashes related to player graphics rendering in death state
 - Validate player indices, player names, echo packets and level data received over the network
 - Validate spell IDs when loading save games
+- Fix saves being wiped or damaged when saving fails or is interrupted
+- Show a message when the game could not be saved
 
 ## DevilutionX 1.5.5
 

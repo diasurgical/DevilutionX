@@ -6,6 +6,8 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
+#include <string>
 
 #include "mpq/mpq_common.hpp"
 #include "utils/logged_fstream.hpp"
@@ -14,23 +16,46 @@
 namespace devilution {
 class MpqWriter {
 public:
-	explicit MpqWriter(const char *path);
-	explicit MpqWriter(const std::string &path)
-	    : MpqWriter(path.c_str())
+	explicit MpqWriter(const char *path, bool carryForward = true);
+	explicit MpqWriter(const std::string &path, bool carryForward = true)
+	    : MpqWriter(path.c_str(), carryForward)
 	{
 	}
-	MpqWriter(MpqWriter &&other) = default;
-	MpqWriter &operator=(MpqWriter &&other) = default;
+	MpqWriter(const MpqWriter &) = delete;
+	MpqWriter &operator=(const MpqWriter &) = delete;
 	~MpqWriter();
 
 	bool HasFile(const char *name) const;
 
 	void RemoveHashEntry(const char *filename);
 	void RemoveHashEntries(bool (*fnGetName)(uint8_t, char *));
+
+	/**
+	 * @brief Adds a file to the archive, replacing any existing file with the same name.
+	 *
+	 * If writing fails, all pending changes are discarded, any further writes
+	 * fail, and the existing archive is left untouched.
+	 */
 	bool WriteFile(const char *filename, const byte *data, size_t size);
 	void RenameFile(const char *name, const char *newName);
 
+	/**
+	 * @brief Finishes writing the archive and replaces the existing one with it.
+	 *
+	 * Called by the destructor, call it explicitly to find out if the archive has been saved.
+	 * The writer can't be used afterwards.
+	 *
+	 * @return False if anything went wrong since the writer was created, in which
+	 * case the existing archive is left untouched.
+	 */
+	bool Close();
+
 private:
+	bool Open(bool carryForward);
+
+	/** Closes the writer without saving, leaving the existing archive untouched. */
+	void Discard();
+
 	bool IsValidMpqHeader(MpqFileHeader *hdr) const;
 	uint32_t GetHashIndex(uint32_t index, uint32_t hashA, uint32_t hashB) const;
 	uint32_t FetchHandle(const char *filename) const;
@@ -54,8 +79,12 @@ private:
 	bool WriteHashTable();
 	void InitDefaultMpqHeader(MpqFileHeader *hdr);
 
+	/** The temporary file, only open while there is something to save. */
 	LoggedFStream stream_;
+	/** Path of the archive. Only replaced once the new version has been fully written. */
 	std::string name_;
+	/** Path of the temporary file the new version of the archive is written to. */
+	std::string tmpName_;
 	std::uintmax_t size_ {};
 	std::unique_ptr<MpqHashEntry[]> hashTable_;
 	std::unique_ptr<MpqBlockEntry[]> blockTable_;

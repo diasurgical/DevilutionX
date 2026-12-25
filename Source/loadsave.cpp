@@ -2770,11 +2770,13 @@ void SaveGameData(SaveWriter &saveWriter)
 	SaveAdditionalMissiles(saveWriter);
 }
 
-void SaveGame()
+bool SaveGame()
 {
-	gbValidSaveFile = true;
-	pfile_write_hero(/*writeGameData=*/true);
-	sfile_write_stash();
+	const bool gameSaved = pfile_write_hero(/*writeGameData=*/true);
+	if (gameSaved)
+		gbValidSaveFile = true;
+	const bool stashSaved = sfile_write_stash();
+	return gameSaved && stashSaved;
 }
 
 void SaveLevel(SaveWriter &saveWriter)

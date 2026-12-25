@@ -20,12 +20,14 @@ public:
 		return CheckError(s_ != nullptr, "fopen(\"{}\", \"{}\")", path, mode);
 	}
 
-	void Close()
+	/** @return False if data that was still buffered could not be written. */
+	bool Close()
 	{
-		if (s_ != nullptr) {
-			std::fclose(s_);
-			s_ = nullptr;
-		}
+		if (s_ == nullptr)
+			return true;
+		const bool success = std::fclose(s_) == 0;
+		s_ = nullptr;
+		return CheckError(success, "fclose()");
 	}
 
 	[[nodiscard]] bool IsOpen() const

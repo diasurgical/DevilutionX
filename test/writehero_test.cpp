@@ -11,6 +11,7 @@
 #include "loadsave.h"
 #include "pack.h"
 #include "pfile.h"
+#include "qol/stash.h"
 #include "utils/file_util.h"
 #include "utils/paths.h"
 
@@ -397,6 +398,36 @@ TEST(Writehero, pfile_write_hero)
 	EXPECT_EQ(picosha2::bytes_to_hex_string(s.begin(), s.end()),
 	    "a79367caae6192d54703168d82e0316aa289b2a33251255fad8abe34889c1d3a");
 }
+
+#ifndef UNPACKED_SAVES
+TEST(Writehero, FailedSaveKeepsStashDirty)
+{
+	paths::SetPrefPath(paths::BasePath());
+	gbIsHellfire = false;
+	gbIsMultiplayer = true;
+	const std::string stashPath = paths::PrefPath() + "stash.sv";
+	FILE *file = OpenFile(stashPath.c_str(), "wb");
+	ASSERT_NE(file, nullptr);
+	std::fputs("not an MPQ archive", file);
+	std::fclose(file);
+	pfile_consume_save_failure();
+
+	Stash = {};
+	Stash.dirty = true;
+	EXPECT_FALSE(sfile_write_stash());
+	EXPECT_TRUE(Stash.dirty);
+	EXPECT_TRUE(pfile_consume_save_failure());
+	EXPECT_FALSE(pfile_consume_save_failure());
+
+	// The next save tries again.
+	RemoveFile(stashPath.c_str());
+	EXPECT_TRUE(sfile_write_stash());
+	EXPECT_FALSE(Stash.dirty);
+	EXPECT_FALSE(pfile_consume_save_failure());
+
+	RemoveFile(stashPath.c_str());
+}
+#endif
 
 } // namespace
 } // namespace devilution

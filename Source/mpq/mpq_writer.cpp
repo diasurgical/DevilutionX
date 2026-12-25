@@ -1,9 +1,11 @@
 #include "mpq/mpq_writer.hpp"
 
+#include <cerrno>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <memory>
+#include <string>
 #include <type_traits>
 
 #include "appfat.h"
@@ -11,7 +13,6 @@
 #include "engine.h"
 #include "utils/endian_write.hpp"
 #include "utils/file_util.h"
-#include "utils/language.h"
 #include "utils/log.hpp"
 #include "utils/str_cat.hpp"
 
@@ -83,110 +84,152 @@ bool IsUnallocatedBlock(const MpqBlockEntry *block)
 	return block->offset == 0 && block->packedSize == 0 && block->unpackedSize == 0 && block->flags == 0;
 }
 
+// Returns the path of the temporary file that a new version of the archive at
+// `path` is written to before it replaces the original.
+// The extension is replaced with .tmp rather than appended to stay 8.3 compliant.
+std::string GetTempPath(const std::string &path)
+{
+	std::string tmpPath = path;
+	const size_t sep = tmpPath.find_last_of("/\\");
+	const size_t dot = tmpPath.find_last_of('.');
+	if (dot != std::string::npos && (sep == std::string::npos || dot > sep)) {
+		tmpPath.resize(dot);
+	}
+	tmpPath += ".tmp";
+	return tmpPath;
+}
+
 } // namespace
 
-MpqWriter::MpqWriter(const char *path)
+MpqWriter::MpqWriter(const char *path, bool carryForward)
+    : name_(path)
+    , tmpName_(GetTempPath(name_))
 {
 	const std::string dir = std::string(Dirname(path));
 	RecursivelyCreateDir(dir.c_str());
 	LogVerbose("Opening {}", path);
-	bool isNewFile = false;
-	std::string error;
-	if (!FileExists(path)) {
-		// FileExists() may return false in the case of an error
-		// so we use "ab" instead of "wb" to avoid accidentally
-		// truncating an existing file
-		stream_.Open(path, "ab");
 
-		// However, we cannot actually use a file handle that was
-		// opened in "ab" mode because we need to be able to seek
-		// and write to the middle of the file
-		stream_.Close();
+	// All changes are made to a temporary copy, which only replaces the original
+	// once it has been written successfully (see `Close`).
+	// The original is never modified before that point, so a crash or an
+	// error while saving cannot destroy an existing save.
+	//
+	// A leftover temporary file is an incomplete archive from an
+	// interrupted save, so it is safe to remove.
+	::devilution::RemoveFile(tmpName_.c_str());
+	RestoreInterruptedMove(path);
+
+	if (!Open(carryForward)) {
+		LogError("Failed to open archive {} for writing, not modifying it", path);
+		Discard();
+	}
+}
+
+bool MpqWriter::Open(bool carryForward)
+{
+	bool isNewFile = true;
+	if (carryForward) {
+		if (!FileExists(name_.c_str())) {
+			// FileExists() may return false in the case of an error
+			// so we use "ab" to create the file if it is missing
+			// without truncating an existing file.
+			stream_.Open(name_.c_str(), "ab");
+			stream_.Close();
+		}
+		if (!GetFileSize(name_.c_str(), &size_)) {
+			LogError("GetFileSize(\"{}\") failed: {}", name_, std::strerror(errno));
+			return false;
+		}
+		LogVerbose("GetFileSize(\"{}\") = {}", name_, size_);
+		isNewFile = size_ == 0;
 	}
 
-	if (!GetFileSize(path, &size_)) {
-		error = R"(GetFileSize failed: "{}")";
-		LogError(error, path, std::strerror(errno));
-		goto on_error;
+	if (!isNewFile && !CopyFileOverwrite(name_.c_str(), tmpName_.c_str()))
+		return false;
+	if (!stream_.Open(tmpName_.c_str(), isNewFile ? "w+b" : "r+b"))
+		return false;
+
+	MpqFileHeader fhdr;
+	if (isNewFile) {
+		InitDefaultMpqHeader(&fhdr);
+	} else if (!ReadMPQHeader(&fhdr)) {
+		LogError("Failed to read MPQ header");
+		return false;
 	}
-	isNewFile = size_ == 0;
-	LogVerbose("GetFileSize(\"{}\") = {}", path, size_);
 
-	if (!stream_.Open(path, "r+b")) {
-		stream_.Close();
-		error = "Failed to open file";
-		goto on_error;
+	blockTable_ = std::make_unique<MpqBlockEntry[]>(BlockEntriesCount);
+	std::memset(blockTable_.get(), 0, BlockEntriesCount * sizeof(MpqBlockEntry));
+	if (fhdr.blockEntriesCount > 0) {
+		if (!stream_.Read(reinterpret_cast<char *>(blockTable_.get()), static_cast<size_t>(fhdr.blockEntriesCount * sizeof(MpqBlockEntry)))) {
+			LogError("Failed to read block table");
+			return false;
+		}
+		uint32_t key = Hash("(block table)", 3);
+		Decrypt(reinterpret_cast<uint32_t *>(blockTable_.get()), fhdr.blockEntriesCount * sizeof(MpqBlockEntry), key);
 	}
+	hashTable_ = std::make_unique<MpqHashEntry[]>(HashEntriesCount);
 
-	name_ = path;
+	// We fill with 0xFF so that the `block` field defaults to -1 (a null block pointer).
+	std::memset(hashTable_.get(), 0xFF, HashEntriesCount * sizeof(MpqHashEntry));
 
-	if (blockTable_ == nullptr || hashTable_ == nullptr) {
-		MpqFileHeader fhdr;
-		if (isNewFile) {
-			InitDefaultMpqHeader(&fhdr);
-		} else if (!ReadMPQHeader(&fhdr)) {
-			error = "Failed to read MPQ header";
-			goto on_error;
+	if (fhdr.hashEntriesCount > 0) {
+		if (!stream_.Read(reinterpret_cast<char *>(hashTable_.get()), static_cast<size_t>(fhdr.hashEntriesCount * sizeof(MpqHashEntry)))) {
+			LogError("Failed to read hash entries");
+			return false;
 		}
-		blockTable_ = std::make_unique<MpqBlockEntry[]>(BlockEntriesCount);
-		std::memset(blockTable_.get(), 0, BlockEntriesCount * sizeof(MpqBlockEntry));
-		if (fhdr.blockEntriesCount > 0) {
-			if (!stream_.Read(reinterpret_cast<char *>(blockTable_.get()), static_cast<size_t>(fhdr.blockEntriesCount * sizeof(MpqBlockEntry)))) {
-				error = "Failed to read block table";
-				goto on_error;
-			}
-			uint32_t key = Hash("(block table)", 3);
-			Decrypt(reinterpret_cast<uint32_t *>(blockTable_.get()), fhdr.blockEntriesCount * sizeof(MpqBlockEntry), key);
-		}
-		hashTable_ = std::make_unique<MpqHashEntry[]>(HashEntriesCount);
-
-		// We fill with 0xFF so that the `block` field defaults to -1 (a null block pointer).
-		std::memset(hashTable_.get(), 0xFF, HashEntriesCount * sizeof(MpqHashEntry));
-
-		if (fhdr.hashEntriesCount > 0) {
-			if (!stream_.Read(reinterpret_cast<char *>(hashTable_.get()), static_cast<size_t>(fhdr.hashEntriesCount * sizeof(MpqHashEntry)))) {
-				error = "Failed to read hash entries";
-				goto on_error;
-			}
-			uint32_t key = Hash("(hash table)", 3);
-			Decrypt(reinterpret_cast<uint32_t *>(hashTable_.get()), fhdr.hashEntriesCount * sizeof(MpqHashEntry), key);
-		}
+		uint32_t key = Hash("(hash table)", 3);
+		Decrypt(reinterpret_cast<uint32_t *>(hashTable_.get()), fhdr.hashEntriesCount * sizeof(MpqHashEntry), key);
+	}
 
 #ifndef CAN_SEEKP_BEYOND_EOF
-		if (!stream_.Seekp(0, SEEK_SET))
-			goto on_error;
+	if (!stream_.Seekp(0, SEEK_SET))
+		return false;
 
-		// Memorize stream begin, we'll need it for calculations later.
-		if (!stream_.Tellp(&streamBegin_))
-			goto on_error;
+	// Memorize stream begin, we'll need it for calculations later.
+	if (!stream_.Tellp(&streamBegin_))
+		return false;
 
-		// Write garbage header and tables because some platforms cannot `Seekp` beyond EOF.
-		// The data is incorrect at this point, it will be overwritten on Close.
-		if (isNewFile)
-			WriteHeaderAndTables();
+	// Write garbage header and tables because some platforms cannot `Seekp` beyond EOF.
+	// The data is incorrect at this point, it will be overwritten on Close.
+	if (isNewFile && !WriteHeaderAndTables())
+		return false;
 #endif
-	}
-	return;
-on_error:
-	app_fatal(StrCat(_("Failed to open archive for writing."), "\n", path, "\n", error));
+	return true;
 }
 
 MpqWriter::~MpqWriter()
 {
+	Close();
+}
+
+bool MpqWriter::Close()
+{
 	if (!stream_.IsOpen())
-		return;
+		return false;
 	LogVerbose("Closing {}", name_);
 
-	bool result = true;
-	if (!(stream_.Seekp(0, SEEK_SET) && WriteHeaderAndTables()))
-		result = false;
-	stream_.Close();
-	if (result && size_ != 0) {
-		LogVerbose("ResizeFile(\"{}\", {})", name_, size_);
-		result = ResizeFile(name_.c_str(), size_);
+	bool result = stream_.Seekp(0, SEEK_SET) && WriteHeaderAndTables();
+	// Always close the file, even if writing to it has failed.
+	result = stream_.Close() && result;
+	if (result) {
+		LogVerbose("ResizeFile(\"{}\", {})", tmpName_, size_);
+		result = ResizeFile(tmpName_.c_str(), size_);
 	}
-	if (!result)
-		LogVerbose("Closing failed {}", name_);
+
+	// The new archive must reach the disk before it replaces the original.
+	// Otherwise, a power loss could leave us with neither.
+	if (!result || !SyncFile(tmpName_.c_str()) || !MoveFileOverwrite(tmpName_.c_str(), name_.c_str())) {
+		LogError("Failed to write archive {}, keeping the previous version", name_);
+		::devilution::RemoveFile(tmpName_.c_str());
+		return false;
+	}
+	return true;
+}
+
+void MpqWriter::Discard()
+{
+	stream_.Close();
+	::devilution::RemoveFile(tmpName_.c_str());
 }
 
 uint32_t MpqWriter::FetchHandle(const char *filename) const
@@ -210,7 +253,6 @@ bool MpqWriter::IsValidMpqHeader(MpqFileHeader *hdr) const
 	    && hdr->headerSize == MpqFileHeader::DiabloSize
 	    && hdr->version <= 0
 	    && hdr->blockSizeFactor == BlockSizeFactor
-	    && hdr->fileSize == size_
 	    && hdr->hashEntriesOffset == MpqHashEntryOffset
 	    && hdr->blockEntriesOffset == sizeof(MpqFileHeader)
 	    && hdr->hashEntriesCount == HashEntriesCount
@@ -219,15 +261,26 @@ bool MpqWriter::IsValidMpqHeader(MpqFileHeader *hdr) const
 
 bool MpqWriter::ReadMPQHeader(MpqFileHeader *hdr)
 {
-	const bool hasHdr = size_ >= sizeof(*hdr);
-	if (hasHdr) {
-		if (!stream_.Read(reinterpret_cast<char *>(hdr), sizeof(*hdr)))
-			return false;
-		ByteSwapHdr(hdr);
-	}
-	if (!hasHdr || !IsValidMpqHeader(hdr)) {
-		InitDefaultMpqHeader(hdr);
-	}
+	if (size_ < sizeof(*hdr) || !stream_.Read(reinterpret_cast<char *>(hdr), sizeof(*hdr)))
+		return false;
+	ByteSwapHdr(hdr);
+
+	// Never treat an archive that we can't make sense of as empty,
+	// that would silently drop every file in it (e.g. the hero).
+	if (!IsValidMpqHeader(hdr) || hdr->fileSize < MpqHashEntryOffset + HashEntrySize)
+		return false;
+
+	// Versions up to 1.5.5 modified the archive in place, so if they were interrupted
+	// the size in the header may not match the size of the file:
+	//
+	// * If the file is larger, the extra data at the end is not in use.
+	// * If the file is slightly smaller, it has not been padded to its final size.
+	//   See `WriteFileContents`, which leaves less than `MinBlockSize` bytes unused.
+	if (size_ < hdr->fileSize && hdr->fileSize - size_ >= MinBlockSize)
+		return false;
+	if (size_ != hdr->fileSize)
+		LogWarn("The size of {} is {}, expected {}", name_, size_, hdr->fileSize);
+	size_ = hdr->fileSize;
 	return true;
 }
 
@@ -491,6 +544,9 @@ bool MpqWriter::WriteHashTable()
 
 void MpqWriter::RemoveHashEntry(const char *filename)
 {
+	if (!stream_.IsOpen())
+		return;
+
 	uint32_t hIdx = FetchHandle(filename);
 	if (hIdx == HashEntryNotFound) {
 		return;
@@ -518,10 +574,16 @@ bool MpqWriter::WriteFile(const char *filename, const byte *data, size_t size)
 {
 	MpqBlockEntry *blockEntry;
 
+	if (!stream_.IsOpen())
+		return false;
+
 	RemoveHashEntry(filename);
 	blockEntry = AddFile(filename, nullptr, 0);
 	if (!WriteFileContents(filename, data, size, blockEntry)) {
-		RemoveHashEntry(filename);
+		LogError("Failed to write file {} to archive {}, keeping the previous version", filename, name_);
+		// The previous entry is already gone from the new archive, so it must
+		// not replace the original, even if the caller ignores the error.
+		Discard();
 		return false;
 	}
 	return true;
@@ -529,6 +591,9 @@ bool MpqWriter::WriteFile(const char *filename, const byte *data, size_t size)
 
 void MpqWriter::RenameFile(const char *name, const char *newName) // NOLINT(bugprone-easily-swappable-parameters)
 {
+	if (!stream_.IsOpen())
+		return;
+
 	uint32_t index = FetchHandle(name);
 	if (index == HashEntryNotFound) {
 		return;
@@ -543,7 +608,7 @@ void MpqWriter::RenameFile(const char *name, const char *newName) // NOLINT(bugp
 
 bool MpqWriter::HasFile(const char *name) const
 {
-	return FetchHandle(name) != HashEntryNotFound;
+	return stream_.IsOpen() && FetchHandle(name) != HashEntryNotFound;
 }
 
 } // namespace devilution

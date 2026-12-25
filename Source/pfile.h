@@ -47,7 +47,7 @@ private:
 };
 
 struct SaveWriter {
-	explicit SaveWriter(std::string &&dir)
+	explicit SaveWriter(std::string &&dir, [[maybe_unused]] bool carryForward = true)
 	    : dir_(std::move(dir))
 	{
 	}
@@ -71,8 +71,15 @@ struct SaveWriter {
 
 	void RemoveHashEntries(bool (*fnGetName)(uint8_t, char *));
 
+	/** @return False if any of the files could not be written. */
+	bool Close()
+	{
+		return !failed_;
+	}
+
 private:
 	std::string dir_;
+	bool failed_ = false;
 };
 
 #else
@@ -97,7 +104,17 @@ std::optional<SaveReader> OpenSaveArchive(uint32_t saveNum);
 std::optional<SaveReader> OpenStashArchive();
 const char *pfile_get_password();
 std::unique_ptr<byte[]> ReadArchive(SaveReader &archive, const char *pszName, size_t *pdwLen = nullptr);
-void pfile_write_hero(bool writeGameData = false);
+
+/**
+ * @brief Returns whether saving has failed since the last call.
+ *
+ * Saving can happen at times when we can't tell the player about a failure,
+ * e.g. on the loading screen, so failures are remembered until they can be shown.
+ */
+bool pfile_consume_save_failure();
+
+/** @return False if the hero could not be saved. */
+bool pfile_write_hero(bool writeGameData = false);
 
 #ifndef DISABLE_DEMOMODE
 /**
@@ -114,16 +131,17 @@ void pfile_write_hero_demo(int demo);
 HeroCompareResult pfile_compare_hero_demo(int demo, bool logDetails);
 #endif
 
-void sfile_write_stash();
+/** @return False if the stash has changes that could not be saved. */
+bool sfile_write_stash();
 bool pfile_ui_set_hero_infos(bool (*uiAddHeroInfo)(_uiheroinfo *));
 void pfile_ui_set_class_stats(unsigned int playerClass, _uidefaultstats *classStats);
 uint32_t pfile_ui_get_first_unused_save_num();
 bool pfile_ui_save_create(_uiheroinfo *heroinfo);
 bool pfile_delete_save(_uiheroinfo *heroInfo);
 void pfile_read_player_from_save(uint32_t saveNum, Player &player);
-void pfile_save_level();
+bool pfile_save_level();
 void pfile_convert_levels();
-void pfile_remove_temp_files();
+bool pfile_remove_temp_files();
 std::unique_ptr<byte[]> pfile_read(const char *pszName, size_t *pdwLen);
 void pfile_update(bool forceSave);
 

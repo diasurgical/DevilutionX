@@ -39,7 +39,41 @@ bool CreateDir(const char *path);
 void RecursivelyCreateDir(const char *path);
 bool ResizeFile(const char *path, std::uintmax_t size);
 void RenameFile(const char *from, const char *to);
-void CopyFileOverwrite(const char *from, const char *to);
+
+/** @return True if the file was copied. */
+bool CopyFileOverwrite(const char *from, const char *to);
+
+/**
+ * @brief Moves a file, replacing the destination if it exists.
+ *
+ * Where the platform supports it (POSIX, Windows NT), the destination is replaced atomically:
+ * it always refers to either the old or the new file, even if the process is interrupted.
+ * Elsewhere, the destination is kept as a backup until the move is complete.
+ * Call `RestoreInterruptedMove` before reading the file to recover from an interruption.
+ *
+ * @return True if the file was moved. If not, the destination is left as it was.
+ */
+bool MoveFileOverwrite(const char *from, const char *to);
+
+/**
+ * @brief Restores a file from its backup if `MoveFileOverwrite` was interrupted while replacing it.
+ *
+ * @return True if the file was missing and has been restored.
+ */
+bool RestoreInterruptedMove(const char *path);
+
+/** @brief Removes a file along with any backup that `RestoreInterruptedMove` could restore it from. */
+void RemoveFileAndBackup(const char *path);
+
+/**
+ * @brief Flushes a file to the storage device, so that it survives a power loss.
+ *
+ * Does nothing on platforms without support for this.
+ *
+ * @return False if the file could not be written to the device.
+ */
+bool SyncFile(const char *path);
+
 void RemoveFile(const char *path);
 FILE *OpenFile(const char *path, const char *mode);
 

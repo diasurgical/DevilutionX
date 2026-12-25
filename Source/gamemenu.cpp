@@ -330,9 +330,14 @@ void gamemenu_save_game(bool /*bActivate*/)
 	InitDiabloMsg(EMSG_SAVING);
 	RedrawEverything();
 	DrawAndBlit();
-	SaveGame();
+	const bool saved = SaveGame();
 	ClrDiabloMsg();
-	InitDiabloMsg(EMSG_GAME_SAVED, 1000);
+	if (saved) {
+		InitDiabloMsg(EMSG_GAME_SAVED, 1000);
+	} else {
+		pfile_consume_save_failure();
+		InitDiabloMsg(EMSG_SAVE_FAILED);
+	}
 	RedrawEverything();
 	NewCursor(CURSOR_HAND);
 	if (CornerStone.activated) {

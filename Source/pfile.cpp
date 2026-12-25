@@ -48,6 +48,16 @@ bool gbValidSaveFile;
 
 namespace {
 
+/** Set when saving fails, see `pfile_consume_save_failure`. */
+bool SaveFailed;
+
+bool ReportSaveResult(bool success)
+{
+	if (!success)
+		SaveFailed = true;
+	return success;
+}
+
 /** List of character names for the character selection screen. */
 char hero_names[MAX_CHARACTERS][PlayerNameLength];
 
@@ -150,9 +160,9 @@ void EncodeHero(SaveWriter &saveWriter, const PlayerPack *pack)
 	saveWriter.WriteFile("hero", packed.get(), packedLen);
 }
 
-SaveWriter GetSaveWriter(uint32_t saveNum)
+SaveWriter GetSaveWriter(uint32_t saveNum, bool carryForward = true)
 {
-	return SaveWriter(GetSavePath(saveNum));
+	return SaveWriter(GetSavePath(saveNum), carryForward);
 }
 
 SaveWriter GetStashWriter()
@@ -225,6 +235,7 @@ std::optional<SaveReader> CreateSaveReader(std::string &&path)
 		return std::nullopt;
 	return SaveReader(std::move(path));
 #else
+	RestoreInterruptedMove(path.c_str());
 	std::int32_t error;
 	return MpqArchive::Open(path.c_str(), error);
 #endif
@@ -535,13 +546,15 @@ bool SaveWriter::WriteFile(const char *filename, const byte *data, size_t size)
 	const std::string path = dir_ + filename;
 	FILE *file = OpenFile(path.c_str(), "wb");
 	if (file == nullptr) {
+		failed_ = true;
 		return false;
 	}
-	if (std::fwrite(data, size, 1, file) != 1) {
-		std::fclose(file);
+	const bool written = std::fwrite(data, size, 1, file) == 1;
+	const bool closed = std::fclose(file) == 0;
+	if (!written || !closed) {
+		failed_ = true;
 		return false;
 	}
-	std::fclose(file);
 	return true;
 }
 
@@ -591,10 +604,18 @@ const char *pfile_get_password()
 	return gbIsMultiplayer ? PASSWORD_MULTI : PASSWORD_SINGLE;
 }
 
-void pfile_write_hero(bool writeGameData)
+bool pfile_consume_save_failure()
+{
+	const bool result = SaveFailed;
+	SaveFailed = false;
+	return result;
+}
+
+bool pfile_write_hero(bool writeGameData)
 {
 	SaveWriter saveWriter = GetSaveWriter(gSaveNumber);
 	pfile_write_hero(saveWriter, writeGameData);
+	return ReportSaveResult(saveWriter.Close());
 }
 
 #ifndef DISABLE_DEMOMODE
@@ -624,16 +645,21 @@ HeroCompareResult pfile_compare_hero_demo(int demo, bool logDetails)
 }
 #endif
 
-void sfile_write_stash()
+bool sfile_write_stash()
 {
 	if (!Stash.dirty)
-		return;
+		return true;
 
 	SaveWriter stashWriter = GetStashWriter();
 
 	SaveStash(stashWriter);
 
+	// Keep the stash marked as dirty on failure so that the next save tries again.
+	if (!ReportSaveResult(stashWriter.Close()))
+		return false;
+
 	Stash.dirty = false;
+	return true;
 }
 
 bool pfile_ui_set_hero_infos(bool (*uiAddHeroInfo)(_uiheroinfo *))
@@ -697,7 +723,7 @@ bool pfile_ui_save_create(_uiheroinfo *heroinfo)
 
 	giNumberOfLevels = gbIsHellfire ? 25 : 17;
 
-	SaveWriter saveWriter = GetSaveWriter(saveNum);
+	SaveWriter saveWriter = GetSaveWriter(saveNum, /*carryForward=*/false);
 	saveWriter.RemoveHashEntries(GetFileName);
 	CopyUtf8(hero_names[saveNum], heroinfo->name, sizeof(hero_names[saveNum]));
 
@@ -712,6 +738,10 @@ bool pfile_ui_save_create(_uiheroinfo *heroinfo)
 		SaveHeroItems(saveWriter, player);
 	}
 
+	if (!saveWriter.Close()) {
+		hero_names[saveNum][0] = '\0';
+		return false;
+	}
 	return true;
 }
 
@@ -720,7 +750,7 @@ bool pfile_delete_save(_uiheroinfo *heroInfo)
 	uint32_t saveNum = heroInfo->saveNumber;
 	if (saveNum < MAX_CHARACTERS) {
 		hero_names[saveNum][0] = '\0';
-		RemoveFile(GetSavePath(saveNum).c_str());
+		RemoveFileAndBackup(GetSavePath(saveNum).c_str());
 	}
 	return true;
 }
@@ -746,25 +776,29 @@ void pfile_read_player_from_save(uint32_t saveNum, Player &player)
 	CalcPlrInv(player, false);
 }
 
-void pfile_save_level()
+bool pfile_save_level()
 {
 	SaveWriter saveWriter = GetSaveWriter(gSaveNumber);
 	SaveLevel(saveWriter);
+	return ReportSaveResult(saveWriter.Close());
 }
 
 void pfile_convert_levels()
 {
 	SaveWriter saveWriter = GetSaveWriter(gSaveNumber);
 	ConvertLevels(saveWriter);
+	if (!saveWriter.Close())
+		app_fatal(_("Unable to save the game."));
 }
 
-void pfile_remove_temp_files()
+bool pfile_remove_temp_files()
 {
 	if (gbIsMultiplayer)
-		return;
+		return true;
 
 	SaveWriter saveWriter = GetSaveWriter(gSaveNumber);
 	saveWriter.RemoveHashEntries(GetTempSaveNames);
+	return ReportSaveResult(saveWriter.Close());
 }
 
 void pfile_update(bool forceSave)
