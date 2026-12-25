@@ -10,6 +10,7 @@
 
 #include "items.h"
 #include "monstdat.h"
+#include "msg.h"
 #include "player.h"
 #include "spells.h"
 
@@ -173,6 +174,30 @@ bool IsItemValid(const Item &item)
 		return IsHellfireSpellBookValid(item);
 
 	return IsDungeonItemValid(item._iCreateInfo, item.dwBuff);
+}
+
+bool IsItemDeltaValid(const TCmdPItem &itemDelta)
+{
+	if (itemDelta.bCmd == CMD_INVALID)
+		return true;
+	if (IsNoneOf(itemDelta.bCmd, TCmdPItem::FloorItem, TCmdPItem::PickedUpItem, TCmdPItem::DroppedItem))
+		return false;
+	if (!InDungeonBounds({ itemDelta.x, itemDelta.y }))
+		return false;
+	const auto idx = static_cast<_item_indexes>(SDL_SwapLE16(itemDelta.def.wIndx));
+	if (!IsItemAvailable(idx))
+		return false;
+
+	// Items from dungeon generation are only looked up by their key attributes and never recreated from the delta.
+	// They normally have CF_PREGEN set, which IsItemValid() rejects because items in the inventory can't have it.
+	if (itemDelta.bCmd != TCmdPItem::DroppedItem)
+		return true;
+
+	if (idx == IDI_EAR)
+		return true;
+	Item item = {};
+	RecreateItem(*MyPlayer, itemDelta.item, item);
+	return IsItemValid(item);
 }
 
 } // namespace devilution

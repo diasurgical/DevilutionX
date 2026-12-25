@@ -13,6 +13,7 @@
 #include "objects.h"
 #include "portal.h"
 #include "quests.h"
+#include "utils/attributes.h"
 
 namespace devilution {
 
@@ -720,7 +721,7 @@ struct TBuffer {
 	byte bData[4096];
 };
 
-extern uint8_t gbBufferMsgs;
+extern DVL_API_FOR_TEST uint8_t gbBufferMsgs;
 extern int dwRecCount;
 
 void PrepareItemForNetwork(const Item &item, TItem &messageItem);
@@ -766,6 +767,17 @@ void NetSendCmdDamage(bool bHiPri, uint8_t bPlr, uint32_t dwDam, DamageType dama
 void NetSendCmdMonDmg(bool bHiPri, uint16_t wMon, uint32_t dwDam);
 void NetSendCmdString(uint32_t pmask, const char *pszStr);
 void delta_close_portal(int pnum);
-size_t ParseCmd(size_t pnum, const TCmd *pCmd);
+/**
+ * @brief Checks that a message fits in the data that was received, drops the player if it doesn't
+ */
+bool ValidateCmdSize(size_t requiredCmdSize, size_t maxCmdSize, size_t playerId);
+/**
+ * @brief Processes a single message
+ * @param pnum Player that sent the message
+ * @param pCmd The message
+ * @param maxCmdSize Remaining size of the received data, starting from `pCmd`
+ * @return Size of the message, or 0 if the remaining data should be discarded
+ */
+size_t ParseCmd(size_t pnum, const TCmd *pCmd, size_t maxCmdSize);
 
 } // namespace devilution

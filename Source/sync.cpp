@@ -9,6 +9,7 @@
 #include "levels/gendung.h"
 #include "lighting.h"
 #include "monster.h"
+#include "monsters/validation.hpp"
 #include "player.h"
 
 namespace devilution {
@@ -204,34 +205,6 @@ void SyncMonster(bool isOwner, const TSyncMonster &monsterSync)
 	monster.whoHit |= monsterSync.mWhoHit;
 }
 
-bool IsEnemyIdValid(const Monster &monster, int enemyId)
-{
-	if (enemyId < 0) {
-		return false;
-	}
-
-	if (enemyId < MAX_PLRS) {
-		return Players[enemyId].plractive;
-	}
-
-	enemyId -= MAX_PLRS;
-	if (static_cast<size_t>(enemyId) >= MaxMonsters) {
-		return false;
-	}
-
-	const Monster &enemy = Monsters[enemyId];
-
-	if (&enemy == &monster) {
-		return false;
-	}
-
-	if (enemy.hitPoints <= 0) {
-		return false;
-	}
-
-	return true;
-}
-
 bool IsTSyncMonsterValidate(const TSyncMonster &monsterSync)
 {
 	const size_t monsterId = monsterSync._mndx;
@@ -242,7 +215,7 @@ bool IsTSyncMonsterValidate(const TSyncMonster &monsterSync)
 	if (!InDungeonBounds({ monsterSync._mx, monsterSync._my }))
 		return false;
 
-	if (!IsEnemyIdValid(Monsters[monsterId], monsterSync._menemy))
+	if (!IsEnemyValid(monsterId, monsterSync._menemy))
 		return false;
 
 	return true;
@@ -294,10 +267,13 @@ uint32_t sync_all_monsters(byte *pbBuf, uint32_t dwMaxLen)
 	return dwMaxLen;
 }
 
-uint32_t OnSyncData(const TCmd *pCmd, size_t pnum)
+uint32_t OnSyncData(const TCmd *pCmd, size_t maxCmdSize, size_t pnum)
 {
 	const auto &header = *reinterpret_cast<const TSyncHeader *>(pCmd);
 	const uint16_t wLen = SDL_SwapLE16(header.wLen);
+
+	if (!ValidateCmdSize(wLen + sizeof(header), maxCmdSize, pnum))
+		return maxCmdSize;
 
 	assert(gbBufferMsgs != 2);
 
@@ -308,7 +284,6 @@ uint32_t OnSyncData(const TCmd *pCmd, size_t pnum)
 		return wLen + sizeof(header);
 	}
 
-	assert(header.wLen % sizeof(TSyncMonster) == 0);
 	int monsterCount = wLen / sizeof(TSyncMonster);
 
 	uint8_t level = header.bLevel;

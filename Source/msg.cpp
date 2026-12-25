@@ -3,6 +3,7 @@
  *
  * Implementation of function for sending and reciving network messages.
  */
+#include <algorithm>
 #include <climits>
 #include <cstdint>
 #include <list>
@@ -25,17 +26,21 @@
 #include "engine/random.hpp"
 #include "engine/world_tile.hpp"
 #include "gamemenu.h"
+#include "items/validation.h"
 #include "levels/crypt.h"
 #include "levels/town.h"
 #include "levels/trigs.h"
 #include "lighting.h"
 #include "missiles.h"
+#include "monsters/validation.hpp"
 #include "nthread.h"
 #include "objects.h"
 #include "options.h"
 #include "pack.h"
 #include "pfile.h"
 #include "plrmsg.h"
+#include "portals/validation.hpp"
+#include "quests/validation.hpp"
 #include "spells.h"
 #include "storm/storm_net.hpp"
 #include "sync.h"
@@ -271,6 +276,22 @@ Item ItemLimbo;
 /** @brief Last sent player command for the local player. */
 TCmdLocParam5 lastSentPlayerCmd;
 
+bool IsMonsterDeltaValid(const DMonsterStr &monster)
+{
+	return InDungeonBounds(monster.position) && monster.hitPoints >= 0;
+}
+
+bool IsPortalDeltaValid(const DPortal &portal)
+{
+	const WorldTilePosition position { portal.x, portal.y };
+	return IsPortalDeltaValid(position, portal.level, portal.ltype, portal.setlvl != 0);
+}
+
+bool IsQuestDeltaValid(quest_id qidx, const MultiQuests &quest)
+{
+	return IsQuestDeltaValid(qidx, quest.qstate, quest.qlog, SDL_SwapLE16(quest.qmsg));
+}
+
 uint8_t GetLevelForMultiplayer(uint8_t level, bool isSetLevel)
 {
 	if (isSetLevel)
@@ -379,14 +400,14 @@ void PrePacket()
 	uint8_t playerId = std::numeric_limits<uint8_t>::max();
 	for (TMegaPkt &pkt : MegaPktList) {
 		byte *data = pkt.data;
-		size_t spaceLeft = sizeof(pkt.data);
-		while (spaceLeft != pkt.spaceLeft) {
+		size_t remainingBytes = sizeof(pkt.data) - pkt.spaceLeft;
+		while (remainingBytes > 0) {
 			auto cmdId = static_cast<_cmd_id>(*data);
 
 			if (cmdId == FAKE_CMD_SETID) {
 				auto *cmd = (TFakeCmdPlr *)data;
 				data += sizeof(*cmd);
-				spaceLeft -= sizeof(*cmd);
+				remainingBytes -= sizeof(*cmd);
 				playerId = cmd->bPlr;
 				continue;
 			}
@@ -394,7 +415,7 @@ void PrePacket()
 			if (cmdId == FAKE_CMD_DROPID) {
 				auto *cmd = (TFakeDropPlr *)data;
 				data += sizeof(*cmd);
-				spaceLeft -= sizeof(*cmd);
+				remainingBytes -= sizeof(*cmd);
 				multi_player_left(cmd->bPlr, SDL_SwapLE32(cmd->dwReason));
 				continue;
 			}
@@ -404,19 +425,24 @@ void PrePacket()
 				return;
 			}
 
-			size_t size = ParseCmd(playerId, (TCmd *)data);
+			size_t size = ParseCmd(playerId, (TCmd *)data, remainingBytes);
 			if (size == 0) {
 				Log("Discarding bad network message");
 				return;
 			}
 			data += size;
-			spaceLeft -= size;
+			remainingBytes -= size;
 		}
 	}
 }
 
 void SendPacket(int pnum, const void *packet, size_t dwSize)
 {
+	if (dwSize > sizeof(TMegaPkt::data)) {
+		Log("Discarding enormous network message");
+		return;
+	}
+
 	TFakeCmdPlr cmd;
 
 	if (pnum != sgnCurrMegaPlayer) {
@@ -425,7 +451,7 @@ void SendPacket(int pnum, const void *packet, size_t dwSize)
 		cmd.bPlr = pnum;
 		SendPacket(pnum, &cmd, sizeof(cmd));
 	}
-	if (MegaPktList.back().spaceLeft < dwSize)
+	if (MegaPktList.empty() || MegaPktList.back().spaceLeft < dwSize)
 		GetNextPacket();
 
 	TMegaPkt &currMegaPkt = MegaPktList.back();
@@ -493,6 +519,8 @@ const byte *DeltaImportItem(const byte *src, const byte *end, TCmdPItem *dst)
 			if (&src[size] + sizeof(TCmdPItem) > end)
 				return nullptr;
 			memcpy(dst, &src[size], sizeof(TCmdPItem));
+			if (!IsItemDeltaValid(*dst))
+				memset(dst, 0xFF, sizeof(TCmdPItem));
 			size += sizeof(TCmdPItem);
 		}
 	}
@@ -595,7 +623,7 @@ byte *DeltaExportJunk(byte *dst)
 		sgJunk.quests[q].qstate = quest._qactive;
 		sgJunk.quests[q].qvar1 = quest._qvar1;
 		sgJunk.quests[q].qvar2 = quest._qvar2;
-		sgJunk.quests[q].qmsg = static_cast<int16_t>(quest._qmsg);
+		sgJunk.quests[q].qmsg = SDL_SwapLE16(static_cast<int16_t>(quest._qmsg));
 		memcpy(dst, &sgJunk.quests[q], sizeof(MultiQuests));
 		dst += sizeof(MultiQuests);
 		q++;
@@ -616,6 +644,8 @@ const byte *DeltaImportJunk(const byte *src, const byte *end)
 			if (src + sizeof(DPortal) > end)
 				return nullptr;
 			memcpy(&sgJunk.portal[i], src, sizeof(DPortal));
+			if (!IsPortalDeltaValid(sgJunk.portal[i]))
+				memset(&sgJunk.portal[i], 0xFF, sizeof(DPortal));
 			src += sizeof(DPortal);
 		}
 	}
@@ -629,6 +659,8 @@ const byte *DeltaImportJunk(const byte *src, const byte *end)
 			return nullptr;
 		}
 		memcpy(&sgJunk.quests[q], src, sizeof(MultiQuests));
+		if (!IsQuestDeltaValid(static_cast<quest_id>(qidx), sgJunk.quests[q]))
+			sgJunk.quests[q].qstate = QUEST_INVALID;
 		src += sizeof(MultiQuests);
 		q++;
 	}
@@ -653,7 +685,13 @@ uint32_t CompressData(byte *buffer, byte *end)
 
 void DeltaImportData(_cmd_id cmd, uint32_t recvOffset, int pnum)
 {
-	size_t deltaSize = recvOffset;
+	// There must be at least one byte of data after the marker byte
+	if (recvOffset <= 1) {
+		Log("Received empty deltas, dropping player {}", pnum);
+		SNetDropPlayer(pnum, LEAVE_DROP);
+		return;
+	}
+	size_t deltaSize = recvOffset - 1;
 
 #ifdef USE_PKWARE
 	if (sgRecvBuf[0] != byte { 0 }) {
@@ -678,7 +716,9 @@ void DeltaImportData(_cmd_id cmd, uint32_t recvOffset, int pnum)
 		src = DeltaImportObjects(src, end, deltaLevel.object);
 		src = DeltaImportMonster(src, end, deltaLevel.monster);
 	} else {
-		app_fatal(StrCat("Unkown network message type: ", cmd));
+		Log("Received invalid deltas, dropping player {}", pnum);
+		SNetDropPlayer(pnum, LEAVE_DROP);
+		return;
 	}
 
 	if (src == nullptr) {
@@ -690,11 +730,14 @@ void DeltaImportData(_cmd_id cmd, uint32_t recvOffset, int pnum)
 	sgbDeltaChunks++;
 }
 
-size_t OnLevelData(int pnum, const TCmd *pCmd)
+size_t OnLevelData(int pnum, const TCmd *pCmd, size_t maxCmdSize)
 {
 	const auto &message = *reinterpret_cast<const TCmdPlrInfoHdr *>(pCmd);
 	const uint16_t wBytes = SDL_SwapLE16(message.wBytes);
 	const uint16_t wOffset = SDL_SwapLE16(message.wOffset);
+
+	if (!ValidateCmdSize(wBytes + sizeof(message), maxCmdSize, pnum))
+		return maxCmdSize;
 
 	if (gbDeltaSender != pnum) {
 		if (message.bCmd != CMD_DLEVEL_END && (message.bCmd != CMD_DLEVEL || wOffset != 0)) {
@@ -733,7 +776,12 @@ size_t OnLevelData(int pnum, const TCmd *pCmd)
 		return wBytes + sizeof(message);
 	}
 
-	assert(wOffset == sgdwRecvOffset);
+	if (wOffset != sgdwRecvOffset) {
+		Log("Received deltas out of order, dropping player {}", pnum);
+		SNetDropPlayer(pnum, LEAVE_DROP);
+		return wBytes + sizeof(message);
+	}
+
 	memcpy(&sgRecvBuf[sgdwRecvOffset], &message + 1, wBytes);
 	sgdwRecvOffset += wBytes;
 	return wBytes + sizeof(message);
@@ -812,7 +860,9 @@ bool DeltaGetItem(const TCmdGItem &message, uint8_t bLevel)
 			return true;
 		}
 
+#ifdef _DEBUG
 		app_fatal("delta:1");
+#endif
 	}
 
 	if ((message.def.wCI & CF_PREGEN) == 0)
@@ -858,9 +908,11 @@ void DeltaPutItem(const TCmdPItem &message, Point position, const Player &player
 		    && item.def.wIndx == message.def.wIndx
 		    && item.def.wCI == message.def.wCI
 		    && item.def.dwSeed == message.def.dwSeed) {
-			if (item.bCmd == TCmdPItem::DroppedItem)
-				return;
-			app_fatal(_("Trying to drop a floor item?"));
+			if (item.bCmd != TCmdPItem::DroppedItem) {
+				Log("Suspicious floor item duplication, dropping player {}", player.getId());
+				SNetDropPlayer(player.getId(), LEAVE_DROP);
+			}
+			return;
 		}
 	}
 
@@ -1061,6 +1113,8 @@ bool IsPItemValid(const TCmdPItem &message, const Player &player)
 		return false;
 
 	auto idx = static_cast<_item_indexes>(SDL_SwapLE16(message.def.wIndx));
+	if (idx < 0 || idx > IDI_LAST)
+		return false;
 
 	if (idx != IDI_EAR) {
 		uint16_t creationFlags = SDL_SwapLE16(message.item.wCI);
@@ -1252,7 +1306,8 @@ size_t OnGetItem(const TCmd *pCmd, size_t pnum)
 							InvGetItem(*MyPlayer, ii);
 					} else {
 						int activeItemIndex = FindGetItem(dwSeed, wIndx, wCI);
-						InvGetItem(*MyPlayer, ActiveItems[activeItemIndex]);
+						if (activeItemIndex != -1)
+							InvGetItem(*MyPlayer, ActiveItems[activeItemIndex]);
 					}
 				} else {
 					SyncGetItem(position, dwSeed, wIndx, wCI);
@@ -1939,7 +1994,8 @@ size_t OnOperateObject(const TCmd &pCmd, size_t pnum)
 	} else {
 		Player &player = Players[pnum];
 		WorldTilePosition position { message.x, message.y };
-		assert(InDungeonBounds(position));
+		if (!InDungeonBounds(position))
+			return sizeof(message);
 		if (player.isOnActiveLevel()) {
 			Object *object = FindObjectAtPosition(position);
 			if (object != nullptr)
@@ -1960,7 +2016,8 @@ size_t OnBreakObject(const TCmd &pCmd, size_t pnum)
 	} else {
 		Player &player = Players[pnum];
 		WorldTilePosition position { message.x, message.y };
-		assert(InDungeonBounds(position));
+		if (!InDungeonBounds(position))
+			return sizeof(message);
 		if (player.isOnActiveLevel()) {
 			Object *object = FindObjectAtPosition(position);
 			if (object != nullptr)
@@ -2128,10 +2185,13 @@ size_t OnSpawnItem(const TCmd *pCmd, size_t pnum)
 	return sizeof(message);
 }
 
-size_t OnSendPlayerInfo(const TCmd *pCmd, size_t pnum)
+size_t OnSendPlayerInfo(const TCmd *pCmd, size_t maxCmdSize, size_t pnum)
 {
 	const auto &message = *reinterpret_cast<const TCmdPlrInfoHdr *>(pCmd);
 	const uint16_t wBytes = SDL_SwapLE16(message.wBytes);
+
+	if (!ValidateCmdSize(wBytes + sizeof(message), maxCmdSize, pnum))
+		return maxCmdSize;
 
 	if (gbBufferMsgs == 1)
 		SendPacket(pnum, &message, wBytes + sizeof(message));
@@ -2326,15 +2386,18 @@ size_t OnSetVitality(const TCmd *pCmd, size_t pnum)
 	return sizeof(message);
 }
 
-size_t OnString(const TCmd *pCmd, Player &player)
+size_t OnString(const TCmd *pCmd, size_t maxCmdSize, Player &player)
 {
-	auto *p = (TCmdString *)pCmd;
+	const auto &message = *reinterpret_cast<const TCmdString *>(pCmd);
+	const size_t headerSize = sizeof(message) - sizeof(message.str);
+	const string_view data { message.str, std::min(sizeof(message.str), maxCmdSize - headerSize) };
+	const string_view text = data.substr(0, data.find('\0'));
 
-	int len = strlen(p->str);
 	if (gbBufferMsgs == 0)
-		SendPlrMsg(player, p->str);
+		SendPlrMsg(player, text);
 
-	return len + 2; // length of string + nul terminator + sizeof(p->bCmd)
+	const size_t nullSize = text.size() != data.size() ? 1 : 0;
+	return headerSize + text.size() + nullSize;
 }
 
 size_t OnFriendlyMode(const TCmd *pCmd, Player &player) // NOLINT(misc-unused-parameters)
@@ -2351,8 +2414,11 @@ size_t OnSyncQuest(const TCmd *pCmd, size_t pnum)
 	if (gbBufferMsgs == 1) {
 		SendPacket(pnum, &message, sizeof(message));
 	} else {
-		if (pnum != MyPlayerId && message.q < MAXQUESTS && message.qstate <= QUEST_HIVE_DONE)
-			SetMultiQuest(message.q, message.qstate, message.qlog != 0, message.qvar1, message.qvar2, message.qmsg);
+		const int16_t qmsg = SDL_SwapLE16(message.qmsg);
+		if (pnum != MyPlayerId && message.q >= 0 && message.q < MAXQUESTS
+		    && IsQuestDeltaValid(static_cast<quest_id>(message.q), message.qstate, message.qlog, qmsg)) {
+			SetMultiQuest(message.q, message.qstate, message.qlog != 0, message.qvar1, message.qvar2, qmsg);
+		}
 	}
 
 	return sizeof(message);
@@ -2377,12 +2443,13 @@ size_t OnCheatExperience(const TCmd *pCmd, size_t pnum) // NOLINT(misc-unused-pa
 size_t OnChangeSpellLevel(const TCmd *pCmd, size_t pnum) // NOLINT(misc-unused-parameters)
 {
 	const auto &message = *reinterpret_cast<const TCmdParam2 *>(pCmd);
-	const SpellID spellID = static_cast<SpellID>(SDL_SwapLE16(message.wParam1));
+	const uint16_t spellIdx = SDL_SwapLE16(message.wParam1);
 	const uint8_t spellLevel = std::min(static_cast<uint8_t>(SDL_SwapLE16(message.wParam2)), MaxSpellLevel);
 
 	if (gbBufferMsgs == 1) {
-		SendPacket(pnum, pCmd, sizeof(*pCmd));
-	} else {
+		SendPacket(pnum, &message, sizeof(message));
+	} else if (spellIdx > static_cast<uint16_t>(SpellID::Null) && spellIdx <= static_cast<uint16_t>(SpellID::LAST)) {
+		const auto spellID = static_cast<SpellID>(spellIdx);
 		Player &player = Players[pnum];
 		player._pMemSpells |= GetSpellBitmask(spellID);
 		player._pSplLvl[static_cast<size_t>(spellID)] = spellLevel;
@@ -2456,6 +2523,295 @@ size_t OnOpenGrave(const TCmd *pCmd)
 			PlaySFX(IS_SARC);
 	}
 	return sizeof(*pCmd);
+}
+
+/**
+ * @brief Gets the size of messages that always have the same size, or 0 for all other messages
+ */
+size_t GetFixedCmdSize(_cmd_id cmd)
+{
+	switch (cmd) {
+	case CMD_CHEAT_EXPERIENCE:
+	case CMD_DEBUG:
+	case CMD_DEACTIVATEPORTAL:
+	case CMD_FRIENDLYMODE:
+	case CMD_RETOWN:
+	case CMD_SETSHIELD:
+	case CMD_REMSHIELD:
+	case CMD_NAKRUL:
+	case CMD_OPENHIVE:
+	case CMD_OPENGRAVE:
+	case CMD_PLRALIVE:
+		return sizeof(TCmd);
+	case CMD_WALKXY:
+	case CMD_ATTACKXY:
+	case CMD_SATTACKXY:
+	case CMD_RATTACKXY:
+	case CMD_OPOBJXY:
+	case CMD_DISARMXY:
+	case CMD_OPOBJT:
+	case CMD_KILLGOLEM:
+	case CMD_OPENDOOR:
+	case CMD_CLOSEDOOR:
+	case CMD_OPERATEOBJ:
+	case CMD_BREAKOBJ:
+		return sizeof(TCmdLoc);
+	case CMD_GOTOGETITEM:
+	case CMD_GOTOAGETITEM:
+	case CMD_TALKXY:
+	case CMD_MONSTDEATH:
+		return sizeof(TCmdLocParam1);
+	case CMD_PLAYER_JOINLEVEL:
+		return sizeof(TCmdLocParam2);
+	case CMD_SPELLXY:
+	case CMD_ACTIVATEPORTAL:
+		return sizeof(TCmdLocParam3);
+	case CMD_SPELLXYD:
+		return sizeof(TCmdLocParam4);
+	case CMD_ADDSTR:
+	case CMD_ADDMAG:
+	case CMD_ADDDEX:
+	case CMD_ADDVIT:
+	case CMD_ATTACKID:
+	case CMD_ATTACKPID:
+	case CMD_RATTACKID:
+	case CMD_RATTACKPID:
+	case CMD_KNOCKBACK:
+	case CMD_RESURRECT:
+	case CMD_HEALOTHER:
+	case CMD_WARP:
+	case CMD_PLRDEAD:
+	case CMD_DELINVITEMS:
+	case CMD_DELBELTITEMS:
+	case CMD_PLRLEVEL:
+	case CMD_SETSTR:
+	case CMD_SETMAG:
+	case CMD_SETDEX:
+	case CMD_SETVIT:
+	case CMD_SETREFLECT:
+		return sizeof(TCmdParam1);
+	case CMD_NEWLVL:
+	case CMD_CHANGE_SPELL_LEVEL:
+		return sizeof(TCmdParam2);
+	case CMD_SPELLID:
+	case CMD_SPELLPID:
+		return sizeof(TCmdParam4);
+	case CMD_REQUESTGITEM:
+	case CMD_GETITEM:
+	case CMD_REQUESTAGITEM:
+	case CMD_AGETITEM:
+	case CMD_ITEMEXTRA:
+		return sizeof(TCmdGItem);
+	case CMD_PUTITEM:
+	case CMD_SYNCPUTITEM:
+	case CMD_SPAWNITEM:
+	case CMD_DROPITEM:
+		return sizeof(TCmdPItem);
+	case CMD_CHANGEPLRITEMS:
+	case CMD_CHANGEINVITEMS:
+	case CMD_CHANGEBELTITEMS:
+		return sizeof(TCmdChItem);
+	case CMD_DELPLRITEMS:
+		return sizeof(TCmdDelItem);
+	case CMD_PLRDAMAGE:
+		return sizeof(TCmdDamage);
+	case CMD_MONSTDAMAGE:
+		return sizeof(TCmdMonDamage);
+	case CMD_AWAKEGOLEM:
+		return sizeof(TCmdGolem);
+	case CMD_SYNCQUEST:
+		return sizeof(TCmdQuest);
+	default:
+		return 0;
+	}
+}
+
+/**
+ * @brief Gets the size of the part that is always present in a message, the handlers of
+ * messages with a variable size are responsible for validating the size of the remaining part
+ */
+size_t GetMinCmdSize(_cmd_id cmd)
+{
+	switch (cmd) {
+	case CMD_SYNCDATA:
+		return sizeof(TSyncHeader);
+	case CMD_ACK_PLRINFO:
+	case CMD_SEND_PLRINFO:
+	case CMD_DLEVEL:
+	case CMD_DLEVEL_JUNK:
+	case CMD_DLEVEL_END:
+		return sizeof(TCmdPlrInfoHdr);
+	default:
+		return std::max(GetFixedCmdSize(cmd), sizeof(TCmd));
+	}
+}
+
+size_t HandleCmd(size_t pnum, const TCmd *pCmd, size_t maxCmdSize)
+{
+	Player &player = Players[pnum];
+
+	switch (pCmd->bCmd) {
+	case CMD_SYNCDATA:
+		return OnSyncData(pCmd, maxCmdSize, pnum);
+	case CMD_WALKXY:
+		return OnWalk(pCmd, player);
+	case CMD_ADDSTR:
+		return OnAddStrength(pCmd, pnum);
+	case CMD_ADDDEX:
+		return OnAddDexterity(pCmd, pnum);
+	case CMD_ADDMAG:
+		return OnAddMagic(pCmd, pnum);
+	case CMD_ADDVIT:
+		return OnAddVitality(pCmd, pnum);
+	case CMD_GOTOGETITEM:
+		return OnGotoGetItem(pCmd, player);
+	case CMD_REQUESTGITEM:
+		return OnRequestGetItem(pCmd, player);
+	case CMD_GETITEM:
+		return OnGetItem(pCmd, pnum);
+	case CMD_GOTOAGETITEM:
+		return OnGotoAutoGetItem(pCmd, player);
+	case CMD_REQUESTAGITEM:
+		return OnRequestAutoGetItem(pCmd, player);
+	case CMD_AGETITEM:
+		return OnAutoGetItem(pCmd, pnum);
+	case CMD_ITEMEXTRA:
+		return OnItemExtra(pCmd, pnum);
+	case CMD_PUTITEM:
+		return OnPutItem(pCmd, pnum);
+	case CMD_SYNCPUTITEM:
+		return OnSyncPutItem(pCmd, pnum);
+	case CMD_SPAWNITEM:
+		return OnSpawnItem(pCmd, pnum);
+	case CMD_ATTACKXY:
+		return OnAttackTile(pCmd, player);
+	case CMD_SATTACKXY:
+		return OnStandingAttackTile(pCmd, player);
+	case CMD_RATTACKXY:
+		return OnRangedAttackTile(pCmd, player);
+	case CMD_SPELLXYD:
+		return OnSpellWall(pCmd, player);
+	case CMD_SPELLXY:
+		return OnSpellTile(pCmd, player);
+	case CMD_OPOBJXY:
+		return OnObjectTileAction(*pCmd, player, ACTION_OPERATE);
+	case CMD_DISARMXY:
+		return OnObjectTileAction(*pCmd, player, ACTION_DISARM);
+	case CMD_OPOBJT:
+		return OnObjectTileAction(*pCmd, player, ACTION_OPERATETK, false);
+	case CMD_ATTACKID:
+		return OnAttackMonster(pCmd, player);
+	case CMD_ATTACKPID:
+		return OnAttackPlayer(pCmd, player);
+	case CMD_RATTACKID:
+		return OnRangedAttackMonster(pCmd, player);
+	case CMD_RATTACKPID:
+		return OnRangedAttackPlayer(pCmd, player);
+	case CMD_SPELLID:
+		return OnSpellMonster(pCmd, player);
+	case CMD_SPELLPID:
+		return OnSpellPlayer(pCmd, player);
+	case CMD_KNOCKBACK:
+		return OnKnockback(pCmd, pnum);
+	case CMD_RESURRECT:
+		return OnResurrect(pCmd, pnum);
+	case CMD_HEALOTHER:
+		return OnHealOther(pCmd, player);
+	case CMD_TALKXY:
+		return OnTalkXY(pCmd, player);
+	case CMD_DEBUG:
+		return OnDebug(pCmd);
+	case CMD_NEWLVL:
+		return OnNewLevel(pCmd, pnum);
+	case CMD_WARP:
+		return OnWarp(pCmd, pnum);
+	case CMD_MONSTDEATH:
+		return OnMonstDeath(pCmd, pnum);
+	case CMD_KILLGOLEM:
+		return OnKillGolem(pCmd, pnum);
+	case CMD_AWAKEGOLEM:
+		return OnAwakeGolem(pCmd, pnum);
+	case CMD_MONSTDAMAGE:
+		return OnMonstDamage(pCmd, pnum);
+	case CMD_PLRDEAD:
+		return OnPlayerDeath(pCmd, pnum);
+	case CMD_PLRDAMAGE:
+		return OnPlayerDamage(pCmd, player);
+	case CMD_OPENDOOR:
+	case CMD_CLOSEDOOR:
+	case CMD_OPERATEOBJ:
+		return OnOperateObject(*pCmd, pnum);
+	case CMD_BREAKOBJ:
+		return OnBreakObject(*pCmd, pnum);
+	case CMD_CHANGEPLRITEMS:
+		return OnChangePlayerItems(pCmd, pnum);
+	case CMD_DELPLRITEMS:
+		return OnDeletePlayerItems(pCmd, pnum);
+	case CMD_CHANGEINVITEMS:
+		return OnChangeInventoryItems(pCmd, pnum);
+	case CMD_DELINVITEMS:
+		return OnDeleteInventoryItems(pCmd, pnum);
+	case CMD_CHANGEBELTITEMS:
+		return OnChangeBeltItems(pCmd, pnum);
+	case CMD_DELBELTITEMS:
+		return OnDeleteBeltItems(pCmd, pnum);
+	case CMD_PLRLEVEL:
+		return OnPlayerLevel(pCmd, pnum);
+	case CMD_DROPITEM:
+		return OnDropItem(pCmd, pnum);
+	case CMD_ACK_PLRINFO:
+	case CMD_SEND_PLRINFO:
+		return OnSendPlayerInfo(pCmd, maxCmdSize, pnum);
+	case CMD_PLAYER_JOINLEVEL:
+		return OnPlayerJoinLevel(pCmd, pnum);
+	case CMD_ACTIVATEPORTAL:
+		return OnActivatePortal(pCmd, pnum);
+	case CMD_DEACTIVATEPORTAL:
+		return OnDeactivatePortal(pCmd, pnum);
+	case CMD_RETOWN:
+		return OnRestartTown(pCmd, pnum);
+	case CMD_SETSTR:
+		return OnSetStrength(pCmd, pnum);
+	case CMD_SETMAG:
+		return OnSetMagic(pCmd, pnum);
+	case CMD_SETDEX:
+		return OnSetDexterity(pCmd, pnum);
+	case CMD_SETVIT:
+		return OnSetVitality(pCmd, pnum);
+	case CMD_STRING:
+		return OnString(pCmd, maxCmdSize, player);
+	case CMD_FRIENDLYMODE:
+		return OnFriendlyMode(pCmd, player);
+	case CMD_SYNCQUEST:
+		return OnSyncQuest(pCmd, pnum);
+	case CMD_CHEAT_EXPERIENCE:
+		return OnCheatExperience(pCmd, pnum);
+	case CMD_CHANGE_SPELL_LEVEL:
+		return OnChangeSpellLevel(pCmd, pnum);
+	case CMD_SETSHIELD:
+		return OnSetShield(pCmd, player);
+	case CMD_REMSHIELD:
+		return OnRemoveShield(pCmd, player);
+	case CMD_SETREFLECT:
+		return OnSetReflect(pCmd, player);
+	case CMD_NAKRUL:
+		return OnNakrul(pCmd);
+	case CMD_OPENHIVE:
+		return OnOpenHive(pCmd, pnum);
+	case CMD_OPENGRAVE:
+		return OnOpenGrave(pCmd);
+	case CMD_PLRALIVE:
+		return OnPlayerAlive(pCmd, pnum);
+	default:
+		break;
+	}
+
+	if (pCmd->bCmd < CMD_DLEVEL || pCmd->bCmd > CMD_DLEVEL_END) {
+		SNetDropPlayer(pnum, LEAVE_DROP);
+		return 0;
+	}
+
+	return OnLevelData(pnum, pCmd, maxCmdSize);
 }
 
 } // namespace
@@ -2667,7 +3023,7 @@ void DeltaSyncJunk()
 			quest._qactive = sgJunk.quests[q].qstate;
 			quest._qvar1 = sgJunk.quests[q].qvar1;
 			quest._qvar2 = sgJunk.quests[q].qvar2;
-			quest._qmsg = static_cast<_speech_id>(sgJunk.quests[q].qmsg);
+			quest._qmsg = static_cast<_speech_id>(SDL_SwapLE16(sgJunk.quests[q].qmsg));
 		}
 		q++;
 	}
@@ -2749,24 +3105,23 @@ void DeltaLoadLevel()
 	DLevel &deltaLevel = GetDeltaLevel(localLevel);
 	if (leveltype != DTYPE_TOWN) {
 		for (size_t i = 0; i < MaxMonsters; i++) {
-			if (deltaLevel.monster[i].position.x == 0xFF)
+			const DMonsterStr &deltaMonster = deltaLevel.monster[i];
+			if (!IsMonsterDeltaValid(deltaMonster))
 				continue;
 
 			auto &monster = Monsters[i];
 			M_ClearSquares(monster);
 			{
-				const WorldTilePosition position = deltaLevel.monster[i].position;
+				const WorldTilePosition position = deltaMonster.position;
 				monster.position.tile = position;
 				monster.position.old = position;
 				monster.position.future = position;
 				if (monster.lightId != NO_LIGHT)
 					ChangeLightXY(monster.lightId, position);
 			}
-			if (deltaLevel.monster[i].hitPoints != -1) {
-				monster.hitPoints = deltaLevel.monster[i].hitPoints;
-				monster.whoHit = deltaLevel.monster[i].mWhoHit;
-			}
-			if (deltaLevel.monster[i].hitPoints == 0) {
+			monster.hitPoints = deltaMonster.hitPoints;
+			monster.whoHit = deltaMonster.mWhoHit;
+			if (deltaMonster.hitPoints == 0) {
 				M_ClearSquares(monster);
 				if (monster.ai != MonsterAIID::Diablo) {
 					if (monster.isUnique()) {
@@ -2777,19 +3132,29 @@ void DeltaLoadLevel()
 				}
 				monster.isInvalid = true;
 				M_UpdateRelations(monster);
-			} else {
-				decode_enemy(monster, deltaLevel.monster[i]._menemy);
-				if (monster.position.tile != Point { 0, 0 } && monster.position.tile != GolemHoldingCell)
-					dMonster[monster.position.tile.x][monster.position.tile.y] = i + 1;
-				if (monster.type().type == MT_GOLEM) {
-					GolumAi(monster);
-					monster.flags |= (MFLAG_TARGETS_MONSTER | MFLAG_GOLEM);
-				} else {
-					M_StartStand(monster, monster.direction);
-				}
-				monster.activeForTicks = deltaLevel.monster[i]._mactive;
 			}
 		}
+
+		// Separate loop ensures that monster hitpoints are synced before attempting to validate enemy IDs
+		for (size_t i = 0; i < MaxMonsters; i++) {
+			const DMonsterStr &deltaMonster = deltaLevel.monster[i];
+			if (!IsMonsterDeltaValid(deltaMonster) || deltaMonster.hitPoints == 0)
+				continue;
+
+			auto &monster = Monsters[i];
+			if (IsEnemyValid(i, deltaMonster._menemy))
+				decode_enemy(monster, deltaMonster._menemy);
+			if (monster.position.tile != Point { 0, 0 } && monster.position.tile != GolemHoldingCell)
+				dMonster[monster.position.tile.x][monster.position.tile.y] = i + 1;
+			if (monster.type().type == MT_GOLEM) {
+				GolumAi(monster);
+				monster.flags |= (MFLAG_TARGETS_MONSTER | MFLAG_GOLEM);
+			} else {
+				M_StartStand(monster, monster.direction);
+			}
+			monster.activeForTicks = deltaMonster._mactive;
+		}
+
 		auto localLevelIt = LocalLevels.find(localLevel);
 		if (localLevelIt != LocalLevels.end())
 			memcpy(AutomapView, &localLevelIt->second, sizeof(AutomapView));
@@ -2850,6 +3215,9 @@ void DeltaLoadLevel()
 			}
 		}
 		if (deltaLevel.item[i].bCmd == TCmdPItem::DroppedItem) {
+			// The delta table can hold more items than a level can
+			if (ActiveItemCount >= MAXITEMS)
+				continue;
 			int ii = AllocateItem();
 			auto &item = Items[ii];
 			RecreateItem(*MyPlayer, deltaLevel.item[i], item);
@@ -3047,7 +3415,7 @@ void NetSendCmdQuest(bool bHiPri, const Quest &quest)
 	cmd.qlog = quest._qlog ? 1 : 0;
 	cmd.qvar1 = quest._qvar1;
 	cmd.qvar2 = quest._qvar2;
-	cmd.qmsg = quest._qmsg;
+	cmd.qmsg = SDL_SwapLE16(static_cast<int16_t>(quest._qmsg));
 
 	if (bHiPri)
 		NetSendHiPri(MyPlayerId, (byte *)&cmd, sizeof(cmd));
@@ -3208,180 +3576,36 @@ void delta_close_portal(int pnum)
 	memset(&sgJunk.portal[pnum], 0xFF, sizeof(sgJunk.portal[pnum]));
 }
 
-size_t ParseCmd(size_t pnum, const TCmd *pCmd)
+bool ValidateCmdSize(size_t requiredCmdSize, size_t maxCmdSize, size_t playerId)
 {
-	sbLastCmd = pCmd->bCmd;
+	if (requiredCmdSize <= maxCmdSize)
+		return true;
+
+	Log("Suspiciously small packet size, dropping player {}", playerId);
+	SNetDropPlayer(playerId, LEAVE_DROP);
+	return false;
+}
+
+size_t ParseCmd(size_t pnum, const TCmd *pCmd, size_t maxCmdSize)
+{
+	if (!ValidateCmdSize(sizeof(TCmd), maxCmdSize, pnum))
+		return 0;
+
+	const _cmd_id cmdId = pCmd->bCmd;
+	sbLastCmd = cmdId;
 	if (sgwPackPlrOffsetTbl[pnum] != 0 && sbLastCmd != CMD_ACK_PLRINFO && sbLastCmd != CMD_SEND_PLRINFO)
 		return 0;
 
-	Player &player = Players[pnum];
-
 #ifdef LOG_RECEIVED_MESSAGES
-	Log("📥 {}", CmdIdString(pCmd->bCmd));
+	Log("📥 {}", CmdIdString(cmdId));
 #endif
 
-	switch (pCmd->bCmd) {
-	case CMD_SYNCDATA:
-		return OnSyncData(pCmd, pnum);
-	case CMD_WALKXY:
-		return OnWalk(pCmd, player);
-	case CMD_ADDSTR:
-		return OnAddStrength(pCmd, pnum);
-	case CMD_ADDDEX:
-		return OnAddDexterity(pCmd, pnum);
-	case CMD_ADDMAG:
-		return OnAddMagic(pCmd, pnum);
-	case CMD_ADDVIT:
-		return OnAddVitality(pCmd, pnum);
-	case CMD_GOTOGETITEM:
-		return OnGotoGetItem(pCmd, player);
-	case CMD_REQUESTGITEM:
-		return OnRequestGetItem(pCmd, player);
-	case CMD_GETITEM:
-		return OnGetItem(pCmd, pnum);
-	case CMD_GOTOAGETITEM:
-		return OnGotoAutoGetItem(pCmd, player);
-	case CMD_REQUESTAGITEM:
-		return OnRequestAutoGetItem(pCmd, player);
-	case CMD_AGETITEM:
-		return OnAutoGetItem(pCmd, pnum);
-	case CMD_ITEMEXTRA:
-		return OnItemExtra(pCmd, pnum);
-	case CMD_PUTITEM:
-		return OnPutItem(pCmd, pnum);
-	case CMD_SYNCPUTITEM:
-		return OnSyncPutItem(pCmd, pnum);
-	case CMD_SPAWNITEM:
-		return OnSpawnItem(pCmd, pnum);
-	case CMD_ATTACKXY:
-		return OnAttackTile(pCmd, player);
-	case CMD_SATTACKXY:
-		return OnStandingAttackTile(pCmd, player);
-	case CMD_RATTACKXY:
-		return OnRangedAttackTile(pCmd, player);
-	case CMD_SPELLXYD:
-		return OnSpellWall(pCmd, player);
-	case CMD_SPELLXY:
-		return OnSpellTile(pCmd, player);
-	case CMD_OPOBJXY:
-		return OnObjectTileAction(*pCmd, player, ACTION_OPERATE);
-	case CMD_DISARMXY:
-		return OnObjectTileAction(*pCmd, player, ACTION_DISARM);
-	case CMD_OPOBJT:
-		return OnObjectTileAction(*pCmd, player, ACTION_OPERATETK, false);
-	case CMD_ATTACKID:
-		return OnAttackMonster(pCmd, player);
-	case CMD_ATTACKPID:
-		return OnAttackPlayer(pCmd, player);
-	case CMD_RATTACKID:
-		return OnRangedAttackMonster(pCmd, player);
-	case CMD_RATTACKPID:
-		return OnRangedAttackPlayer(pCmd, player);
-	case CMD_SPELLID:
-		return OnSpellMonster(pCmd, player);
-	case CMD_SPELLPID:
-		return OnSpellPlayer(pCmd, player);
-	case CMD_KNOCKBACK:
-		return OnKnockback(pCmd, pnum);
-	case CMD_RESURRECT:
-		return OnResurrect(pCmd, pnum);
-	case CMD_HEALOTHER:
-		return OnHealOther(pCmd, player);
-	case CMD_TALKXY:
-		return OnTalkXY(pCmd, player);
-	case CMD_DEBUG:
-		return OnDebug(pCmd);
-	case CMD_NEWLVL:
-		return OnNewLevel(pCmd, pnum);
-	case CMD_WARP:
-		return OnWarp(pCmd, pnum);
-	case CMD_MONSTDEATH:
-		return OnMonstDeath(pCmd, pnum);
-	case CMD_KILLGOLEM:
-		return OnKillGolem(pCmd, pnum);
-	case CMD_AWAKEGOLEM:
-		return OnAwakeGolem(pCmd, pnum);
-	case CMD_MONSTDAMAGE:
-		return OnMonstDamage(pCmd, pnum);
-	case CMD_PLRDEAD:
-		return OnPlayerDeath(pCmd, pnum);
-	case CMD_PLRDAMAGE:
-		return OnPlayerDamage(pCmd, player);
-	case CMD_OPENDOOR:
-	case CMD_CLOSEDOOR:
-	case CMD_OPERATEOBJ:
-		return OnOperateObject(*pCmd, pnum);
-	case CMD_BREAKOBJ:
-		return OnBreakObject(*pCmd, pnum);
-	case CMD_CHANGEPLRITEMS:
-		return OnChangePlayerItems(pCmd, pnum);
-	case CMD_DELPLRITEMS:
-		return OnDeletePlayerItems(pCmd, pnum);
-	case CMD_CHANGEINVITEMS:
-		return OnChangeInventoryItems(pCmd, pnum);
-	case CMD_DELINVITEMS:
-		return OnDeleteInventoryItems(pCmd, pnum);
-	case CMD_CHANGEBELTITEMS:
-		return OnChangeBeltItems(pCmd, pnum);
-	case CMD_DELBELTITEMS:
-		return OnDeleteBeltItems(pCmd, pnum);
-	case CMD_PLRLEVEL:
-		return OnPlayerLevel(pCmd, pnum);
-	case CMD_DROPITEM:
-		return OnDropItem(pCmd, pnum);
-	case CMD_ACK_PLRINFO:
-	case CMD_SEND_PLRINFO:
-		return OnSendPlayerInfo(pCmd, pnum);
-	case CMD_PLAYER_JOINLEVEL:
-		return OnPlayerJoinLevel(pCmd, pnum);
-	case CMD_ACTIVATEPORTAL:
-		return OnActivatePortal(pCmd, pnum);
-	case CMD_DEACTIVATEPORTAL:
-		return OnDeactivatePortal(pCmd, pnum);
-	case CMD_RETOWN:
-		return OnRestartTown(pCmd, pnum);
-	case CMD_SETSTR:
-		return OnSetStrength(pCmd, pnum);
-	case CMD_SETMAG:
-		return OnSetMagic(pCmd, pnum);
-	case CMD_SETDEX:
-		return OnSetDexterity(pCmd, pnum);
-	case CMD_SETVIT:
-		return OnSetVitality(pCmd, pnum);
-	case CMD_STRING:
-		return OnString(pCmd, player);
-	case CMD_FRIENDLYMODE:
-		return OnFriendlyMode(pCmd, player);
-	case CMD_SYNCQUEST:
-		return OnSyncQuest(pCmd, pnum);
-	case CMD_CHEAT_EXPERIENCE:
-		return OnCheatExperience(pCmd, pnum);
-	case CMD_CHANGE_SPELL_LEVEL:
-		return OnChangeSpellLevel(pCmd, pnum);
-	case CMD_SETSHIELD:
-		return OnSetShield(pCmd, player);
-	case CMD_REMSHIELD:
-		return OnRemoveShield(pCmd, player);
-	case CMD_SETREFLECT:
-		return OnSetReflect(pCmd, player);
-	case CMD_NAKRUL:
-		return OnNakrul(pCmd);
-	case CMD_OPENHIVE:
-		return OnOpenHive(pCmd, pnum);
-	case CMD_OPENGRAVE:
-		return OnOpenGrave(pCmd);
-	case CMD_PLRALIVE:
-		return OnPlayerAlive(pCmd, pnum);
-	default:
-		break;
-	}
+	if (!ValidateCmdSize(GetMinCmdSize(cmdId), maxCmdSize, pnum))
+		return maxCmdSize;
 
-	if (pCmd->bCmd < CMD_DLEVEL || pCmd->bCmd > CMD_DLEVEL_END) {
-		SNetDropPlayer(pnum, LEAVE_DROP);
-		return 0;
-	}
-
-	return OnLevelData(pnum, pCmd);
+	const size_t size = HandleCmd(pnum, pCmd, maxCmdSize);
+	assert(GetFixedCmdSize(cmdId) == 0 || size == GetFixedCmdSize(cmdId));
+	return size;
 }
 
 } // namespace devilution

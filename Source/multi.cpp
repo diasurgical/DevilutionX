@@ -29,6 +29,7 @@
 #include "tmsg.h"
 #include "utils/endian_read.hpp"
 #include "utils/language.h"
+#include "utils/log.hpp"
 #include "utils/stdcompat/cstddef.hpp"
 #include "utils/stdcompat/string_view.hpp"
 #include "utils/str_cat.hpp"
@@ -335,7 +336,7 @@ void BeginTimeout()
 void HandleAllPackets(size_t pnum, const byte *data, size_t size)
 {
 	for (unsigned offset = 0; offset < size;) {
-		size_t messageSize = ParseCmd(pnum, reinterpret_cast<const TCmd *>(&data[offset]));
+		size_t messageSize = ParseCmd(pnum, reinterpret_cast<const TCmd *>(&data[offset]), size - offset);
 		if (messageSize == 0) {
 			break;
 		}
@@ -648,6 +649,8 @@ void multi_process_network_packets()
 			continue;
 		Player &player = Players[playerId];
 		if (!IsNetPlayerValid(player)) {
+			if (gbBufferMsgs == 0 && dwMsgSize == sizeof(TPktHdr))
+				continue;
 			_cmd_id cmd = *(const _cmd_id *)(pkt + 1);
 			if (gbBufferMsgs == 0 && IsNoneOf(cmd, CMD_SEND_PLRINFO, CMD_ACK_PLRINFO)) {
 				// Distrust all messages until
@@ -829,10 +832,19 @@ void recv_plrinfo(int pnum, const TCmdPlrInfoHdr &header, bool recv)
 		return;
 	}
 	auto &packedPlayer = PackedPlayerBuffer[pnum];
+	const uint16_t wOffset = SDL_SwapLE16(header.wOffset);
+	const uint16_t wBytes = SDL_SwapLE16(header.wBytes);
 
-	if (sgwPackPlrOffsetTbl[pnum] != SDL_SwapLE16(header.wOffset)) {
+	if (static_cast<size_t>(wOffset) + wBytes > sizeof(packedPlayer)) {
+		Log("Received too much player info, dropping player {}", pnum);
 		sgwPackPlrOffsetTbl[pnum] = 0;
-		if (header.wOffset != 0) {
+		SNetDropPlayer(pnum, LEAVE_DROP);
+		return;
+	}
+
+	if (sgwPackPlrOffsetTbl[pnum] != wOffset) {
+		sgwPackPlrOffsetTbl[pnum] = 0;
+		if (wOffset != 0) {
 			return;
 		}
 	}
@@ -840,9 +852,9 @@ void recv_plrinfo(int pnum, const TCmdPlrInfoHdr &header, bool recv)
 		SendPlayerInfo(pnum, CMD_ACK_PLRINFO);
 	}
 
-	memcpy(reinterpret_cast<uint8_t *>(&packedPlayer) + SDL_SwapLE16(header.wOffset), reinterpret_cast<const uint8_t *>(&header) + sizeof(header), SDL_SwapLE16(header.wBytes));
+	memcpy(reinterpret_cast<uint8_t *>(&packedPlayer) + wOffset, reinterpret_cast<const uint8_t *>(&header) + sizeof(header), wBytes);
 
-	sgwPackPlrOffsetTbl[pnum] += SDL_SwapLE16(header.wBytes);
+	sgwPackPlrOffsetTbl[pnum] += wBytes;
 	if (sgwPackPlrOffsetTbl[pnum] != sizeof(packedPlayer)) {
 		return;
 	}

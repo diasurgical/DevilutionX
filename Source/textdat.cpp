@@ -925,4 +925,7 @@ const Speech Speeches[] = {
 	    1, 5, TSFX_WITCH48 },
 */
 };
+
+const size_t SpeechCount = sizeof(Speeches) / sizeof(Speech);
+
 } // namespace devilution
