@@ -60,6 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### Stability / Performance / System
 
 - Fix game freezing while generating some Catacombs levels
+- Fix crash when a level has no regular monsters to place
 - Fix undefined behavior when processing network packets
 - Fix crashes related to player graphics rendering in death state
 - Validate player indices, player names, echo packets and level data received over the network

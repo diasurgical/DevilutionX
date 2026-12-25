@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - '1.5'
     paths-ignore:
       - '*.md'
   pull_request:
@@ -22,7 +23,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-13
+    runs-on: macos-15-intel
     steps:
     - uses: actions/checkout@v4
       with:
@@ -55,6 +56,22 @@ jobs:
       with:
         name: devilutionx-x86_64-macOS.dmg
         path: build/devilutionx-x86_64-macOS.dmg
+
+    # Homebrew's sdl2 is sdl2-compat, which loads SDL3 at runtime. Remove Homebrew's copies so that
+    # this fails if the app depends on anything that isn't in the bundle.
+    - name: Check that the app starts without Homebrew's SDL
+      timeout-minutes: 5
+      shell: bash
+      run: |
+        for formula in $(brew list --formula | grep -i '^sdl[23]'); do
+          brew uninstall --ignore-dependencies "$formula"
+        done
+        hdiutil attach build/devilutionx-x86_64-macOS.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg"
+        app="$RUNNER_TEMP/dmg/devilutionx.app"
+        ls -l "$app/Contents/Frameworks"
+        "$app/Contents/MacOS/devilutionx" --version | tee "$RUNNER_TEMP/version.txt"
+        grep -F "$(tr -d '\r\n' < VERSION)" "$RUNNER_TEMP/version.txt"
+        hdiutil detach "$RUNNER_TEMP/dmg"
 
     - name: Clean up artifacts
       run: rm -rf build/_CPack_Packages build/*.dmg

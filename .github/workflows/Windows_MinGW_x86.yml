@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - '1.5'
     paths-ignore:
       - '*.md'
   pull_request:

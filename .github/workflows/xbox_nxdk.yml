@@ -1,19 +1,21 @@
 name: Xbox
 
+# Disabled until https://github.com/XboxDev/nxdk-libcxx/issues/3 is resolved.
 on:
-  push:
-    branches:
-      - master
-    paths-ignore:
-      - '*.md'
-  pull_request:
-    types: [opened, synchronize]
-    paths-ignore:
-      - '*.md'
-  release:
-    types: [published]
-    paths-ignore:
-      - '*.md'
+  # push:
+  #   branches:
+  #     - master
+  #   paths-ignore:
+  #     - '*.md'
+  # pull_request:
+  #   types: [opened, synchronize]
+  #   paths-ignore:
+  #     - '*.md'
+  # release:
+  #   types: [published]
+  #   paths-ignore:
+  #     - '*.md'
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

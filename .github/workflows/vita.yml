@@ -5,6 +5,7 @@ on:  # yamllint disable-line rule:truthy
   push:
     branches:
       - master
+      - '1.5'
     paths-ignore:
       - '*.md'
       - 'docs/**'
@@ -24,7 +25,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: vitasdk/vitasdk:latest
+    container: vitasdk/vitasdk@sha256:2e92c60b69cb06d3f20814f6c882e943d8efd80fc96e643e043803bc702fc4ac
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,11 +33,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install dependencies
-        run: |
-          apk add \
-            gettext \
-            git \
-            samurai
+        run: apt-get update && apt-get install -y gettext
 
       - name: Configure CMake
         run: |
