@@ -161,12 +161,14 @@ public:
 	{
 		value_ = text;
 		cursor_->position = value_.size();
+		cursor_->selection.clear();
 	}
 
 	void clear()
 	{
 		value_.clear();
 		cursor_->position = 0;
+		cursor_->selection.clear();
 	}
 
 	/**
