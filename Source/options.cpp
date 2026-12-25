@@ -319,6 +319,64 @@ void OptionEntryBoolean::SaveToIni(std::string_view category) const
 {
 	ini->set(category, key, value);
 }
+/**
+ * @brief Hides the lighting options whose parent option is off.
+ *
+ * Line of sight lighting needs per-pixel lighting, sprite shadows need both, and the sprite shadow
+ * tuning options need sprite shadows.
+ */
+void UpdateLightingOptionVisibility()
+{
+	const bool perPixel = *GetOptions().Graphics.perPixelLighting;
+	const bool lineOfSight = *GetOptions().Graphics.lineOfSightLighting;
+	const bool sprites = perPixel && lineOfSight && *GetOptions().Graphics.spriteShadows;
+	for (const auto &[option, visible] : std::initializer_list<std::pair<OptionEntryBase *, bool>> {
+	         { &GetOptions().Graphics.lineOfSightLighting, perPixel },
+	         { &GetOptions().Graphics.spriteShadows, perPixel && lineOfSight },
+	         { &GetOptions().Graphics.lightHeight, sprites },
+	         { &GetOptions().Graphics.spriteBlur, sprites },
+	         { &GetOptions().Graphics.spriteWiden, sprites },
+	         { &GetOptions().Graphics.spriteBounce, sprites } }) {
+		if (visible)
+			option->flags &= ~OptionEntryFlags::Invisible;
+		else
+			option->flags |= OptionEntryFlags::Invisible;
+	}
+}
+void OptionEntryPerPixelLighting::SetValue(bool value)
+{
+	OptionEntryBoolean::SetValue(value);
+	UpdateDependentOptions();
+}
+void OptionEntryPerPixelLighting::LoadFromIni(std::string_view category)
+{
+	OptionEntryBoolean::LoadFromIni(category);
+	UpdateDependentOptions();
+}
+void OptionEntryPerPixelLighting::UpdateDependentOptions() const
+{
+	UpdateLightingOptionVisibility();
+}
+void OptionEntrySpriteShadows::SetValue(bool value)
+{
+	OptionEntryBoolean::SetValue(value);
+	UpdateLightingOptionVisibility();
+}
+void OptionEntrySpriteShadows::LoadFromIni(std::string_view category)
+{
+	OptionEntryBoolean::LoadFromIni(category);
+	UpdateLightingOptionVisibility();
+}
+void OptionEntryLineOfSightLighting::SetValue(bool value)
+{
+	OptionEntryBoolean::SetValue(value);
+	UpdateLightingOptionVisibility();
+}
+void OptionEntryLineOfSightLighting::LoadFromIni(std::string_view category)
+{
+	OptionEntryBoolean::LoadFromIni(category);
+	UpdateLightingOptionVisibility();
+}
 void OptionEntryBoolean::SetValue(bool newValue)
 {
 	this->value = newValue;
@@ -837,7 +895,13 @@ GraphicsOptions::GraphicsOptions()
           false
 #endif
           )
-    , perPixelLighting("Per-pixel Lighting", OptionEntryFlags::None, N_("Per-pixel Lighting"), N_("Subtile lighting for smoother light gradients."), DEFAULT_PER_PIXEL_LIGHTING)
+    , perPixelLighting("Per-pixel Lighting", OptionEntryFlags::RecreateUI, N_("Per-pixel Lighting"), N_("Subtile lighting for smoother light gradients."), DEFAULT_PER_PIXEL_LIGHTING)
+    , lineOfSightLighting("Line of Sight Lighting", OptionEntryFlags::RecreateUI, N_("Line of Sight Lighting"), N_("Walls block light: only the tiles the hero can see are lit."), false)
+    , spriteShadows("Sprite Shadows", OptionEntryFlags::RecreateUI, N_("Sprite Shadows"), N_("Monsters and objects cast shadows from their sprite outline."), false)
+    , lightHeight("Light Height", OptionEntryFlags::None, N_("Light Height"), N_("Height of the hero's light above the floor, in quarter tiles: the taller it is, the shorter the sprite shadows."), 16, { 8, 12, 16, 20, 24, 32 })
+    , spriteBlur("Sprite Shadow Blur", OptionEntryFlags::None, N_("Sprite Shadow Blur"), N_("Pixels the sprite shadow edge is softened over."), 4, { 0, 1, 2, 3, 4, 6, 8 })
+    , spriteWiden("Sprite Shadow Widen", OptionEntryFlags::None, N_("Sprite Shadow Widen"), N_("Pixels the sprite shadow outline is widened by, so thin shapes stay visible."), 2, { 0, 1, 2, 3, 4 })
+    , spriteBounce("Sprite Shadow Bounce", OptionEntryFlags::None, N_("Sprite Shadow Bounce"), N_("Percent of the light a sprite shadow keeps: lower is darker."), 25, { 0, 25, 50, 75 })
     , colorCycling("Color Cycling", OptionEntryFlags::None, N_("Color Cycling"), N_("Color cycling effect used for water, lava, and acid animation."), true)
     , alternateNestArt("Alternate nest art", OptionEntryFlags::OnlyHellfire | OptionEntryFlags::CantChangeInGame, N_("Alternate nest art"), N_("The game will use an alternative palette for Hellfire’s nest tileset."), false)
 #if SDL_VERSION_ATLEAST(2, 0, 0)
@@ -869,6 +933,12 @@ std::vector<OptionEntryBase *> GraphicsOptions::GetEntries()
 		&zoom,
 		&showFPS,
 		&perPixelLighting,
+		&lineOfSightLighting,
+		&spriteShadows,
+		&lightHeight,
+		&spriteBlur,
+		&spriteWiden,
+		&spriteBounce,
 		&colorCycling,
 		&alternateNestArt,
 #if SDL_VERSION_ATLEAST(2, 0, 0)

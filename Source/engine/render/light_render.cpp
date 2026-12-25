@@ -1,24 +1,56 @@
 #include "engine/render/light_render.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "engine/displacement.hpp"
+#include "engine/light_tables.hpp"
 #include "engine/lighting_defs.hpp"
 #include "engine/point.hpp"
 #include "engine/render/overlapped_memset.hpp"
 #include "levels/dun_tile.hpp"
+#include "levels/dun_tile_data.hpp"
 #include "levels/gendung_defs.hpp"
 #include "utils/attributes.h"
 
 namespace devilution {
 
+// Height of the sprite on each tile, in quarter tiles. Filled in before the shadow pass.
+
 namespace {
 
 std::vector<uint8_t> LightmapBuffer;
+
+// Divides rounding toward negative infinity, unlike integer division.
+constexpr int FloorDiv(int value, int divisor)
+{
+	return value >= 0 ? value / divisor : (value - divisor + 1) / divisor;
+}
+
+bool TileBlocksLight(Point tile)
+{
+	if (!InDungeonBounds(tile))
+		return true;
+	return TileHasAny(tile, TileProperties::BlockLight);
+}
+
+// Percent of the brightness a shadow keeps: walls bounce part of the light back, sprite shadows
+// are deeper (see the Sprite Shadow Bounce option).
+constexpr int WallBounce = 35;
+
+/**
+ * @brief The light a shadowed spot keeps.
+ */
+uint8_t ShadowedLevel(uint8_t level, int bounce)
+{
+	return static_cast<uint8_t>(std::min<int>(LightsMax - 1, LightsMax - (LightsMax - level) * bounce / 100));
+}
 
 void RenderFullTile(Point position, uint8_t lightLevel, uint8_t *lightmap, uint16_t pitch)
 {
@@ -428,8 +460,314 @@ void RenderCell(uint8_t quad[4], Point position, uint8_t lightLevel, uint8_t *li
 	}
 }
 
+// How much of the player's sight reaches the tiles around a tile: 0 inside the lit area, 2 in
+// the dark, 1 on the edge between them, where the shadow falls and pixels are tested one by one.
+uint8_t ShadowZone(Point tile, const bool (*tileVisible)[MAXDUNY])
+{
+	int visible = 0;
+	for (int deltaX = -1; deltaX <= 1; deltaX++) {
+		for (int deltaY = -1; deltaY <= 1; deltaY++) {
+			const Point neighbour { tile.x + deltaX, tile.y + deltaY };
+			if (InDungeonBounds(neighbour) && tileVisible[neighbour.x][neighbour.y])
+				visible++;
+		}
+	}
+	if (visible == 9)
+		return 0;
+	if (visible == 0)
+		return 2;
+	return 1;
+}
+
+// The lightmap is drawn in isometric cells, so a pixel maps back to a tile and to a position in
+// 1/32 tile units.
+Point LightmapPixelPosition(Point tileOrigin, Point bufferOrigin, Point pixel)
+{
+	const int rowOffset = (pixel.y - bufferOrigin.y) * 2;
+	const int columnOffset = pixel.x - bufferOrigin.x;
+	return { (tileOrigin.x * 32) + ((rowOffset + columnOffset) / 2), (tileOrigin.y * 32) + ((rowOffset - columnOffset) / 2) };
+}
+
+// Which tile a (2 * row + column) or (2 * row - column) coordinate falls in, past the tile at the
+// buffer origin. The position is truncated before it is divided, so the ranges are not symmetric
+// about the tile: TileIndexBounds is the inverse of TileIndex.
+int TileIndex(int coordinate)
+{
+	return FloorDiv((coordinate / 2) + 16, 32);
+}
+
+// The first and the last (2 * row + column) coordinate of the tile at index.
+std::pair<int, int> TileIndexBounds(int index)
+{
+	if (index < 0)
+		return { (64 * index) - 33, (64 * index) + 30 };
+	return { index == 0 ? -33 : (64 * index) - 32, (64 * index) + 31 };
+}
+
+// A wall is a surface, not a position: its face is lit or dark as a whole, the light does not stop
+// half way into it. An open tile on the edge takes a line test, and the tests of every second pixel
+// of every second row stand in for the pixels around them.
+void MarkEdgeRun(uint8_t *maskRow, int begin, int end, int y, Point tile, const LightmapShadows &shadows,
+    Point tileOrigin, Point bufferOrigin, bool sampleRow, std::vector<uint8_t> &samples)
+{
+	const bool wall = TileBlocksLight(tile);
+	for (int column = begin; column < end; column++) {
+		bool blocked;
+		if (wall) {
+			blocked = !shadows.tileVisible[tile.x][tile.y];
+		} else if (sampleRow && (column & 1) == 0) {
+			blocked = IsLightShadowed(shadows.lightPosition, LightmapPixelPosition(tileOrigin, bufferOrigin, { column, y }));
+			samples[column / 2] = blocked ? 1 : 0;
+		} else {
+			blocked = samples[column / 2] != 0;
+		}
+		if (blocked)
+			maskRow[column] = 1;
+	}
+}
+
+/**
+ * @brief Projects a sprite's outline onto the floor from the light.
+ *
+ * A pixel z above the floor is cast to the light's ground position scaled by how high the light is
+ * above the pixel, so the outline stretches away from the light and grows as it gets closer.
+ */
+void AddSpriteShadows(uint8_t *mask, uint16_t pitch, int height, const LightmapShadows &shadows,
+    Point tileOrigin, Point bufferOrigin)
+{
+	const int lightHeightInPixels = std::max(1, shadows.lightHeight) * 8; // quarter tiles to screen pixels
+	for (const SpriteShadow &sprite : shadows.sprites) {
+		for (int i = 0; i < sprite.width * sprite.height; i++) {
+			const int z = i / sprite.width; // rows are stored bottom row first
+			if (sprite.pixels[i] == 0)
+				continue;
+			const int column = i % sprite.width;
+			const int offset = column - sprite.width / 2;
+			const int groundX = sprite.base.x + offset / 2;
+			const int groundY = sprite.base.y - offset / 2;
+			const double scale = static_cast<double>(lightHeightInPixels) / std::max(lightHeightInPixels - z, 1);
+			const int shadowX = shadows.lightPosition.x + static_cast<int>((groundX - shadows.lightPosition.x) * scale);
+			const int shadowY = shadows.lightPosition.y + static_cast<int>((groundY - shadows.lightPosition.y) * scale);
+			const int u = shadowX - tileOrigin.x * 32;
+			const int v = shadowY - tileOrigin.y * 32;
+			const int x = bufferOrigin.x + u - v;
+			const int y = bufferOrigin.y + FloorDiv(u + v, 2);
+			if (x < 0 || x >= pitch || y < 0 || y >= height)
+				continue;
+			mask[static_cast<size_t>(y) * pitch + x] = 1;
+		}
+	}
+}
+
+// Marks the pixels the light's shadow covers. The mask only depends on the light position, the
+// view and the visibility mask, so it is kept between frames while nothing moves.
+void BuildShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, const LightmapShadows &shadows,
+    Point tileOrigin, Point bufferOrigin)
+{
+	static uint8_t zones[MAXDUNX][MAXDUNY];
+	for (int x = 0; x < MAXDUNX; x++) {
+		for (int y = 0; y < MAXDUNY; y++)
+			zones[x][y] = ShadowZone({ x, y }, shadows.tileVisible);
+	}
+
+	mask.assign(static_cast<size_t>(pitch) * height, 0);
+	// The edge of sight is blurred over a few pixels anyway, so its line tests are done every
+	// second pixel of every second row and shared by the 2 x 2 pixels around the sample.
+	static std::vector<uint8_t> sampled;
+	static std::vector<uint8_t> sampledAbove;
+	sampled.assign((pitch + 1) / 2, 0);
+	sampledAbove.assign((pitch + 1) / 2, 0);
+	for (int y = 0; y < height; y++) {
+		uint8_t *maskRow = mask.data() + static_cast<size_t>(y) * pitch;
+		const bool sampleRow = (y & 1) == 0;
+		std::vector<uint8_t> &samples = sampleRow ? sampled : sampledAbove;
+		const int rowOffset = 2 * (y - bufferOrigin.y);
+		for (int x = 0; x < pitch;) {
+			// A pixel is in the tile its (2 * row + column) and (2 * row - column) coordinates
+			// name: both stay put over a run of pixels along the row.
+			const int i = TileIndex(rowOffset + x - bufferOrigin.x);
+			const int j = TileIndex(rowOffset - x + bufferOrigin.x);
+			const auto [uLowest, uHighest] = TileIndexBounds(i);
+			const auto [vLowest, vHighest] = TileIndexBounds(j);
+			const int end = std::min<int>(pitch, std::min(uHighest - rowOffset + bufferOrigin.x, bufferOrigin.x + rowOffset - vLowest) + 1);
+			const Point tile { tileOrigin.x + i, tileOrigin.y + j };
+			const uint8_t zone = InDungeonBounds(tile) ? zones[tile.x][tile.y] : 2;
+			if (zone == 2)
+				std::memset(maskRow + x, 1, end - x);
+			else if (zone == 1)
+				MarkEdgeRun(maskRow, x, end, y, tile, shadows, tileOrigin, bufferOrigin, sampleRow, samples);
+			x = end;
+		}
+		if (sampleRow)
+			std::swap(sampled, sampledAbove);
+	}
+}
+
+// Spreads the mask over its neighbouring pixels along each row, so a shadow edge is a gradient
+// and not a cut: the result is each pixel's share of the shadow, 0 (none) to 255 (full). The rows
+// above and below the buffer are kept as zeros, so the vertical blur needs no bounds check.
+void BlurShadowRows(std::vector<uint8_t> &share, const std::vector<uint8_t> &mask, uint16_t pitch, int height, int blur)
+{
+	share.assign(static_cast<size_t>(pitch) * (height + (2 * blur) + 1), 0);
+	for (int y = 0; y < height; y++) {
+		const uint8_t *maskRow = mask.data() + static_cast<size_t>(y) * pitch;
+		uint8_t *shareRow = share.data() + static_cast<size_t>(y + blur) * pitch;
+		int window = 0;
+		for (int x = 0; x <= blur && x < pitch; x++)
+			window += maskRow[x];
+		for (int x = 0; x < pitch; x++) {
+			shareRow[x] = static_cast<uint8_t>(window * 255 / (2 * blur + 1));
+			if (x + 1 + blur < pitch)
+				window += maskRow[x + 1 + blur];
+			if (x - blur >= 0)
+				window -= maskRow[x - blur];
+		}
+	}
+}
+
+// The share of the shadow a pixel takes: what the blurred mask gives it, or the ramp that deepens
+// the shadow past the light's reach.
+int RampShadowShare(int pixelShare, int distance, int reach, int rampSpan, unsigned rampScale)
+{
+	const unsigned over = std::min(static_cast<unsigned>(std::max(0, distance - reach)), static_cast<unsigned>(rampSpan));
+	return std::max(pixelShare, static_cast<int>((over * rampScale) >> 16));
+}
+
+// The level a shadowed pixel keeps: the light's falloff where the light reaches, darkness past it.
+int ShadowKeptLevel(const LightmapShadows &shadows, int distanceSquared, int reach, int bounce)
+{
+	if (distanceSquared >= (reach * reach))
+		return ShadowedLevel(LightsMax, bounce);
+	return ShadowedLevel(LightFalloffs[shadows.lightRadius][static_cast<int>(std::sqrt(distanceSquared) / 4)], bounce);
+}
+
+/**
+ * @brief Spreads every set pixel of the mask over a square of this radius.
+ *
+ * A sprite outline is thin, and projected thin lines read as separate rays, so the shadow is drawn
+ * a little wider.
+ */
+void DilateShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, int radius)
+{
+	const std::vector<uint8_t> source = mask;
+	for (int y = 0; y < height; y++) {
+		for (int x = 0; x < pitch; x++) {
+			if (source[static_cast<size_t>(y) * pitch + x] == 0)
+				continue;
+			for (int row = std::max(0, y - radius); row <= std::min(height - 1, y + radius); row++) {
+				for (int column = std::max(0, x - radius); column <= std::min(pitch - 1, x + radius); column++)
+					mask[static_cast<size_t>(row) * pitch + column] = 1;
+			}
+		}
+	}
+}
+
+// Blurs the rows downwards and shades the lightmap in the same pass: the share of the shadow is
+// the window of rows around a pixel, kept as a running sum per column and applied as the rows go
+// by. A shadowed pixel keeps part of the brightness the player's light gives it there.
+void ApplyShadowShare(uint8_t *lightmap, uint16_t pitch, int height, const std::vector<uint8_t> &rows,
+    const LightmapShadows &shadows, Point tileOrigin, Point bufferOrigin, int bounce, int blur, bool ramp)
+{
+	static std::vector<int> columns;
+	columns.assign(pitch, 0);
+	for (int row = 0; row <= blur; row++) {
+		const uint8_t *rowPixels = rows.data() + static_cast<size_t>(row + blur) * pitch;
+		for (int x = 0; x < pitch; x++)
+			columns[x] += rowPixels[x];
+	}
+	// The falloff is already flat dark (and so is a shadow) from (radius + 1) * 8 eighths of a tile
+	// on: past the reach the distance decides nothing, so it is not measured.
+	const int reach = (shadows.lightRadius + 1) * 32; // 1/32 tiles
+	// Past the reach the shadow deepens with distance until it covers everything the line of sight is
+	// tested over, so the light fades into the shadow instead of ending at that area's edge. The box
+	// ends NumLightRadiuses tiles from the light's tile, up to a tile closer from its position.
+	const int rampSpan = std::max(1, (static_cast<int>(NumLightRadiuses - 1) * 32) - reach);
+	const unsigned rampScale = (255U << 16) / static_cast<unsigned>(rampSpan);
+	const int shadowFloor = ShadowedLevel(LightsMax, bounce);
+	for (int y = 0; y < height; y++) {
+		uint8_t *row = lightmap + y * pitch;
+		const uint8_t *added = rows.data() + static_cast<size_t>(y + (2 * blur) + 1) * pitch;
+		const uint8_t *removed = rows.data() + static_cast<size_t>(y) * pitch;
+		for (int x = 0; x < pitch; x++) {
+			const int pixelShare = columns[x] / (2 * blur + 1);
+			columns[x] += added[x];
+			columns[x] -= removed[x];
+			// The ramp only darkens, so a pixel already at the shadow's darkness cannot change.
+			if (pixelShare == 0 && row[x] >= shadowFloor)
+				continue;
+			const Point position = LightmapPixelPosition(tileOrigin, bufferOrigin, { x, y });
+			const int deltaX = position.x - shadows.lightPosition.x;
+			const int deltaY = position.y - shadows.lightPosition.y;
+			int share = pixelShare;
+			if (ramp && pixelShare < 255)
+				share = RampShadowShare(pixelShare, std::max(std::abs(deltaX), std::abs(deltaY)), reach, rampSpan, rampScale);
+			if (share == 0)
+				continue;
+			const int kept = ShadowKeptLevel(shadows, (deltaX * deltaX) + (deltaY * deltaY), reach, bounce);
+			row[x] = static_cast<uint8_t>(row[x] + (((kept - static_cast<int>(row[x])) * share) / 255));
+		}
+	}
+}
+
+// Marks the lightmap pixels that the light's shadow covers. The shadow only depends on the light
+// position, the view and the visibility mask, so it is kept between frames while nothing moves.
+void ApplyShadows(uint8_t *lightmap, uint16_t pitch, int height, const LightmapShadows &shadows,
+    Point tileOrigin, Point bufferOrigin)
+{
+	static std::vector<uint8_t> shadowMask;
+	static std::vector<uint8_t> shadowShare;
+	static std::vector<uint8_t> spriteMask;
+	static std::vector<uint8_t> spriteShare;
+	static Point cachedLight;
+	static Point cachedTileOrigin;
+	static Point cachedBufferOrigin;
+	static uint16_t cachedPitch;
+	static int cachedHeight;
+	static bool cachedVisible[MAXDUNX][MAXDUNY];
+
+	const bool reuse = !shadowMask.empty() && shadows.sprites.empty() && cachedLight == shadows.lightPosition
+	    && cachedTileOrigin == tileOrigin && cachedBufferOrigin == bufferOrigin && cachedPitch == pitch
+	    && cachedHeight == height && std::memcmp(cachedVisible, shadows.tileVisible, sizeof(cachedVisible)) == 0;
+	if (!reuse) {
+		BuildShadowMask(shadowMask, pitch, height, shadows, tileOrigin, bufferOrigin);
+		BlurShadowRows(shadowShare, shadowMask, pitch, height, 4);
+		cachedLight = shadows.lightPosition;
+		cachedTileOrigin = tileOrigin;
+		cachedBufferOrigin = bufferOrigin;
+		cachedPitch = pitch;
+		cachedHeight = height;
+		std::memcpy(cachedVisible, shadows.tileVisible, sizeof(cachedVisible));
+	}
+
+	ApplyShadowShare(lightmap, pitch, height, shadowShare, shadows, tileOrigin, bufferOrigin, WallBounce, 4, true);
+	if (!shadows.sprites.empty()) {
+		// A sprite shadow is the sprite's own outline: blurring it would wash out thin shapes, so it
+		// is widened instead, keeping the full darkness.
+		const int spriteWiden = shadows.spriteWiden;
+		const int spriteBlur = shadows.spriteBlur;
+		spriteMask.assign(static_cast<size_t>(pitch) * height, 0);
+		AddSpriteShadows(spriteMask.data(), pitch, height, shadows, tileOrigin, bufferOrigin);
+		DilateShadowMask(spriteMask, pitch, height, std::max(0, spriteWiden));
+		// A sprite shadow lies on the floor. On a wall tile it would be bled up the whole wall
+		// face, so it stops at the wall instead.
+		for (int y = 0; y < height; y++) {
+			const int rowOffset = 2 * (y - bufferOrigin.y);
+			for (int x = 0; x < pitch; x++) {
+				if (spriteMask[static_cast<size_t>(y) * pitch + x] == 0)
+					continue;
+				const int i = TileIndex(rowOffset + x - bufferOrigin.x);
+				const int j = TileIndex(rowOffset - x + bufferOrigin.x);
+				if (TileBlocksLight({ tileOrigin.x + i, tileOrigin.y + j }))
+					spriteMask[static_cast<size_t>(y) * pitch + x] = 0;
+			}
+		}
+		BlurShadowRows(spriteShare, spriteMask, pitch, height, std::max(0, spriteBlur));
+		ApplyShadowShare(lightmap, pitch, height, spriteShare, shadows, tileOrigin, bufferOrigin, shadows.spriteBounce, std::max(0, spriteBlur), false);
+	}
+}
 void BuildLightmap(Point tilePosition, Point targetBufferPosition, uint16_t viewportWidth, uint16_t viewportHeight,
-    int rows, int columns, const uint8_t tileLights[MAXDUNX][MAXDUNY], uint_fast8_t microTileLen)
+    int rows, int columns, const uint8_t tileLights[MAXDUNX][MAXDUNY], uint_fast8_t microTileLen,
+    const LightmapShadows *shadows)
 {
 	// Since light may need to bleed up to the top of wall tiles,
 	// expand the buffer space to include the full base diamond of the tallest tile graphics
@@ -445,6 +783,10 @@ void BuildLightmap(Point tilePosition, Point targetBufferPosition, uint16_t view
 	targetBufferPosition -= Displacement { TILE_WIDTH, TILE_HEIGHT };
 	rows += 3;
 	columns++;
+
+	// First cell position, used to map lightmap pixels back to tiles.
+	const Point tileOrigin = tilePosition;
+	const Point bufferOrigin = targetBufferPosition + Displacement { TILE_WIDTH / 2, -TILE_HEIGHT / 2 };
 
 	uint8_t *lightmap = LightmapBuffer.data();
 	memset(lightmap, LightsMax, totalPixels);
@@ -492,9 +834,52 @@ void BuildLightmap(Point tilePosition, Point targetBufferPosition, uint16_t view
 			targetBufferPosition.x -= TILE_WIDTH / 2;
 		}
 	}
+
+	if (shadows != nullptr)
+		ApplyShadows(lightmap, viewportWidth, bufferHeight, *shadows, tileOrigin, bufferOrigin);
 }
 
 } // namespace
+
+/**
+ * @brief Whether a wall blocks the straight line between two positions.
+ *
+ * The tile the line ends in does not block: a wall there is the surface the light hits.
+ */
+bool IsLightShadowed(Point from, Point to)
+{
+	const int deltaX = to.x - from.x;
+	const int deltaY = to.y - from.y;
+	const int steps = std::max(std::abs(deltaX), std::abs(deltaY));
+	if (steps == 0)
+		return false;
+
+	const int samples = (steps + 3) / 4; // One sample per 1/8 tile.
+	const Point target { FloorDiv(to.x + 16, 32), FloorDiv(to.y + 16, 32) };
+	// Stepping is done in 24.8 fixed point so the loop needs no division.
+	const int stepX = (deltaX << 8) / samples;
+	const int stepY = (deltaY << 8) / samples;
+	int x = from.x << 8;
+	int y = from.y << 8;
+	Point previous { FloorDiv(from.x + 16, 32), FloorDiv(from.y + 16, 32) };
+	for (int i = 1; i < samples; i++) {
+		x += stepX;
+		y += stepY;
+		const Point tile { FloorDiv((x >> 8) + 16, 32), FloorDiv((y >> 8) + 16, 32) };
+		if (tile == previous)
+			continue;
+		// Light cannot pass between two diagonally touching walls.
+		if (tile.x != previous.x && tile.y != previous.y
+		    && TileBlocksLight({ tile.x, previous.y }) && TileBlocksLight({ previous.x, tile.y }))
+			return true;
+		if (tile == target)
+			return false;
+		if (TileBlocksLight(tile))
+			return true;
+		previous = tile;
+	}
+	return false;
+}
 
 Lightmap::Lightmap(const uint8_t *outBuffer, uint16_t outPitch,
     std::span<const uint8_t> lightmapBuffer, uint16_t lightmapPitch,
@@ -516,10 +901,11 @@ Lightmap Lightmap::build(bool perPixelLighting, Point tilePosition, Point target
     std::span<const std::array<uint8_t, LightTableSize>, NumLightingLevels> lightTables,
     const uint8_t *fullyLitLightTable, const uint8_t *fullyDarkLightTable,
     const uint8_t tileLights[MAXDUNX][MAXDUNY],
-    uint_fast8_t microTileLen)
+    uint_fast8_t microTileLen,
+    const LightmapShadows *shadows)
 {
 	if (perPixelLighting) {
-		BuildLightmap(tilePosition, targetBufferPosition, viewportWidth, viewportHeight, rows, columns, tileLights, microTileLen);
+		BuildLightmap(tilePosition, targetBufferPosition, viewportWidth, viewportHeight, rows, columns, tileLights, microTileLen, shadows);
 	}
 	return Lightmap(outBuffer, outPitch, LightmapBuffer, viewportWidth, lightTables, fullyLitLightTable, fullyDarkLightTable);
 }
