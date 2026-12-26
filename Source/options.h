@@ -589,6 +589,8 @@ struct GameplayOptions : OptionCategoryBase {
 	OptionEntryInt<int> tickRate;
 	/** @brief Enable double walk speed when in town. */
 	OptionEntryBoolean runInTown;
+	/** @brief Enable fast walking in dungeons outside visible or recent combat. */
+	OptionEntryBoolean runOutsideCombat;
 	/** @brief Do not let the mouse leave the application window. */
 	OptionEntryBoolean grabInput;
 	/** @brief Pause the game when focus is lost. */

@@ -10679,3 +10679,11 @@ msgstr ""
 #: Source/utils/format_int.cpp:28 Source/utils/format_int.cpp:64
 msgid ","
 msgstr ""
+
+#: Source/options.cpp
+msgid "Run Outside Combat"
+msgstr ""
+
+#: Source/options.cpp
+msgid "Move faster in dungeons when no monsters are visible nearby and you are not in combat. Singleplayer only."
+msgstr ""

@@ -399,6 +399,7 @@ void LoadAndValidateItemData(LoadHelper &file, Item &item)
 
 void LoadPlayer(LoadHelper &file, Player &player)
 {
+	player.runOutsideCombatCooldown = 0;
 	player._pmode = static_cast<PLR_MODE>(file.NextLE<int32_t>());
 
 	for (size_t i = 0; i < PlayerWalkPathSizeForSaveGame; ++i) {

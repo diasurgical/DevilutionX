@@ -23,6 +23,7 @@
 #include "debug.h"
 #endif
 #include "engine/backbuffer_state.hpp"
+#include "engine/demomode.h"
 #include "engine/load_cl2.hpp"
 #include "engine/load_file.hpp"
 #include "engine/points_in_rectangle_range.hpp"
@@ -141,14 +142,88 @@ void HandleWalkMode(Player &player, Direction dir)
 	player._pmode = dirModeParams.walkMode;
 }
 
-void StartWalkAnimation(Player &player, Direction dir, bool pmWillBeCalled)
+bool IsRunOutsideCombatEnabled(const Player &player)
+{
+	return leveltype != DTYPE_NONE && leveltype != DTYPE_TOWN && !gbIsMultiplayer && &player == MyPlayer
+	    && !demo::IsRunning() && !demo::IsRecording() && *GetOptions().Gameplay.runOutsideCombat;
+}
+
+bool HasVisibleMonsterNearby(const Player &player, WorldTilePosition next)
+{
+	constexpr int SafetyRadius = 12;
+	const int radius = std::max<int>(SafetyRadius, player._pLightRad);
+	for (size_t i = 0; i < ActiveMonsterCount; ++i) {
+		const Monster &monster = Monsters[ActiveMonsters[i]];
+		if (monster.isInvalid || monster.hasNoLife() || monster.mode == MonsterMode::Death || monster.isPlayerMinion()
+		    || (monster.flags & MFLAG_HIDDEN) != 0)
+			continue;
+
+		const WorldTilePosition position = monster.position.tile;
+		if (player.position.tile.WalkingDistance(position) > radius && next.WalkingDistance(position) > radius)
+			continue;
+
+		// Use the same lighting and infravision rules as monster rendering.
+		// An undiscovered monster, even an active one, must not reveal itself by slowing the player.
+		if (IsTileLit(position))
+			return true;
+		if (player._pInfraFlag && InDungeonBounds(position)
+		    && !TileHasAny(position, TileProperties::Solid | TileProperties::BlockMissile))
+			return true;
+	}
+	return false;
+}
+
+void RefreshRunOutsideCombatCooldown(Player &player)
+{
+	constexpr int CombatCooldownSeconds = 3;
+	if (IsRunOutsideCombatEnabled(player))
+		player.runOutsideCombatCooldown = static_cast<uint16_t>(CombatCooldownSeconds * std::max<int>(1, sgGameInitInfo.nTickRate));
+}
+
+void UpdateRunOutsideCombatCooldown(Player &player)
+{
+	if (!IsRunOutsideCombatEnabled(player)) {
+		player.runOutsideCombatCooldown = 0;
+		return;
+	}
+
+	// Remember observable combat, not the current locations or AI states of unseen monsters.
+	// This prevents immediately sprinting away when a pursuer disappears behind a corner.
+	if (HasVisibleMonsterNearby(player, player.position.tile)) {
+		RefreshRunOutsideCombatCooldown(player);
+	} else if (player.runOutsideCombatCooldown != 0) {
+		--player.runOutsideCombatCooldown;
+	}
+}
+
+bool CanRunOutsideCombat(const Player &player, Direction dir)
+{
+	if (!IsRunOutsideCombatEnabled(player) || player.runOutsideCombatCooldown != 0)
+		return false;
+
+	// Walking towards a selected enemy is part of combat. Untargeted attacks
+	// also break barrels or strike empty tiles, so they must not prevent running.
+	if (IsAnyOf(player.destAction, ACTION_ATTACKMON, ACTION_RATTACKMON, ACTION_SPELLMON))
+		return false;
+
+	return !HasVisibleMonsterNearby(player, player.position.tile + dir);
+}
+
+int8_t GetWalkAnimationSkippedFrames(const Player &player, Direction dir, bool pmWillBeCalled)
 {
 	int8_t skippedFrames = -2;
 	if (leveltype == DTYPE_TOWN && sgGameInitInfo.bRunInTown != 0)
 		skippedFrames = 2;
+	else if (CanRunOutsideCombat(player, dir))
+		skippedFrames = 0; // A continuous dungeon step takes six ticks instead of eight.
 	if (pmWillBeCalled)
 		skippedFrames += 1;
-	NewPlrAnim(player, player_graphic::Walk, dir, AnimationDistributionFlags::ProcessAnimationPending, skippedFrames);
+	return skippedFrames;
+}
+
+void StartWalkAnimation(Player &player, Direction dir, bool pmWillBeCalled)
+{
+	NewPlrAnim(player, player_graphic::Walk, dir, AnimationDistributionFlags::ProcessAnimationPending, GetWalkAnimationSkippedFrames(player, dir, pmWillBeCalled));
 }
 
 /**
@@ -558,6 +633,9 @@ bool PlrHitMonst(Player &player, Monster &monster, bool adjacentDamage = false)
 #endif
 			return false;
 	}
+
+	if (!monster.isPlayerMinion())
+		NotifyPlayerMonsterCombat(player);
 
 	if (gbIsHellfire && HasAllOf(player._pIFlags, ItemSpecialEffect::FireDamage | ItemSpecialEffect::LightningDamage)) {
 		// Fixed off by 1 error from Hellfire
@@ -2440,6 +2518,7 @@ void AddPlrMonstExper(int lvl, unsigned exp, char pmask)
 
 void InitPlayer(Player &player, bool firstTime)
 {
+	player.runOutsideCombatCooldown = 0;
 	if (firstTime) {
 		player._pRSplType = SpellType::Invalid;
 		player._pRSpell = SpellID::Invalid;
@@ -2558,6 +2637,11 @@ void StartStand(Player &player, Direction dir)
 	FixPlrWalkTags(player);
 	player.occupyTile(player.position.tile, false);
 	SetPlayerOld(player);
+}
+
+void NotifyPlayerMonsterCombat(Player &player)
+{
+	RefreshRunOutsideCombatCooldown(player);
 }
 
 void StartPlrBlock(Player &player, Direction dir)
@@ -2953,6 +3037,7 @@ void ProcessPlayers()
 {
 	assert(MyPlayer != nullptr);
 	Player &myPlayer = *MyPlayer;
+	UpdateRunOutsideCombatCooldown(myPlayer);
 
 	if (myPlayer.pLvlLoad > 0) {
 		myPlayer.pLvlLoad--;
@@ -3463,6 +3548,16 @@ void PlayDungMsgs()
 }
 
 #ifdef BUILD_TESTING
+void TestPlayerUpdateRunOutsideCombatCooldown(Player &player)
+{
+	UpdateRunOutsideCombatCooldown(player);
+}
+
+int8_t TestPlayerWalkAnimationSkippedFrames(const Player &player, Direction dir, bool pmWillBeCalled)
+{
+	return GetWalkAnimationSkippedFrames(player, dir, pmWillBeCalled);
+}
+
 bool TestPlayerDoGotHit(Player &player)
 {
 	return DoGotHit(player);

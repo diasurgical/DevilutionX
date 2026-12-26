@@ -1203,6 +1203,8 @@ void MonsterAttackPlayer(Monster &monster, Player &player, int hit, int minDam, 
 	blk = std::clamp(blk, 0, 100);
 	if (hper >= hit)
 		return;
+	if (!monster.isPlayerMinion())
+		NotifyPlayerMonsterCombat(player);
 	if (blkper < blk) {
 		const Direction dir = GetDirection(player.position.tile, monster.position.tile);
 		StartPlrBlock(player, dir);
@@ -4611,8 +4613,11 @@ void MissToMonst(Missile &missile, Point position)
 		if (IsAnyOf(monster.type().type, MT_NSNAKE, MT_RSNAKE, MT_BSNAKE, MT_GSNAKE))
 			return;
 
-		if (player->_pmode != PM_GOTHIT && player->_pmode != PM_DEATH)
+		if (player->_pmode != PM_GOTHIT && player->_pmode != PM_DEATH) {
+			if (!monster.isPlayerMinion())
+				NotifyPlayerMonsterCombat(*player);
 			StartPlrHit(*player, Fixed26_6::fromInt(0), true);
+		}
 		const Point newPosition = oldPosition + GetDirection(missile.position.start, oldPosition);
 		if (PosOkPlayer(*player, newPosition)) {
 			player->position.tile = newPosition;
