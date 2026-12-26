@@ -1244,7 +1244,7 @@ size = 0x60
 [[func]]
 name = "CelBlitLight"
 addr = 0x41C230
-size = 0x77
+size = 0xDE
 
 [[func]]
 name = "CelBlitLightTrans"
@@ -1289,7 +1289,7 @@ size = 0x60
 [[func]]
 name = "CelBlitLightSafe"
 addr = 0x41C840
-size = 0x92
+size = 0xF9
 
 [[func]]
 name = "CelBlitLightTransSafe"

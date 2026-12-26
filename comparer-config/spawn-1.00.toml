@@ -7385,12 +7385,7 @@ size = 0x28
 [[func]]
 name = "sound_get_or_set_sound_volume"
 addr = 0x4514DA
-size = 0xC
-
-[[func]]
-name = "palette_set_color_cycling"
-addr = 0x4514E6
-size = 0x9
+size = 0x15
 
 [[func]]
 name = "track_process"

@@ -17,6 +17,11 @@ addr = 0x40108A
 size = 0x4D
 
 [[func]]
+name = "SendPlrMsg"
+addr = 0x4010D7
+size = 0x81
+
+[[func]]
 name = "ClearPlrMsg"
 addr = 0x401158
 size = 0x30
@@ -487,6 +492,16 @@ addr = 0x4070F2
 size = 0x140
 
 [[func]]
+name = "M_PathWalk"
+addr = 0x407232
+size = 0x85
+
+[[func]]
+name = "M_CallWalk2"
+addr = 0x4072B7
+size = 0xA4
+
+[[func]]
 name = "M_DumbWalk"
 addr = 0x40735B
 size = 0x21
@@ -560,6 +575,11 @@ size = 0x2D8
 name = "MAI_GoatMc"
 addr = 0x4089BF
 size = 0xA
+
+[[func]]
+name = "MAI_Ranged"
+addr = 0x4089C9
+size = 0x17E
 
 [[func]]
 name = "MAI_GoatBow"
@@ -1420,6 +1440,41 @@ size = 0x3B
 name = "On_DEACTIVATEPORTAL"
 addr = 0x41068C
 size = 0x40
+
+[[func]]
+name = "On_RETOWN"
+addr = 0x4106CC
+size = 0x3E
+
+[[func]]
+name = "On_SETSTR"
+addr = 0x41070A
+size = 0x3C
+
+[[func]]
+name = "On_SETDEX"
+addr = 0x410746
+size = 0x3C
+
+[[func]]
+name = "On_SETMAG"
+addr = 0x410782
+size = 0x3C
+
+[[func]]
+name = "On_SETVIT"
+addr = 0x4107BE
+size = 0x3C
+
+[[func]]
+name = "On_STRING"
+addr = 0x4107FA
+size = 0xB
+
+[[func]]
+name = "On_STRING2"
+addr = 0x410805
+size = 0x2C
 
 [[func]]
 name = "On_SYNCQUEST"
@@ -2849,12 +2904,7 @@ size = 0x28
 [[func]]
 name = "sound_get_or_set_sound_volume"
 addr = 0x421A54
-size = 0xC
-
-[[func]]
-name = "palette_set_color_cycling"
-addr = 0x421A60
-size = 0x9
+size = 0x15
 
 [[func]]
 name = "InitStores"
@@ -7129,7 +7179,7 @@ size = 0x58
 [[func]]
 name = "CelBlitLight"
 addr = 0x454FA7
-size = 0x77
+size = 0xDE
 
 [[func]]
 name = "CelBlitLightTrans"
@@ -7174,7 +7224,7 @@ size = 0x59
 [[func]]
 name = "CelBlitLightSafe"
 addr = 0x455549
-size = 0x93
+size = 0xFA
 
 [[func]]
 name = "CelBlitLightTransSafe"
@@ -9254,12 +9304,32 @@ size = 0x2C
 [[func]]
 name = "gamemenu_slider_gamma"
 addr = 0x46B449
-size = 0x13
+size = 0x12
+
+[[func]]
+name = "drawTopArchesUpperScreen"
+addr = 0x46B45C
+size = 0x162D
+
+[[func]]
+name = "drawBottomArchesUpperScreen"
+addr = 0x46CA89
+size = 0xC38
 
 [[func]]
 name = "drawUpperScreen"
 addr = 0x46D6C1
 size = 0xC73
+
+[[func]]
+name = "drawTopArchesLowerScreen"
+addr = 0x46E334
+size = 0x1A11
+
+[[func]]
+name = "drawBottomArchesLowerScreen"
+addr = 0x46FD45
+size = 0xF22
 
 [[func]]
 name = "drawLowerScreen"
@@ -9269,5 +9339,5 @@ size = 0xE53
 [[func]]
 name = "world_draw_black_tile"
 addr = 0x471ABA
-size = 0x66
+size = 0x5C
 

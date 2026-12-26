@@ -1,7 +1,7 @@
 # Matching the original builds
 
-The source reproduces every PC version of Diablo, Spawn and Hellfire from one tree. Diablo and Spawn 1.09b and 1.09
-[build byte-identical](#byte-identical-builds), and so do Diablo 1.00 and Hellfire 1.01. The other versions
+The source reproduces every PC version of Diablo, Spawn and Hellfire from one tree. Diablo 1.00 and 1.05 to 1.09b,
+Spawn 1.08 to 1.09b and Hellfire 1.01 [build byte-identical](#byte-identical-builds). The other versions
 build with their own compilers and are measured function by function against the retail executables. This document is what you need to carry on that work. Facts about the
 versions themselves (hashes, toolchains, what changed) are in [VERSIONS.md](VERSIONS.md).
 
@@ -64,14 +64,15 @@ make -f MakefileVC MSVCRT_DIR=... SDK_LIB_DIR=... PKWARE_LIB=.../IMPLODE.LIB PE_
 | Option | Input | Without it |
 |---|---|---|
 | `MSVCRT_DIR` | directory with Visual C++ 5.0's `MSVCRT.DLL` (5.00.7022, `VC/REDIST` on its discs), for the linker to run against | under Wine, import tables and folded functions differ |
+| `MSVCRT40_DIR` | 1.00 only: directory with Visual C++ 4.2's standalone `MSVCRT40.DLL` (default `$(VC42_DIR)/REDIST/ANSI`), for LINK 4.20 to run against | import tables differ |
 | `SDK_LIB_DIR` | directory with the Win32 import libraries of the Platform SDK, November 2000 (1.00, 1.05, 1.07, 1.08 and Hellfire use their compiler's own and ignore this) | import tables differ |
 | `PKWARE_LIB` | PKWARE's Data Compression Library, `IMPLODE.LIB` | links the C version in `3rdParty/PKWare` |
 | `PE_TIMESTAMP=1` | writes retail's link time into the header | the current time |
 | `SDK_INC_DIR` | 1.09 and Spawn 1.09 only, required: directory with the DirectX 8.0 SDK's `dsound.h` and the DirectX 7 `ddraw.h` of the same Platform SDK | |
 | `PYTHON` | python3 (the default), for `tools/render_asm.py`, which makes the renderer's assembler source | compiles `render.cpp`: runs the same, other bytes |
 
-Riivaaja's bundle has all of these files. Start from a clean tree (no `*.obj`, `Diablo.pch`, `vc50.*` or `vc60.*`
-left over).
+Riivaaja's bundle has the files for the VC5 and VC6 builds. Start from a clean tree (no `*.obj`, `Diablo.pch`,
+`vc40.*`, `vc50.*` or `vc60.*` left over).
 
 What breaks it: the linker folds identical functions into one copy, and which copy it keeps depends on every function
 it sees, including unused ones it then drops. It sorts all candidates by size with the C runtime's `qsort`, which is
@@ -171,9 +172,11 @@ layout in functions you didn't touch:
   function's leading declarations does. It also depends on running numbers the compiler does not reset: what the same process
   compiled before, and source position (pasting a header in instead of including it changes code). So a function that
   differs only in registers may be right already: try it with different numbers of unused names before it, in the
-  headers and between the file's globals, before changing it. `PAD_NAMES` (defs.h) declares such names for 1.00 and
-  Hellfire 1.01.
-- A build that reuses the PCH and `vc50.pdb` can differ from a clean one. Compare clean builds.
+  headers and between the file's globals, before changing it. `PAD_NAMES` (defs.h) declares such names. They
+  stand in for declarations that can't be recovered and add no code or data; they are filler, not evidence of what
+  the headers held, and any change to the declarations before them can make them stale.
+- Files affect each other through the PCH and the PDB (`vc40.pdb`, `vc50.pdb`), so a partial rebuild can differ from a
+  clean one, and one file can change the code of those compiled after it. Compare clean builds.
 
 So: judge a change by the functions it touches, expect churn elsewhere, and don't chase flips in untouched
 functions. Where a header change would be the faithful form but costs more than it gains, leave the header
@@ -183,11 +186,25 @@ of their .cpp (header order would be the original's, but VC5 sees any change the
 For the register-only leftovers in VC4.2 builds, brute force works: try every order of a function's
 leading locals with single-file compiles, then check the winners with a full build.
 
+To tell entropy from a wrong spelling in VC4.2, compile the function in many states (different numbers of unused
+names before it) and look at the whole range, not at one result:
+- Exact in some state: the source is most likely right, and only the state is left.
+- The same number of bytes off in every state: the spelling is wrong.
+- Exact in 1.00 proves little for a function that uses `plr`: it is an array there, but a pointer in 1.02-1.04.
+
+What a wrong VC4.2 spelling usually turns out to be:
+- A local too many or too few: a value held in a local or computed in place, a counter reused as a coordinate, an
+  unused local. Stack slots show which variables share a role, so compare those before the registers.
+- A parameter or local that is signed instead of unsigned, even where nothing compares it.
+- Code that was optimised away. A deleted loop or a dead `if` still leaves temporaries behind that change the
+  registers after it. A release `assert` in these versions is a bare `(exp)`; `((void)0)` gives other code.
+
 Other things that are not source differences:
 - Frame slot order: VC5 orders the frame by something usage-based, not declaration order, name or scope
   (Hellfire's `NetInit`, `diablo_reload_process`).
 - The scores mask addresses, so a function can count as a match and still use the wrong global or string (1.00's
-  `S_StartConfirm` had its cases in another order). Compare the addresses in the release build too.
+  `S_StartConfirm` had its cases in another order), the wrong struct field or other stack slots. Compare the
+  release build too.
 - The PDB build doesn't fold identical functions (LINK's `/DEBUG` turns ICF off), so callers of folded
   functions differ in call targets. Adding `/OPT:REF /OPT:ICF` to the PDB link may fix this; untested.
 - The Wine version: a difference in constants or import tables that the source doesn't explain may come

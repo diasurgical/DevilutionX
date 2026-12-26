@@ -3939,7 +3939,7 @@ BOOL M_PathWalk(int i)
 		app_fatal("M_PathWalk: Invalid monster %d", i);
 #endif
 
-#if VERSION == 100
+#if !defined(HELLFIRE) && VERSION < 105
 	Check = (monster[i]._mFlags & MFLAG_CAN_OPEN_DOOR) ? PosOkMonst3 : PosOkMonst;
 #else
 	Check = PosOkMonst3;
@@ -3965,7 +3965,7 @@ BOOL M_CallWalk2(int i, int md)
 
 	mdtemp = md;
 	ok = DirOK(i, md);          // Can we continue in the same direction
-#if VERSION == 100
+#if !defined(HELLFIRE) && VERSION < 105
 	if (random_(101, 2) != 0)
 		ok = ok || (md = left[mdtemp], DirOK(i, md)) || (md = right[mdtemp], DirOK(i, md));
 	else
@@ -4816,7 +4816,7 @@ void MAI_Ranged(int i, int missile_type, BOOL special)
 		app_fatal("MAI_Ranged: Invalid monster %d", i);
 #endif
 
-#if VERSION == 100
+#if !defined(HELLFIRE) && VERSION < 105
 	Monst = &monster[i];
 	if (Monst->_mmode != MM_STAND)
 		return;
@@ -4854,7 +4854,7 @@ void MAI_Ranged(int i, int missile_type, BOOL special)
 				Monst->_mAnimData = Monst->MType->Anims[MA_STAND].Data[md];
 			}
 		}
-#if VERSION == 100
+#if !defined(HELLFIRE) && VERSION < 105
 	} else if (Monst->_msquelch != 0 && !(monster[i]._mFlags & MFLAG_TARGETS_MONSTER)) {
 #else
 	} else if (Monst->_msquelch != 0) {

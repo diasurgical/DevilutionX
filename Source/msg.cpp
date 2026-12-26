@@ -1554,18 +1554,18 @@ DWORD ParseCmd(int pnum, TCmd *pCmd)
 		assert(gbBufferMsgs != BUFFER_PROCESS);
 		if (gbBufferMsgs != 1 && i_own_level(plr[pnum].plrlevel)) {
 			assert(currlevel == plr[myplr].plrlevel);
-			if (GetItemRecord(p->dwSeed, p->wCI, p->wIndx)) {
-				int ii = FindGetItem(p->wIndx, p->wCI, p->dwSeed);
-				if (ii != -1) {
-					NetSendCmdGItem2(FALSE, CMD_GETITEM, myplr, p->bPnum, p);
-					if (p->bPnum != myplr)
-						SyncGetItem(p->x, p->y, p->wIndx, p->wCI, p->dwSeed);
-					else
-						InvGetItem(myplr, ii);
-					SetItemRecord(p->dwSeed, p->wCI, p->wIndx);
-				} else if (ii == -1 && !NetSendCmdReq2(CMD_REQUESTGITEM, myplr, p->bPnum, p))
-					NetSendCmdExtra(p);
-			}
+			if (!GetItemRecord(p->dwSeed, p->wCI, p->wIndx))
+				return sizeof(*p);
+			int ii = FindGetItem(p->wIndx, p->wCI, p->dwSeed);
+			if (ii != -1) {
+				NetSendCmdGItem2(FALSE, CMD_GETITEM, myplr, p->bPnum, p);
+				if (p->bPnum != myplr)
+					SyncGetItem(p->x, p->y, p->wIndx, p->wCI, p->dwSeed);
+				else
+					InvGetItem(myplr, ii);
+				SetItemRecord(p->dwSeed, p->wCI, p->wIndx);
+			} else if (ii == -1 && !NetSendCmdReq2(CMD_REQUESTGITEM, myplr, p->bPnum, p))
+				NetSendCmdExtra(p);
 		}
 
 		return sizeof(*p);
@@ -1654,18 +1654,18 @@ DWORD ParseCmd(int pnum, TCmd *pCmd)
 		assert(gbBufferMsgs != BUFFER_PROCESS);
 		if (gbBufferMsgs != 1 && i_own_level(plr[pnum].plrlevel)) {
 			assert(currlevel == plr[myplr].plrlevel);
-			if (GetItemRecord(p->dwSeed, p->wCI, p->wIndx)) {
-				int ii = FindGetItem(p->wIndx, p->wCI, p->dwSeed);
-				if (ii != -1) {
-					NetSendCmdGItem2(FALSE, CMD_AGETITEM, myplr, p->bPnum, p);
-					if (p->bPnum != myplr)
-						SyncGetItem(p->x, p->y, p->wIndx, p->wCI, p->dwSeed);
-					else
-						AutoGetItem(myplr, p->bCursitem);
-					SetItemRecord(p->dwSeed, p->wCI, p->wIndx);
-				} else if (ii == -1 && !NetSendCmdReq2(CMD_REQUESTAGITEM, myplr, p->bPnum, p))
-					NetSendCmdExtra(p);
-			}
+			if (!GetItemRecord(p->dwSeed, p->wCI, p->wIndx))
+				return sizeof(*p);
+			int ii = FindGetItem(p->wIndx, p->wCI, p->dwSeed);
+			if (ii != -1) {
+				NetSendCmdGItem2(FALSE, CMD_AGETITEM, myplr, p->bPnum, p);
+				if (p->bPnum != myplr)
+					SyncGetItem(p->x, p->y, p->wIndx, p->wCI, p->dwSeed);
+				else
+					AutoGetItem(myplr, p->bCursitem);
+				SetItemRecord(p->dwSeed, p->wCI, p->wIndx);
+			} else if (ii == -1 && !NetSendCmdReq2(CMD_REQUESTAGITEM, myplr, p->bPnum, p))
+				NetSendCmdExtra(p);
 		}
 
 		return sizeof(*p);

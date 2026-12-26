@@ -1345,7 +1345,8 @@ static void scrollrt_draw_lower(int x, int y, int sx, int sy, int chunks, BOOL e
 				}
 				scrollrt_draw_clipped_dungeon(&gpBuffer[sx + nBuffWTbl[sy]], x, y, sx, sy, FALSE);
 			} else {
-				world_draw_black_tile(&gpBuffer[sx + nBuffWTbl[sy]]);
+				dst = &gpBuffer[sx + nBuffWTbl[sy]];
+				world_draw_black_tile(dst);
 			}
 		}
 		x++;
@@ -1364,7 +1365,8 @@ static void scrollrt_draw_lower(int x, int y, int sx, int sy, int chunks, BOOL e
 			gnPieceNum = dPiece[x][y];
 			nLVal = dLight[x][y];
 			if (gnPieceNum == 0) {
-				world_draw_black_tile(&gpBuffer[sx + nBuffWTbl[sy]]);
+				dst = &gpBuffer[sx + nBuffWTbl[sy]];
+				world_draw_black_tile(dst);
 			} else {
 				dst = &gpBuffer[sx + nBuffWTbl[sy]];
 				nTrans = (BYTE)(nTransTable[gnPieceNum] & TransList[dTransVal[x][y]]);
@@ -1403,7 +1405,8 @@ static void scrollrt_draw_lower(int x, int y, int sx, int sy, int chunks, BOOL e
 		gnPieceNum = dPiece[x][y];
 		nLVal = dLight[x][y];
 		if (gnPieceNum == 0) {
-			world_draw_black_tile(&gpBuffer[sx + nBuffWTbl[sy]]);
+			dst = &gpBuffer[sx + nBuffWTbl[sy]];
+			world_draw_black_tile(dst);
 		} else {
 			dst = &gpBuffer[sx + nBuffWTbl[sy]];
 			nTrans = (BYTE)(nTransTable[gnPieceNum] & TransList[dTransVal[x][y]]);

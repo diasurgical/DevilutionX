@@ -2576,6 +2576,12 @@ static void crypt_plr(void (*crypt)(DWORD *, DWORD, DWORD))
 		for (j = sizeof(plr[i].InvBody) / sizeof(DWORD); j--; p++) {
 			*p ^= 0xF0638142;
 		}
+#if VERSION < 103
+		p = (DWORD *)plr[i].InvList;
+		for (j = sizeof(plr[i].InvList) / sizeof(DWORD); j--; p++) {
+			*p ^= 0x23484862;
+		}
+#endif
 	}
 }
 

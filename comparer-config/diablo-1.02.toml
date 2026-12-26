@@ -493,6 +493,16 @@ addr = 0x407058
 size = 0x140
 
 [[func]]
+name = "M_PathWalk"
+addr = 0x407198
+size = 0x85
+
+[[func]]
+name = "M_CallWalk2"
+addr = 0x40721D
+size = 0xA4
+
+[[func]]
 name = "M_DumbWalk"
 addr = 0x4072C1
 size = 0x21
@@ -566,6 +576,11 @@ size = 0x2D8
 name = "MAI_GoatMc"
 addr = 0x408923
 size = 0xA
+
+[[func]]
+name = "MAI_Ranged"
+addr = 0x40892D
+size = 0x17E
 
 [[func]]
 name = "MAI_GoatBow"
@@ -2530,12 +2545,7 @@ size = 0x28
 [[func]]
 name = "sound_get_or_set_sound_volume"
 addr = 0x421346
-size = 0xC
-
-[[func]]
-name = "palette_set_color_cycling"
-addr = 0x421352
-size = 0x9
+size = 0x15
 
 [[func]]
 name = "InitStores"
@@ -6805,7 +6815,7 @@ size = 0x58
 [[func]]
 name = "CelBlitLight"
 addr = 0x454844
-size = 0x77
+size = 0xDE
 
 [[func]]
 name = "CelBlitLightTrans"
@@ -6850,7 +6860,7 @@ size = 0x59
 [[func]]
 name = "CelBlitLightSafe"
 addr = 0x454DE4
-size = 0x93
+size = 0xFA
 
 [[func]]
 name = "CelBlitLightTransSafe"
@@ -8883,9 +8893,29 @@ addr = 0x46A59A
 size = 0x12
 
 [[func]]
+name = "drawTopArchesUpperScreen"
+addr = 0x46A5AC
+size = 0x162D
+
+[[func]]
+name = "drawBottomArchesUpperScreen"
+addr = 0x46BBD9
+size = 0xC38
+
+[[func]]
 name = "drawUpperScreen"
 addr = 0x46C811
 size = 0xC73
+
+[[func]]
+name = "drawTopArchesLowerScreen"
+addr = 0x46D484
+size = 0x1A11
+
+[[func]]
+name = "drawBottomArchesLowerScreen"
+addr = 0x46EE95
+size = 0xF22
 
 [[func]]
 name = "drawLowerScreen"
@@ -8895,5 +8925,5 @@ size = 0xE53
 [[func]]
 name = "world_draw_black_tile"
 addr = 0x470C0A
-size = 0x66
+size = 0x5C
 

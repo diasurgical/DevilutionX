@@ -1812,8 +1812,13 @@ static void CPrintString(int y, const char *str, BOOL center, int lines)
 	const char *tmp;
 	int strWidth, lineStart, lineOffset;
 
+#if VERSION > 100 && VERSION < 104
+	lineStart = lineOffsets[lines][y] + PANEL_LEFT;
+	lineOffset = 0;
+#else
 	lineOffset = 0;
 	lineStart = lineOffsets[lines][y] + PANEL_LEFT;
+#endif
 	if (center == TRUE) {
 		BYTE c;
 		strWidth = 0;
