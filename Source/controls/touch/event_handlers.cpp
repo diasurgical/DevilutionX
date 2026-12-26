@@ -11,15 +11,20 @@
 #include "controls/plrctrls.h"
 #include "cursor.h"
 #include "diablo.h"
+#include "doom.h"
 #include "engine/render/primitive_render.hpp"
 #include "engine/render/scrollrt.h"
 #include "game_mode.hpp"
 #include "gmenu.h"
 #include "inv.h"
+#include "minitext.h"
+#include "panels/quest_log.hpp"
 #include "panels/spell_book.hpp"
 #include "panels/spell_list.hpp"
 #include "qol/stash.h"
+#include "qol/visual_store.h"
 #include "stores.h"
+#include "utils/display.h"
 #include "utils/is_of.hpp"
 #include "utils/sdl_compat.h"
 #include "utils/ui_fwd.h"
@@ -180,6 +185,108 @@ bool IsDeactivateEvent(const SDL_Event &event)
 	return event.type == GetDeactivateEventType();
 }
 
+/**
+ * @brief Screen position of a touch event.
+ * @param event Touch event with normalised finger coordinates.
+ * @return the touch position in screen pixels, the space MousePosition uses.
+ */
+Point TouchPosition(const SDL_Event &event)
+{
+	return ScaleToScreenCoordinates(event.tfinger.x, event.tfinger.y);
+}
+
+/**
+ * @brief Whether a menu, panel or player state owns the touch input.
+ *
+ * The same touch works the menu or panel that is open, so it must not click the world.
+ * @return true when a touch on the world must not become a mouse click.
+ */
+bool IsUiBlockingPlayfieldTouch()
+{
+	return !gbRunGame || gmenu_is_active() || IsPlayerInStore() || invflag || SpellSelectFlag || SpellbookFlag
+	    || CharFlag || QuestLogIsOpen || IsStashOpen || IsVisualStoreOpen || DoomFlag
+	    || qtextflag || MyPlayerIsDead || ChatFlag || PauseMode == 2;
+}
+
+/**
+ * @brief Whether the position is over the game world instead of a panel.
+ * @param position Screen position to test.
+ * @return true when no panel is drawn at the position.
+ */
+bool IsPlayfieldPosition(Point position)
+{
+	if (GetMainPanel().contains(position))
+		return false;
+	if (IsLeftPanelOpen() && GetLeftPanel().contains(position))
+		return false;
+	if (IsRightPanelOpen() && GetRightPanel().contains(position))
+		return false;
+	return true;
+}
+
+/**
+ * @brief A finger that is currently pressing the game world.
+ *
+ * The finger is tracked by id so that another finger, e.g. one on the gamepad, does not
+ * take the press over and the press is released by the finger that started it.
+ */
+struct FingerPress {
+	SDL_FingerID fingerId {}; ///< The finger holding the press down
+	bool active = false;      ///< Whether the press is still held down
+};
+
+/** @brief The touch press that is currently holding the left mouse button down. */
+FingerPress playfieldPress;
+
+/**
+ * @brief Feeds a touch on the game world into the mouse button handlers.
+ *
+ * Touching the world is the same as pressing the left mouse button: on touch
+ * down the hero starts walking, or attacks/operates whatever is under the
+ * finger, using the same pathfinding as a mouse click. While the finger stays
+ * down the existing mouse hold logic keeps the target and repeats the action,
+ * so dragging the finger steers the walk and holding it on a monster keeps
+ * attacking that monster.
+ *
+ * @param event Finger event to handle.
+ * @return true when the touch was handled as a press in the world.
+ */
+bool HandlePlayfieldTouch(const SDL_Event &event)
+{
+	const Point position = TouchPosition(event);
+
+	if (IsFingerDown(event)) {
+		if (playfieldPress.active)
+			return false;
+		if (!IsPlayfieldPosition(position) || IsUiBlockingPlayfieldTouch())
+			return false;
+
+		playfieldPress = { FingerId(event.tfinger), true };
+
+		if (sgbMouseDown != CLICK_NONE)
+			return true;
+
+		// The cursor state has not been recalculated for the new touch
+		// position yet, so the click would be applied to the previous cursor.
+		CheckCursMove();
+		SimulateLeftMouseDown(static_cast<uint16_t>(SDL_GetModState()));
+		return true;
+	}
+
+	if (!playfieldPress.active || FingerId(event.tfinger) != playfieldPress.fingerId)
+		return false;
+
+	if (IsFingerUp(event)) {
+		playfieldPress.active = false;
+		if (sgbMouseDown != CLICK_LEFT)
+			return true;
+		SimulateLeftMouseUp(static_cast<uint16_t>(SDL_GetModState()));
+		return true;
+	}
+
+	return IsFingerMotion(event);
+}
+
 } // namespace
 
 void HandleTouchEvent(const SDL_Event &event)
@@ -195,6 +302,15 @@ void HandleTouchEvent(const SDL_Event &event)
 	}
 
 	SimulateMouseMovement(event);
+
+	// A touch on or next to a virtual button is aimed at the button, not at the game world or at
+	// the panel buttons drawn underneath the gamepad. A press that started elsewhere keeps its
+	// gesture, so the finger can still be lifted over the gamepad.
+	if (!playfieldPress.active && VirtualGamepadState.isOverButtons(TouchPosition(event)))
+		return;
+
+	if (HandlePlayfieldTouch(event))
+		return;
 
 	if (HandleGameMenuInteraction(event))
 		return;
