@@ -71,7 +71,7 @@ jobs:
         hdiutil attach build/devilutionx-x86_64-macOS.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg"
         app="$RUNNER_TEMP/dmg/devilutionx.app"
         ls -l "$app/Contents/Frameworks"
-        "$app/Contents/MacOS/devilutionx" --version | tee "$RUNNER_TEMP/version.txt"
+        "$app/Contents/MacOS/devilutionx" --version 2>&1 | tee "$RUNNER_TEMP/version.txt"
         grep -F "$(tr -d '\r\n' < VERSION)" "$RUNNER_TEMP/version.txt"
         hdiutil detach "$RUNNER_TEMP/dmg"
 
