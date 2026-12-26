@@ -11,6 +11,7 @@
 
 #include "engine/point.hpp"
 #include "items.h"
+#include "utils/attributes.h"
 
 namespace devilution {
 
@@ -67,7 +68,7 @@ private:
 constexpr Point InvalidStashPoint { -1, -1 };
 
 extern bool IsStashOpen;
-extern StashStruct Stash;
+extern DVL_API_FOR_TEST StashStruct Stash;
 
 extern bool IsWithdrawGoldOpen;
 

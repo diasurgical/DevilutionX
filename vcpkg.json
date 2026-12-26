@@ -6,7 +6,7 @@
 		"bzip2",
 		"simpleini"
 	],
-	"builtin-baseline": "74ec888e385d189b42d6b398d0bbaa6f1b1d3b0e",
+	"builtin-baseline": "40f3c709db80acf154ac4b17a1f83c564ebd022e",
 	"features": {
 		"sdl1": {
 			"description": "Use SDL1.2 instead of SDL2",

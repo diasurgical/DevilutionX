@@ -6,7 +6,7 @@
 #include <cstring>
 #include <memory>
 
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 #include "appfat.h"
 #include "diablo.h"

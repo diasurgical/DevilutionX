@@ -7,7 +7,7 @@
 
 #include <cstdint>
 
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 #include "diablo.h"
 #include "engine/demomode.h"

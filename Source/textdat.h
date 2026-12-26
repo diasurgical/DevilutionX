@@ -9,6 +9,7 @@
 #include <cstdint>
 
 #include "effects.h"
+#include "utils/attributes.h"
 
 namespace devilution {
 
@@ -431,7 +432,7 @@ struct Speech {
 	_sfx_id sfxnr;
 };
 
-extern const size_t SpeechCount;
+extern DVL_API_FOR_TEST const size_t SpeechCount;
 extern const Speech Speeches[];
 
 } // namespace devilution

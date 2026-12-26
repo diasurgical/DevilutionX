@@ -7,7 +7,7 @@
 
 #include <cstdint>
 
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 #include "engine/path.h"
 #include "engine/points_in_rectangle_range.hpp"

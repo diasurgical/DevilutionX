@@ -39,7 +39,12 @@ set(USE_DEC_DRMP3 ON)
 include(FetchContent)
 FetchContent_Declare(SDL_audiolib
   URL https://github.com/realnc/SDL_audiolib/archive/cc1bb6af8d4cf5e200259072bde1edd1c8c5137e.tar.gz
-  URL_HASH MD5=0e8174264ac9c6b314c6b2d9a5f72efd)
+  URL_HASH MD5=0e8174264ac9c6b314c6b2d9a5f72efd
+  # Upstream uses `fmt::format` via `fmt/core.h`, which no longer provides it as of fmt 12.
+  # A file replacement instead of a diff: unlike the `patch` tool, this is
+  # idempotent and works the same on every host platform.
+  PATCH_COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_LIST_DIR}/aulib_log.h" <SOURCE_DIR>/src/aulib_log.h
+)
 FetchContent_MakeAvailableExcludeFromAll(SDL_audiolib)
 
 add_library(SDL_audiolib::SDL_audiolib ALIAS SDL_audiolib)

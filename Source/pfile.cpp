@@ -9,7 +9,7 @@
 #include <string>
 #include <unordered_map>
 
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 #include "codec.h"
 #include "engine.h"

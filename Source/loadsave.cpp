@@ -12,7 +12,7 @@
 #include <unordered_map>
 
 #include <SDL.h>
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 #include "automap.h"
 #include "codec.h"

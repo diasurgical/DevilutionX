@@ -63,6 +63,8 @@ jobs:
       timeout-minutes: 5
       shell: bash
       run: |
+        # Otherwise removing sdl2-compat also removes sdl3, and the loop then fails on it.
+        export HOMEBREW_NO_AUTOREMOVE=1
         for formula in $(brew list --formula | grep -i '^sdl[23]'); do
           brew uninstall --ignore-dependencies "$formula"
         done

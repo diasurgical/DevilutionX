@@ -7,7 +7,7 @@
 
 #include <cstdint>
 
-#include <fmt/core.h>
+#include <fmt/format.h>
 
 #include "engine/backbuffer_state.hpp"
 #include "engine/demomode.h"

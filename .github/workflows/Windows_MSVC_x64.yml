@@ -34,7 +34,7 @@ jobs:
     - name: Restore or setup vcpkg
       uses: lukka/run-vcpkg@v11.3
       with:
-        vcpkgGitCommitId: '74ec888e385d189b42d6b398d0bbaa6f1b1d3b0e'
+        vcpkgGitCommitId: '40f3c709db80acf154ac4b17a1f83c564ebd022e'
 
     - name: Fetch test data
       run: |
@@ -64,4 +64,4 @@ jobs:
             build-ninja-vcpkg-relwithdebinfo/libsodium.dll
             build-ninja-vcpkg-relwithdebinfo/SDL2.dll
             build-ninja-vcpkg-relwithdebinfo/SDL2_image.dll
-            build-ninja-vcpkg-relwithdebinfo/zlib1.dll
+            build-ninja-vcpkg-relwithdebinfo/z.dll
