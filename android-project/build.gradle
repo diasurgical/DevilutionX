@@ -2,8 +2,10 @@
 
 buildscript {
 	repositories {
-		mavenCentral()
 		google()
+		// Mirror of Maven Central, which often rate limits CI runners (HTTP 429)
+		maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+		mavenCentral()
 	}
 	dependencies {
 		classpath 'com.android.tools.build:gradle:8.13.0'
@@ -15,8 +17,10 @@ buildscript {
 
 allprojects {
     repositories {
-        mavenCentral()
         google()
+        // Mirror of Maven Central, which often rate limits CI runners (HTTP 429)
+        maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        mavenCentral()
     }
 }
 
