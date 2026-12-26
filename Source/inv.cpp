@@ -773,6 +773,8 @@ void DrawInvBelt()
 
 #if VERSION == 100
 PAD_NAMES(inv_AutoPlace, 0, 0, 0, 2)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(inv_AutoPlace, 0, 0, 1, a)
 #endif
 BOOL AutoPlace(int pnum, int ii, int sx, int sy, BOOL saveflag)
 {
@@ -899,6 +901,9 @@ BOOL SpecialAutoPlace(int pnum, int ii, int sx, int sy, BOOL saveflag)
 	return done;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(inv_GoldAutoPlace, 0, 0, 0, b)
+#endif
 BOOL GoldAutoPlace(int pnum)
 {
 	int unused, ii, unused2; // the original has three more locals
@@ -1888,6 +1893,9 @@ void CheckInvScrn()
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(inv_CheckItemStats, 0, 0, 0, 1)
+#endif
 void CheckItemStats(int pnum)
 {
 	PlayerStruct *p = &plr[pnum];
@@ -2365,13 +2373,15 @@ void AutoGetItem(int pnum, int ii)
 		}
 #endif
 #if VERSION >= 102
-		i = 0;
-		while (i < numitems) {
-			if (itemactive[i] == ii) {
-				DeleteItem(itemactive[i], i);
-				i = 0;
+		int j, jj, unused1, unused2;
+		j = 0;
+		while (j < numitems) {
+			jj = itemactive[j];
+			if (jj == ii) {
+				DeleteItem(jj, j);
+				j = 0;
 			} else {
-				i++;
+				j++;
 			}
 		}
 #endif
@@ -2411,6 +2421,9 @@ void AutoGetItem(int pnum, int ii)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(inv_FindGetItem, 0, 0, 0, 8)
+#endif
 int FindGetItem(int idx, WORD ci, int iseed)
 {
 	int i, ii;

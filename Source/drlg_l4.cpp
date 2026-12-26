@@ -253,6 +253,9 @@ void DRLG_L4SetSPRoom(int rx1, int ry1)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l4_L4makeDmt, 0, 0, 0, f)
+#endif
 static void L4makeDmt()
 {
 	int dmty, idx, j, val, dmtx, i;
@@ -576,6 +579,8 @@ static void L4AddWall()
 
 #if VERSION == 100
 PAD_NAMES(drlg_l4_L4tileFix, 0, 0, 1, d)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l4_L4tileFix, 0, 0, 0, 3)
 #endif
 static void L4tileFix()
 {
@@ -1015,6 +1020,8 @@ static void L4makeDungeon()
 
 #if VERSION == 100
 PAD_NAMES(drlg_l4_uShape, 0, 0, 1, 5)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l4_uShape, 0, 0, 1, 1)
 #endif
 static void uShape()
 {
@@ -1226,7 +1233,7 @@ PAD_NAMES(drlg_l4_L4firstRoom, 0, 0, 1, 0)
 #endif
 static void L4firstRoom()
 {
-	int w, h, xmin, xmax, rndx, tx, x, ymin, ymax, rndy, ty, y;
+	int w, h, rndx, rndy, xmin, xmax, ymin, ymax, x, y, tx, ty;
 
 	if (currlevel != 16) {
 		if (currlevel == quests[Q_WARLORD]._qlevel && quests[Q_WARLORD]._qactive != QUEST_NOTAVAIL) {
@@ -1555,6 +1562,9 @@ BOOL IsDLLWall(char dd)
 	return FALSE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l4_DRLG_L4TransFix, 0, 0, 1, 3)
+#endif
 static void DRLG_L4TransFix()
 {
 	int i, j, xx, yy;

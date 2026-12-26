@@ -159,6 +159,9 @@ static void scrollrt_draw_cursor_back_buffer()
 	sgdwCursWdt = 0;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(scrollrt_scrollrt_draw_cursor_item, 0, 0, 1, 9)
+#endif
 /**
  * @brief Draw the cursor on the back buffer
  */
@@ -3156,6 +3159,24 @@ static void DrawMain(int dwHgt, BOOL draw_desc, BOOL draw_hp, BOOL draw_mana, BO
 	DrawFPS();
 #endif
 }
+
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+// Filler: scrollrt_draw_game_screen only matches when the code before it uses ten more of the numbers VC4.2
+// counts through the whole file (see monster_unused). Nothing calls this, so the linker drops it.
+void scrollrt_unused()
+{
+	int i, j;
+
+	for (j = 0; j < MAXDUNY; j++) {
+		for (i = 0; i < MAXDUNX; i++)
+			dFlags[i][j] = 0;
+	}
+	for (j = 0; j < MAXDUNY; j++) {
+		for (i = 0; i < MAXDUNX; i++)
+			dFlags[i][j] = 0;
+	}
+}
+#endif
 
 /**
  * @brief Redraw screen

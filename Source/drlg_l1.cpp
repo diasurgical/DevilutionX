@@ -1192,6 +1192,8 @@ static void DRLG_L1Pass3()
 
 #if VERSION == 100
 PAD_NAMES(drlg_l1_DRLG_LoadL1SP, 0, 0, 0, 8)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_DRLG_LoadL1SP, 0, 0, 0, a)
 #endif
 static void DRLG_LoadL1SP()
 {
@@ -1418,6 +1420,9 @@ static void InitL5Dungeon()
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_L5ClearFlags, 0, 0, 0, 2)
+#endif
 static void L5ClearFlags()
 {
 	int i, j;
@@ -1620,6 +1625,9 @@ static void L5firstRoom()
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_L5GetArea, 0, 0, 0, a)
+#endif
 static int L5GetArea()
 {
 	int i, j;
@@ -1675,6 +1683,9 @@ static void L5makeDmt()
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_L5HWallOk, 0, 0, 0, 9)
+#endif
 static int L5HWallOk(int i, int j)
 {
 	int x;
@@ -1779,6 +1790,9 @@ static void L5HorizWall(int i, int j, char p, int dx)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_L5VertWall, 0, 0, 0, e)
+#endif
 static void L5VertWall(int i, int j, char p, int dy)
 {
 	int yy;
@@ -2480,6 +2494,9 @@ static void drlg_l1_set_corner_room(int rx1, int ry1)
 }
 #endif
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_DRLG_L5FTVR, 0, 0, 0, 4)
+#endif
 static void DRLG_L5FTVR(int i, int j, int x, int y, int d)
 {
 	if (dTransVal[x][y] || dungeon[i][j] != 13) {

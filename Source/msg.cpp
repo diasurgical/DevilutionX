@@ -105,6 +105,9 @@ static void msg_send_packet(int pnum, const void *packet, DWORD dwSize)
 	sgpCurrPkt->dwSpaceLeft -= dwSize;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(msg_msg_send_drop_pkt, 0, 0, 1, 9)
+#endif
 void msg_send_drop_pkt(int pnum, int reason)
 {
 	TFakeDropPlr cmd;
@@ -718,13 +721,22 @@ BOOL delta_quest_inited(int i)
 
 void DeltaAddItem(int ii)
 {
+#if VERSION == 100
 	int i;
+#else
+	TCmdPItem *pD;
+	int i;
+#endif
 
 	assert((DWORD)ii < MAXITEMS);
 	if (gbMaxPlayers == 1)
 		return;
 
+#if VERSION == 100
 	TCmdPItem *pD = sgLevels[currlevel].item;
+#else
+	pD = sgLevels[currlevel].item;
+#endif
 	for (i = 0; i < MAXITEMS; i++, pD++) {
 		if (pD->bCmd != 0xFF
 		    && pD->wIndx == item[ii].IDidx
@@ -766,6 +778,8 @@ void DeltaAddItem(int ii)
 
 #if VERSION == 100
 PAD_NAMES(msg_DeltaSaveLevel, 0, 0, 6, c)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(msg_DeltaSaveLevel, 0, 0, 1, 9)
 #endif
 void DeltaSaveLevel()
 {
@@ -790,7 +804,7 @@ void DeltaLoadLevel()
 #else
 	int ot, ii;
 	BOOL done;
-	int x, i, y, k, l, j, yy, xx;
+	int x, i, y, k, l, j;
 #endif
 
 	if (gbMaxPlayers == 1)
@@ -899,9 +913,9 @@ void DeltaLoadLevel()
 					done = FALSE;
 					for (k = 1; k < 50 && !done; k++) {
 						for (j = -k; j <= k && !done; j++) {
-							yy = y + j;
+							int yy = y + j;
 							for (l = -k; l <= k && !done; l++) {
-								xx = x + l;
+								int xx = x + l;
 								if (CanPut(xx, yy)) {
 									done = TRUE;
 									x = xx;
@@ -2755,23 +2769,24 @@ static DWORD On_REQUESTGITEM(TCmd *pCmd, int pnum)
 static DWORD On_GETITEM(TCmd *pCmd, int pnum)
 {
 	TCmdGItem *p = (TCmdGItem *)pCmd;
+	int ii, unused1, unused2;
 
 	if (gbBufferMsgs == 1)
 		msg_send_packet(pnum, p, sizeof(*p));
 	else {
-		int ii = FindGetItem(p->wIndx, p->wCI, p->dwSeed);
+		ii = FindGetItem(p->wIndx, p->wCI, p->dwSeed);
 		if (delta_get_item(p, p->bLevel)) {
 			if ((currlevel == p->bLevel || p->bPnum == myplr) && p->bMaster != myplr) {
 				if (p->bPnum == myplr) {
 					if (currlevel != p->bLevel) {
-						ii = SyncPutItem(myplr, plr[myplr]._px, plr[myplr]._py, p->wIndx, p->wCI, p->dwSeed, p->bId, p->bDur, p->bMDur, p->bCh, p->bMCh, p->wValue, p->dwBuff
+						int hitem = SyncPutItem(myplr, plr[myplr]._px, plr[myplr]._py, p->wIndx, p->wCI, p->dwSeed, p->bId, p->bDur, p->bMDur, p->bCh, p->bMCh, p->wValue, p->dwBuff
 #if HELLFIRE >= 101
 						    ,
 						    p->wToHit, p->wMaxDam, p->bMinStr, p->bMinMag, p->bMinDex, p->bAC
 #endif
 						);
-						if (ii != -1)
-							InvGetItem(myplr, ii);
+						if (hitem != -1)
+							InvGetItem(myplr, hitem);
 					} else
 						InvGetItem(myplr, ii);
 				} else
@@ -3656,9 +3671,10 @@ static DWORD On_ACTIVATEPORTAL(TCmd *pCmd, int pnum)
 			if (currlevel == 0)
 				AddInTownPortal(pnum);
 			else if (currlevel == plr[pnum].plrlevel) {
+				int i, mi;
 				BOOL addPortal = TRUE;
-				for (int i = 0; i < nummissiles; i++) {
-					int mi = missileactive[i];
+				for (i = 0; i < nummissiles; i++) {
+					mi = missileactive[i];
 					if (missile[mi]._mitype == MIS_TOWN && missile[mi]._misource == pnum) {
 						addPortal = FALSE;
 						// CODEFIX: break

@@ -523,8 +523,14 @@ void RotateRadius(int &x, int &y, int &dx, int &dy, int &lx, int &ly, int &bx, i
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(lighting_DoLighting, 0, 0, 1, a)
+#endif
 void DoLighting(int nXPos, int nYPos, int nRadius, int Lnum)
 {
+#if VERSION >= 102
+	int unused1, unused2, unused3;
+#endif
 	int unused, radius_block, max_x, v, mult, temp_x, temp_y, yoff, dist_y, x, block_x, y, block_y, min_x, max_y, light_y, dist_x, xoff, min_y, light_x;
 
 	xoff = 0;
@@ -726,6 +732,9 @@ void DoUnVision(int nXPos, int nYPos, int nRadius)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(lighting_DoVision, 0, 0, 0, d)
+#endif
 void DoVision(int nXPos, int nYPos, int nRadius, BOOL doautomap, BOOL visible)
 {
 	BOOL nBlockerFlag;

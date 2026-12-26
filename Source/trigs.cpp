@@ -167,6 +167,9 @@ void InitTownTriggers()
 	trigflag = FALSE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(trigs_InitL1Triggers, 0, 0, 1, 4)
+#endif
 void InitL1Triggers()
 {
 	int i, j;
@@ -619,6 +622,9 @@ BOOL ForceL2Trig()
 	return FALSE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(trigs_ForceL3Trig, 0, 0, 0, 6)
+#endif
 BOOL ForceL3Trig()
 {
 	int i, j, dx, dy;

@@ -29,6 +29,8 @@ int sgnSyncPInv = 0;
 
 #if VERSION == 100
 PAD_NAMES(sync_sync_one_monster, 0, 0, 1, 2)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(sync_sync_one_monster, 0, 0, 0, 8)
 #endif
 static void sync_one_monster()
 {

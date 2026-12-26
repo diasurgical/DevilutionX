@@ -623,6 +623,66 @@ PAD105_player = /D "PAD_PLAYER_FIRST" /D "PAD_HDR=472"
 PAD105_spells = /D "PAD_HDR=215"
 PAD105_stores = /D "PAD_HDR=1995"
 PAD105_sync = /D "PAD_HDR=576"
+# Diablo 1.02-1.04: the same table, one for the three builds, with 1.02's own counts last
+ifneq ($(filter $(VERSION)$(SPAWN)$(HELLFIRE),102 103 104),)
+PAD104_appfat = /D "PAD_HDR=5"
+PAD104_automap = /D "PAD_HDR=8"
+PAD104_capture = /D "PAD_HDR=25"
+PAD104_codec = /D "PAD_HDR=10"
+PAD104_control = /D "PAD_HDR=42"
+PAD104_cursor = /D "PAD_HDR=2"
+PAD104_dead = /D "PAD_HDR=8"
+PAD104_debug = /D "PAD_HDR=6"
+PAD104_diablo = /D "PAD_HDR=113"
+PAD104_drlg_l1 = /D "PAD_HDR=25"
+PAD104_drlg_l2 = /D "PAD_HDR=57"
+PAD104_drlg_l3 = /D "PAD_HDR=12"
+PAD104_drlg_l4 = /D "PAD_HDR=10"
+PAD104_dthread = /D "PAD_HDR=1"
+PAD104_effects = /D "PAD_HDR=91"
+PAD104_encrypt = /D "PAD_HDR=68"
+PAD104_engine = /D "PAD_HDR=6"
+PAD104_error = /D "PAD_HDR=21"
+PAD104_fault = /D "PAD_HDR=24"
+PAD104_gendung = /D "PAD_HDR=19"
+PAD104_gmenu = /D "PAD_HDR=7"
+PAD104_help = /D "PAD_HDR=27"
+PAD104_interfac = /D "PAD_HDR=41"
+PAD104_inv = /D "PAD_HDR=23"
+PAD104_items = /D "PAD_HDR=65"
+PAD104_lighting = /D "PAD_HDR=28"
+PAD104_loadsave = /D "PAD_HDR=100"
+PAD104_minitext = /D "PAD_HDR=7"
+PAD104_missiles = /D "PAD_HDR=9"
+PAD104_monster = /D "PAD_HDR=0"
+PAD104_mpqapi = /D "PAD_HDR=4"
+PAD104_msg = /D "PAD_HDR=18"
+PAD104_multi = /D "PAD_HDR=25"
+PAD104_nthread = /D "PAD_HDR=27"
+PAD104_objects = /D "PAD_HDR=0"
+PAD104_pack = /D "PAD_HDR=4"
+PAD104_palette = /D "PAD_HDR=17"
+PAD104_path = /D "PAD_HDR=3"
+PAD104_pfile = /D "PAD_HDR=34"
+PAD104_player = /D "PAD_HDR=19"
+PAD104_plrmsg = /D "PAD_HDR=1"
+PAD104_portal = /D "PAD_HDR=23"
+PAD104_quests = /D "PAD_HDR=119"
+PAD104_scrollrt = /D "PAD_HDR=24"
+PAD104_sha = /D "PAD_HDR=2"
+PAD104_sound = /D "PAD_HDR=22"
+PAD104_spells = /D "PAD_HDR=3"
+PAD104_stores = /D "PAD_HDR=19"
+PAD104_sync = /D "PAD_HDR=18"
+PAD104_themes = /D "PAD_HDR=25"
+PAD104_town = /D "PAD_HDR=12"
+PAD104_towners = /D "PAD_HDR=19"
+PAD104_trigs = /D "PAD_HDR=15"
+PAD104_wave = /D "PAD_HDR=54"
+ifeq ($(VERSION),102)
+PAD104_player = /D "PAD_HDR=28"
+endif
+endif
 main_files:
 ifeq ($(VERSION)$(SPAWN)$(HELLFIRE),100)
 	$(foreach f,$(CC_SRC),$(CL) $(if $(filter Source/spells.cpp,$(f)),$(filter-out /YX,$(CFLAGS)),$(CFLAGS)) $(PADPRE_$(basename $(notdir $(f)))) /FoSource/ $(f) &&) true
@@ -630,14 +690,16 @@ else ifeq ($(VERSION)$(SPAWN)$(HELLFIRE),107)
 	$(foreach f,$(CC_SRC),$(CL) $(CFLAGS) $(PAD107_$(basename $(notdir $(f)))) /FoSource/ $(f) &&) true
 else ifeq ($(VERSION)$(SPAWN)$(HELLFIRE),105)
 	$(foreach f,$(CC_SRC),$(CL) $(CFLAGS) $(PAD105_$(basename $(notdir $(f)))) /FoSource/ $(f) &&) true
+else ifneq ($(filter $(VERSION)$(SPAWN)$(HELLFIRE),102 103 104),)
+	$(foreach f,$(CC_SRC),$(CL) $(CFLAGS) $(PAD104_$(basename $(notdir $(f)))) /FoSource/ $(f) &&) true
 else
 	$(CL) $(CFLAGS) /FoSource/ $(CC_SRC)
 endif
 ifeq ($(HELLFIRE),)
 # 1.09b: appfat.obj was compiled with Diablo.pch already present (its static initialiser comes first)
-	$(CL) $(CFLAGS) $(LOADSAVE_FLAGS) /FoSource/ Source/appfat.cpp
+	$(CL) $(CFLAGS) $(PAD104_appfat) $(LOADSAVE_FLAGS) /FoSource/ Source/appfat.cpp
 # 1.09b: loadsave.obj has no function-level linking: /O1 without /Gy (its identical WLoad/ILoad were not folded)
-	$(CL) $(subst /O1,/Og /Os /Oy /Ob1 /Gs /Gf,$(CFLAGS)) $(LOADSAVE_FLAGS) /FoSource/ Source/loadsave.cpp
+	$(CL) $(subst /O1,/Og /Os /Oy /Ob1 /Gs /Gf,$(CFLAGS)) $(PAD104_loadsave) $(LOADSAVE_FLAGS) /FoSource/ Source/loadsave.cpp
 endif
 ifeq ($(VERSION),105)
 # 1.05: engine.obj and fault.obj were compiled without auto-inlining (random_ calls GetRndSeed, the Cel functions

@@ -539,6 +539,9 @@ void CelBlitLight(BYTE *pDecodeTo, BYTE *pRLEBytes, int nDataSize, int nWidth)
 #endif
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_CelBlitLightTrans, 0, 0, 0, a)
+#endif
 /**
  * @brief Blit CEL sprite, and apply lighting, to the given buffer, with transparancy applied
  * @param pDecodeTo The output buffer
@@ -1878,6 +1881,8 @@ void CelDrawLightRedSafe(int sx, int sy, BYTE *pCelBuff, int nCel, int nWidth, i
 
 #if VERSION == 100
 PAD_NAMES(engine_CelBlitWidth, 0, 0, 0, d)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_CelBlitWidth, 0, 0, 0, 7)
 #endif
 /**
  * @brief Blit to a buffer at given coordinates
@@ -2435,7 +2440,7 @@ void engine_draw_pixel(int sx, int sy)
 #define GG_ABSOLUTE(I, J, K) (((I) - (J)) * ((K) = (((I) - (J)) < 0 ? -1 : 1)))
 
 #if VERSION == 100
-PAD_NAMES(engine_DrawLine, 0, 1, 2, 1)
+PAD_NAMES(engine_DrawLine, 0, 1, 1, 9)
 #endif
 /**
  * Symmetric Double Step Line Algorithm
@@ -2457,7 +2462,7 @@ PAD_NAMES(engine_DrawLine, 0, 1, 2, 1)
  */
 void DrawLine(int x0, int y0, int x1, int y1, BYTE col)
 {
-	int dy, incr2, y1_, sign_x, i, dx, sign_y, incr1, x, x1_, D, y, c, step, xend, pixels_left;
+	int dx, dy, incr1, incr2, D, x, y, xend, c, pixels_left, x1_, y1_, sign_x, sign_y, step, i;
 
 	dlcolor = col;
 
@@ -2642,6 +2647,9 @@ void DrawLine(int x0, int y0, int x1, int y1, BYTE col)
 	}
 }
 
+#if VERSION == 100
+PAD_NAMES(engine_DiabloAllocPtr, 0, 0, 0, 8)
+#endif
 /**
  * @brief Calculate the best fit direction between two points
  * @param x1 Tile coordinate

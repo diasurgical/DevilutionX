@@ -796,6 +796,8 @@ void DRLG_SetPC()
 
 #if VERSION == 100
 PAD_NAMES(gendung_Make_SetPC, 0, 0, 1, b)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(gendung_Make_SetPC, 0, 0, 1, 0)
 #endif
 void Make_SetPC(int x, int y, int w, int h)
 {
@@ -935,19 +937,19 @@ PAD_NAMES(gendung_DRLG_WillThemeRoomFit, 0, 0, 0, 1)
 #endif
 BOOL DRLG_WillThemeRoomFit(int floor, int x, int y, int minSize, int maxSize, int *width, int *height)
 {
-	BOOL yFlag;
-	int ii, unused, yy;
-	int xCount, xArray[20];
-	int yCount, yArray[20];
+	int xArray[20];
+	int xSmallest, ii, i;
 	BOOL xFlag;
-	int xSmallest, ySmallest, xx;
+	int xCount, yArray[20], yCount;
+	BOOL yFlag;
+	int ySmallest, unused;
 
 	xCount = 0;
 	yCount = 0;
 	yFlag = TRUE;
 	xFlag = TRUE;
 
-	// BUGFIX: incorrect out-of-bounds check, should check that `dungeon[xx][y + ii]` is not out-of-bounds in loop.
+	// BUGFIX: incorrect out-of-bounds check, should check that `dungeon[i][y + ii]` is not out-of-bounds in loop.
 	if (x > DMAXX - maxSize && y > DMAXY - maxSize) {
 		return FALSE;
 	}
@@ -960,9 +962,9 @@ BOOL DRLG_WillThemeRoomFit(int floor, int x, int y, int minSize, int maxSize, in
 
 	for (ii = 0; ii < maxSize; ii++) {
 		if (xFlag) {
-			for (xx = x; xx < x + maxSize; xx++) {
-				if (dungeon[xx][y + ii] != floor) {
-					if (xx >= minSize) { // BUGFIX: This is comparing absolute to relative, should be `xx - x >= minSize`
+			for (i = x; i < x + maxSize; i++) {
+				if (dungeon[i][y + ii] != floor) {
+					if (i >= minSize) { // BUGFIX: This is comparing absolute to relative, should be `i - x >= minSize`
 						break;
 					}
 					xFlag = FALSE;
@@ -976,9 +978,9 @@ BOOL DRLG_WillThemeRoomFit(int floor, int x, int y, int minSize, int maxSize, in
 			}
 		}
 		if (yFlag) {
-			for (yy = y; yy < y + maxSize; yy++) {
-				if (dungeon[x + ii][yy] != floor) {
-					if (yy >= minSize) { // BUGFIX: This is comparing absolute to relative, should be `yy - y >= minSize`
+			for (i = y; i < y + maxSize; i++) {
+				if (dungeon[x + ii][i] != floor) {
+					if (i >= minSize) { // BUGFIX: This is comparing absolute to relative, should be `i - y >= minSize`
 						break;
 					}
 					yFlag = FALSE;
@@ -1143,6 +1145,9 @@ void DRLG_CreateThemeRoom(int themeIndex)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(gendung_DRLG_PlaceThemeRooms, 0, 0, 0, 2)
+#endif
 void DRLG_PlaceThemeRooms(int minSize, int maxSize, int floor, int freq, int rndSize)
 {
 #if VERSION < 102

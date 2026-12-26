@@ -405,6 +405,9 @@ PAD_NAMES(objects_InitRndLocBigObj, 0, 0, 0, e)
 #ifdef HELLFIRE
 static
 #endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_InitRndLocBigObj, 0, 0, 0, b)
+#endif
 void InitRndLocBigObj(int min, int max, int objtype)
 {
 	int i, xp, yp, numobjs;
@@ -1530,6 +1533,9 @@ void SetupObject(int i, int x, int y, int ot)
 	object[i]._oDoorFlag = FALSE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_SetObjMapRange, 0, 0, 0, 5)
+#endif
 void SetObjMapRange(int i, int x1, int y1, int x2, int y2, int v)
 {
 	assert((DWORD)i < MAXOBJECTS);
@@ -2415,12 +2421,12 @@ void ActivateTrapLine(int ttype, int tid)
 }
 
 #if VERSION == 100
-PAD_NAMES(objects_Obj_FlameTrap, 0, 0, 1, 3)
+PAD_NAMES(objects_Obj_FlameTrap, 0, 0, 1, 4)
 #endif
 void Obj_FlameTrap(int i)
 {
 	int x, y;
-	int j, k;
+	int j;
 
 	assert((DWORD)i < MAXOBJECTS);
 	if (object[i]._oVar2 != 0) {
@@ -2445,7 +2451,7 @@ void Obj_FlameTrap(int i)
 		} else {
 			x = object[i]._ox;
 			y = object[i]._oy - 2;
-			for (k = 0; k < 5; k++) {
+			for (j = 0; j < 5; j++) {
 				if (dPlayer[x][y] != 0 || dMonster[x][y] != 0)
 					object[i]._oVar4 = 1;
 				y++;
@@ -3671,6 +3677,9 @@ void OperateSChambBk(int pnum, int i)
 #ifdef HELLFIRE
 static
 #endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperateChest, 0, 0, 0, d)
+#endif
 void OperateChest(int pnum, int i, DIABOOL sendmsg)
 {
 	int j, mdir, mtype;
@@ -3983,6 +3992,9 @@ void OperateL3Door(int pnum, int i, DIABOOL sendflag)
 
 #ifdef HELLFIRE
 static
+#endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperatePedistal, 0, 0, 0, 2)
 #endif
 void OperatePedistal(int pnum, int i)
 {
@@ -4920,6 +4932,9 @@ void OperateSkelBook(int pnum, int i, DIABOOL sendmsg)
 #ifdef HELLFIRE
 static
 #endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperateBookCase, 0, 0, 0, 6)
+#endif
 void OperateBookCase(int pnum, int i, DIABOOL sendmsg)
 {
 	assert((DWORD)i < MAXOBJECTS);
@@ -5230,6 +5245,9 @@ void OperateWeaponRack(int pnum, int i, DIABOOL sendmsg)
 
 #ifdef HELLFIRE
 static
+#endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperateStoryBook, 0, 0, 0, 2)
 #endif
 void OperateStoryBook(int pnum, int i)
 {

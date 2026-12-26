@@ -262,7 +262,11 @@ void CheckQuests()
 BOOL ForceQuests()
 {
 #ifndef SPAWN
+#if VERSION == 100
 	int i, j, qx, qy, ql;
+#else
+	int i, j, qy, qx, ql;
+#endif
 
 	if (gbMaxPlayers != 1) {
 		return FALSE;
@@ -952,9 +956,15 @@ PAD_NAMES(quests_PrintQLString, 0, 0, 0, 5)
 #endif
 void PrintQLString(int x, int y, BOOL cjustflag, const char *str, int col)
 {
+#if VERSION == 100
 	int width, i;
 	BYTE c;
 	int k, s, len, off;
+#else
+	int width;
+	BYTE c;
+	int k, len, s, off, i;
+#endif
 
 	s = SStringY[y];
 	off = x + nBuffWTbl[s + 44 + SCREEN_Y] + 32 + SCREEN_X;
@@ -986,6 +996,8 @@ void PrintQLString(int x, int y, BOOL cjustflag, const char *str, int col)
 
 #if VERSION == 100
 PAD_NAMES(quests_DrawQuestLog, 0, 0, 0, a)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(quests_DrawQuestLog, 0, 0, 0, 6)
 #endif
 void DrawQuestLog()
 {

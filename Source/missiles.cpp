@@ -344,6 +344,9 @@ int FindClosest(int sx, int sy, int rad)
 	return -1;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(missiles_GetSpellLevel, 0, 0, 0, 2)
+#endif
 int GetSpellLevel(int id, int sn)
 {
 	int result;
@@ -1563,6 +1566,9 @@ void SetMissAnim(int mi, int animtype)
 	missile[mi]._miAnimFrame = 1;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(missiles_SetMissDir, 0, 0, 0, 7)
+#endif
 void SetMissDir(int mi, int dir)
 {
 	assert((DWORD)mi < MAXMISSILES);
@@ -2204,6 +2210,9 @@ void missiles_spec_arrow(int mi, int sx, int sy, int dx, int dy, int midir, char
 }
 #endif
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(missiles_GetVileMissPos, 0, 0, 0, 3)
+#endif
 void GetVileMissPos(int mi, int dx, int dy)
 {
 	int k, xx, yy, j, i;
@@ -2774,12 +2783,11 @@ BOOL CheckIfTrig(int x, int y)
 }
 
 #if VERSION == 100
-PAD_NAMES(missiles_AddTown, 0, 0, 0, 3)
+PAD_NAMES(missiles_AddTown, 0, 0, 6, 0)
 #endif
 void AddTown(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, int id, int dam)
 {
-	int i, j, tx, ty;
-	int pn;
+	int pn, i, k, l, j, tx, ty, mx;
 #ifndef HELLFIRE
 	int CrawlNum[6] = { 0, 3, 12, 45, 94, 159 };
 #endif
@@ -2788,7 +2796,7 @@ void AddTown(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, in
 	if (currlevel != 0) {
 		missile[mi]._miDelFlag = TRUE;
 		for (j = 0; j < 6; j++) {
-			int k = CrawlNum[j] + 1;
+			k = CrawlNum[j] + 1;
 #ifdef HELLFIRE
 			for (i = CrawlTable[CrawlNum[j]]; i > 0; i--) { // BUGFIX: should cast to BYTE or CrawlTable header will be wrong
 #else
@@ -2798,9 +2806,8 @@ void AddTown(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, in
 				ty = dy + CrawlTable[k + 1];
 				if (tx > 0 && tx < MAXDUNX && ty > 0 && ty < MAXDUNY) {
 					pn = dPiece[tx][ty];
-					int dp = pn;
-					assert((DWORD)dp <= MAXTILES);
-					if ((dObject[tx][ty] | nSolidTable[dp] | nMissileTable[dp] | dPlayer[tx][ty] | dMissile[tx][ty]) == 0) {
+					assert((DWORD)pn <= MAXTILES);
+					if ((dObject[tx][ty] | nSolidTable[pn] | nMissileTable[pn] | dPlayer[tx][ty] | dMissile[tx][ty]) == 0) {
 						if (!CheckIfTrig(tx, ty)) {
 							missile[mi]._mix = tx;
 							missile[mi]._miy = ty;
@@ -2828,7 +2835,7 @@ void AddTown(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, in
 	missile[mi]._miVar1 = missile[mi]._mirange - missile[mi]._miAnimLen;
 	missile[mi]._miVar2 = 0;
 	for (i = 0; i < nummissiles; i++) {
-		int mx = missileactive[i];
+		mx = missileactive[i];
 		if (missile[mx]._mitype == MIS_TOWN && mx != mi && missile[mx]._misource == id)
 			missile[mx]._mirange = 0;
 	}
@@ -2842,6 +2849,9 @@ void AddTown(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, in
 	}
 }
 
+#if VERSION == 100
+PAD_NAMES(missiles_AddFlash2, 0, 0, a, 4)
+#endif
 void AddFlash(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, int id, int dam)
 {
 	int i;
@@ -2950,7 +2960,11 @@ PAD_NAMES(missiles_AddGuardian, 0, 0, 0, 2)
 #endif
 void AddGuardian(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, int id, int dam)
 {
+#if VERSION == 100
 	int i, j, k, tx, ty, pn;
+#else
+	int i, j, tx, ty, pn, k;
+#endif
 #ifndef HELLFIRE
 	int CrawlNum[6] = { 0, 3, 12, 45, 94, 159 };
 #endif
@@ -3259,11 +3273,11 @@ void AddStone(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, i
 }
 
 #if VERSION == 100
-PAD_NAMES(missiles_AddGolem, 0, 0, 1, e)
+PAD_NAMES(missiles_AddGolem, 0, 0, 0, d)
 #endif
 void AddGolem(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, int id, int dam)
 {
-	int mx, unused, i;
+	int mx, i, j, k, l, tx, ty;
 
 	assert((DWORD)mi < MAXMISSILES);
 	missile[mi]._miDelFlag = FALSE;
@@ -3338,7 +3352,7 @@ void AddBoom(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, in
 }
 
 #if VERSION == 100
-PAD_NAMES(missiles_AddHeal, 0, 0, 0, 1)
+PAD_NAMES(missiles_AddHeal, 0, 0, 0, e)
 #endif
 void AddHeal(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, int id, int dam)
 {
@@ -3479,6 +3493,9 @@ void AddIdentify(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(missiles_AddFirewallC, 0, 0, 0, 6)
+#endif
 void AddFirewallC(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, int id, int dam)
 {
 	int i, j, k, tx, ty, pn;
@@ -3777,6 +3794,8 @@ void AddFlame(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, i
 
 #if VERSION == 100
 PAD_NAMES(missiles_AddFlamec, 0, 0, 0, 9)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(missiles_AddFlamec, 0, 0, 0, 6)
 #endif
 void AddFlamec(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, int id, int dam)
 {
@@ -3996,6 +4015,19 @@ void AddRportal(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy,
 	PutMissile(mi);
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(missiles_AddDiabApoca, 0, 0, 0, 9)
+
+// Filler: MI_Fireball only matches when the code before it uses two more of the numbers VC4.2 counts through
+// the whole file (see monster_unused). Nothing calls this, so the linker drops it.
+void missiles_unused()
+{
+	if (nummissiles == 1)
+		nummissiles = 0;
+	if (nummissiles == 1)
+		nummissiles = 0;
+}
+#endif
 void AddDiabApoca(int mi, int sx, int sy, int dx, int dy, int midir, char mienemy, int id, int dam)
 {
 	int pnum;
@@ -4012,7 +4044,7 @@ void AddDiabApoca(int mi, int sx, int sy, int dx, int dy, int midir, char mienem
 }
 
 #if VERSION == 100
-PAD_NAMES(missiles_AddMissile, 0, 0, 0, d)
+PAD_NAMES(missiles_AddMissile, 0, 0, 0, c)
 #endif
 int AddMissile(int sx, int sy, int dx, int dy, int midir, int mitype, char micaster, int id, int midam, int spllvl)
 {
@@ -4235,7 +4267,7 @@ void MI_Golem(int i)
 }
 
 #if VERSION == 100
-PAD_NAMES(missiles_MI_SetManashield, 0, 0, 1, c)
+PAD_NAMES(missiles_MI_SetManashield, 0, 0, 1, d)
 #endif
 void MI_SetManashield(int i)
 {
@@ -4997,6 +5029,8 @@ void MI_Lightning(int i)
 
 #if VERSION == 100
 PAD_NAMES(missiles_MI_Town, 0, 0, 1, e)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(missiles_MI_Town, 0, 0, 0, 8)
 #endif
 void MI_Town(int i)
 {
@@ -5530,6 +5564,9 @@ void MI_Acidsplat(int i)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(missiles_MI_Teleport, 0, 0, 0, 9)
+#endif
 void MI_Teleport(int i)
 {
 	int id;
@@ -5607,6 +5644,9 @@ void MI_Boom(int i)
 	PutMissile(i);
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(missiles_MI_Rhino, 0, 0, 0, 9)
+#endif
 void MI_Rhino(int i)
 {
 	int mix, miy, mix2, miy2, omx, omy, monst;
@@ -5657,7 +5697,11 @@ void MI_Rhino(int i)
 
 void mi_null_32(int i)
 {
+#if VERSION == 100
 	int cx, cy, bx, by, ax, ay, src, enemy, j;
+#else
+	int j, cy, src, bx, enemy, ay, ax, cx, by;
+#endif
 	BOOL ok = TRUE;
 
 	GetMissilePos(i);

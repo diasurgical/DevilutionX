@@ -153,6 +153,9 @@ BOOL TFit_Obj5(int t)
 	return TRUE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(themes_TFit_SkelRoom, 0, 0, 1, 7)
+#endif
 BOOL TFit_SkelRoom(int t)
 {
 	int i;
@@ -541,6 +544,9 @@ void HoldThemeRooms()
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(themes_PlaceThemeMonsts, 0, 0, 1, 1)
+#endif
 /**
  * PlaceThemeMonsts places theme monsters with the specified frequency.
  *
@@ -857,6 +863,9 @@ void Theme_Torture(int t)
 	PlaceThemeMonsts(t, monstrnd[leveltype - 1]);
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(themes_Theme_BloodFountain, 0, 0, 1, c)
+#endif
 /**
  * Theme_BloodFountain initializes the blood fountain theme.
  * @param t Theme number (index into theme array).

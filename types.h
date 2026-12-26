@@ -72,7 +72,7 @@ PAD_NAMES(types, 0, 5, 8, 0)
 PAD_NAMES(types_main, 0, 6, 0, 0)
 #endif
 #endif
-#if VERSION == 105 || VERSION == 107
+#if (VERSION > 100 && VERSION <= 105 && !defined(HELLFIRE)) || VERSION == 107
 #if PAD_HDR & 1
 PAD_NAMES(types_1, 0, 0, 0, 1)
 #endif

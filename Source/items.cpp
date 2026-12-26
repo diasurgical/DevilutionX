@@ -609,6 +609,9 @@ BOOL ItemPlace(int xp, int yp)
 	return TRUE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_AddInitItems, 0, 0, 0, f)
+#endif
 void AddInitItems()
 {
 	int i, x, y, j, rnd;
@@ -1524,6 +1527,9 @@ void GetGoldSeed(int pnum, ItemStruct *h)
 	h->_iSeed = s;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_SetPlrHandSeed, 0, 0, 0, 3)
+#endif
 void SetPlrHandSeed(ItemStruct *h, int iseed)
 {
 	h->_iSeed = iseed;
@@ -1798,15 +1804,18 @@ BOOL GetItemSpace(int x, int y, char inum)
 	return TRUE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_GetSuperItemSpace, 0, 0, 1, 0)
+#endif
 void GetSuperItemSpace(int x, int y, char inum)
 {
-	int xx, yy, i, k, j;
+	int xx, yy;
 
 	if (!GetItemSpace(x, y, inum)) {
-		for (k = 2; k < 50; k++) {
-			for (j = -k; j <= k; j++) {
+		for (int k = 2; k < 50; k++) {
+			for (int j = -k; j <= k; j++) {
 				yy = y + j;
-				for (i = -k; i <= k; i++) {
+				for (int i = -k; i <= k; i++) {
 					xx = i + x;
 					if (ItemSpaceOk(xx, yy)) {
 						item[inum]._ix = xx;
@@ -1822,10 +1831,10 @@ void GetSuperItemSpace(int x, int y, char inum)
 
 void GetSuperItemLoc(int x, int y, int &xx, int &yy)
 {
-	int i, k, j;
+	int i;
 
-	for (k = 1; k < 50; k++) {
-		for (j = -k; j <= k; j++) {
+	for (int k = 1; k < 50; k++) {
+		for (int j = -k; j <= k; j++) {
 			yy = y + j;
 			for (i = -k; i <= k; i++) {
 				xx = i + x;
@@ -2625,6 +2634,8 @@ void SaveItemPower(int i, int power, int param1, int param2, int minval, int max
 
 #if VERSION == 100
 PAD_NAMES(items_GetItemPower, 0, 0, a, e)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_GetItemPower, 0, 0, 1, c)
 #endif
 void GetItemPower(int i, int minlvl, int maxlvl, int flgs, BOOL onlygood)
 {
@@ -3747,6 +3758,9 @@ void GetItemStr(int i)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_CheckIdentify, 0, 0, 1, 8)
+#endif
 void CheckIdentify(int pnum, int cii)
 {
 	ItemStruct *pi;
@@ -5393,6 +5407,9 @@ void SpawnPremium(int lvl)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_WitchItemOk, 0, 0, 0, d)
+#endif
 BOOL WitchItemOk(int i)
 {
 	BOOL rv;
@@ -5597,6 +5614,9 @@ void SpawnWitch(int lvl)
 	SortWitch();
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_RndBoyItem, 0, 0, 0, 7)
+#endif
 int RndBoyItem(int lvl)
 {
 	int ril[512], ri, i;
@@ -6258,8 +6278,8 @@ static void NextItemRecord(int i)
 
 BOOL GetItemRecord(int nSeed, WORD wCI, int nIndex)
 {
-	int i;
 	DWORD dwTicks;
+	int i;
 
 	dwTicks = GetTickCount();
 

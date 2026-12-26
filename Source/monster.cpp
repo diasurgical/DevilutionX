@@ -1391,8 +1391,9 @@ void InitMonsters()
 
 void SetMapMonsters(BYTE *pMap, int startx, int starty)
 {
+	int i, j;
 	WORD rw, rh, *lm;
-	int j, mtype, i, mx, my;
+	int mtype, mx, my;
 
 	AddMonsterType(MT_GOLEM, PLACE_SPECIAL);
 	// See https://github.com/diasurgical/devilutionX/pull/2822
@@ -1845,6 +1846,9 @@ PAD_NAMES(monster_M_StartWalk3, 0, 0, 0, 6)
 #ifdef HELLFIRE
 static
 #endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(monster_M_StartWalk3, 0, 0, 0, c)
+#endif
 void M_StartWalk3(int i, int xvel, int yvel, int xoff, int yoff, int xadd, int yadd, int mapx, int mapy, int EndDir)
 {
 	int fx = xadd + monster[i]._mx;
@@ -2001,7 +2005,7 @@ void M_StartEat(int i)
 
 void M_ClearSquares(int i)
 {
-	int x, y, mx, my, m1, m2;
+	int x, mx, my, m1, m2;
 
 	assert((DWORD)i < MAXMONSTERS);
 	mx = monster[i]._moldx;
@@ -2012,7 +2016,7 @@ void M_ClearSquares(int i)
 	m2 = i + 1;
 
 #if VERSION < 105
-	for (y = my - 1; y <= my + 1; y++) {
+	for (int y = my - 1; y <= my + 1; y++) {
 		for (x = mx - 1; x <= mx + 1; x++) {
 			if (dMonster[x][y] == m1 || dMonster[x][y] == m2)
 				dMonster[x][y] = 0;
@@ -2022,7 +2026,7 @@ void M_ClearSquares(int i)
 	dFlags[mx + 1][my] &= ~BFLAG_MONSTLR;
 	dFlags[mx][my + 1] &= ~BFLAG_MONSTLR;
 #else
-	for (y = my - 1; y <= my + 1; y++) {
+	for (int y = my - 1; y <= my + 1; y++) {
 		if (y >= 0 && y < MAXDUNY) {
 			for (x = mx - 1; x <= mx + 1; x++) {
 				if (x >= 0 && x < MAXDUNX && (dMonster[x][y] == m1 || dMonster[x][y] == m2))
@@ -2465,6 +2469,9 @@ void M2MStartKill(int i, int mid)
 #endif
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(monster_M_StartKill, 0, 0, 0, 8)
+#endif
 void M_StartKill(int i, int pnum)
 {
 	if ((DWORD)i >= MAXMONSTERS) {
@@ -2977,7 +2984,7 @@ void M_TryH2HHit(int i, int pnum, int Hit, int MinDam, int MaxDam)
 		blk = 100;
 	if (hper >= hit)
 		return;
-	if (blkper < blk) {
+	if (hper < hit && blkper < blk) {
 		dir = GetDirection(plr[pnum]._px, plr[pnum]._py, monster[i]._mx, monster[i]._my);
 		StartPlrBlock(pnum, dir);
 #ifdef HELLFIRE
@@ -3649,6 +3656,9 @@ void PrepDoEnding()
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(monster_M_DoDeath, 0, 0, 0, f)
+#endif
 BOOL M_DoDeath(int i)
 {
 #if defined(HELLFIRE) || VERSION >= 105
@@ -4553,6 +4563,9 @@ void MAI_Fireman(int i)
 	int md, pnum;
 	int fx, fy;
 	MonsterStruct *Monst;
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+	int unused;
+#endif
 
 	if ((DWORD)i >= MAXMONSTERS)
 #if HELLFIRE >= 101
@@ -4732,6 +4745,9 @@ PAD_NAMES(monster_MAI_Round, 0, 0, 2, c)
 PAD_NAMES(monster_MAI_Round, 0, 0, 8, 3)
 #elif HELLFIRE >= 101 || VERSION == 105
 PAD_NAMES(monster_MAI_Round, 0, 0, 3, e)
+#endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(monster_MAI_Round, 0, 0, 0, 6)
 #endif
 void MAI_Round(int i, BOOL special)
 {
@@ -5264,10 +5280,11 @@ void MAI_Mega(int i)
 
 void MAI_Golum(int i)
 {
-	int mx, my, _mex, _mey;
-	int md, j, k, _menemy;
+	BOOL ok;
+	int j, k, _menemy;
+	int mx, my, md, _mex, _mey;
+	BOOL have_enemy;
 	MonsterStruct *Monst;
-	BOOL have_enemy, ok;
 
 	if ((DWORD)i >= MAXMONSTERS)
 #if HELLFIRE >= 101
@@ -5501,6 +5518,9 @@ PAD_NAMES(monster_MAI_Rhino, 0, 0, 0, 1)
 PAD_NAMES(monster_MAI_Rhino, 0, 0, 0, d)
 #elif VERSION == 105
 PAD_NAMES(monster_MAI_Rhino, 0, 1, 6, 8)
+#endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(monster_MAI_Rhino, 0, 0, 0, 5)
 #endif
 void MAI_Rhino(int i)
 {

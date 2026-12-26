@@ -1130,6 +1130,9 @@ int CalcStatDiff(int pnum)
 }
 #endif
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(player_NextPlrLevel, 0, 0, 0, 1)
+#endif
 void NextPlrLevel(int pnum)
 {
 	int hp;
@@ -1730,6 +1733,9 @@ void PM_ChangeOffset(int pnum)
 	PM_ChangeLightOff(pnum);
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(player_StartWalk, 0, 0, 0, 3)
+#endif
 /**
  * @brief Starting a move action towards NW, N, or NE
  */
@@ -2642,6 +2648,8 @@ void RemovePlrMissiles(int pnum)
 
 #if VERSION == 100
 PAD_NAMES(player_InitLevelChange, 0, 0, 0, a)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(player_InitLevelChange, 0, 0, 0, 6)
 #endif
 void InitLevelChange(int pnum)
 {
@@ -2838,6 +2846,8 @@ BOOL PM_DoWalk(int pnum)
 
 #if VERSION == 100
 PAD_NAMES(player_PM_DoWalk2, 0, 0, 7, c)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(player_PM_DoWalk2, 0, 0, 0, 8)
 #endif
 /**
  * @brief Movement towards SW, S, and SE

@@ -93,6 +93,9 @@ const char *talkname[9] = {
 	"Wirt"
 };
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores_InitStores, 0, 0, 1, 4)
+#endif
 void InitStores()
 {
 	int i;
@@ -173,9 +176,9 @@ void DrawSTextBack()
 
 void PrintSString(int x, int y, BOOL cjustflag, const char *str, char col, int val)
 {
-	int k, xx, s, len, width, yy;
+	int off, len, i;
 	char valstr[32];
-	int off, i;
+	int width, k, s, yy, xx;
 
 	s = SStringY[y] + stext[y]._syoff;
 	if (stextsize != 0)
@@ -337,6 +340,9 @@ void AddSLine(int y)
 	stext[y]._sline = 1;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores_AddSTextVal, 0, 0, 0, b)
+#endif
 void AddSTextVal(int y, int val)
 {
 	stext[y]._sval = val;
@@ -1915,15 +1921,19 @@ void STextDown()
 
 void STextPrior()
 {
+#if VERSION == 100
 	DWORD unused;
 
+#endif
 	PlaySFX(IS_TITLEMOV);
 	if (stextsel != -1 && stextscrl) {
 		if (stextsel == stextup) {
 			if (stextsval)
 				stextsval -= 4;
+#if VERSION == 100
 			if (stextsel != -1) // dropped by the compiler, but needed to match
 				unused = stextsel != -1;
+#endif
 			if (stextsval < 0)
 				stextsval = 0;
 		} else {
@@ -1996,6 +2006,9 @@ void SetSpdbarGoldCurs(int pnum, int i)
 		plr[pnum].SpdList[i]._iCurs = ICURS_GOLD_MEDIUM;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores_TakePlrsMoney, 0, 0, 2, b)
+#endif
 void TakePlrsMoney(int cost)
 {
 	int i;

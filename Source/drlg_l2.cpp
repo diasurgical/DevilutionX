@@ -1851,6 +1851,9 @@ static void DRLG_L2Shadows()
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l2_InitDungeon, 0, 0, 0, 8)
+#endif
 void InitDungeon()
 {
 	int i, j;
@@ -2986,6 +2989,8 @@ static void DRLG_L2Pass3()
 
 #if VERSION == 100
 PAD_NAMES(drlg_l2_DRLG_L2FTVR, 0, 0, 0, 9)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l2_DRLG_L2FTVR, 0, 0, 0, 8)
 #endif
 static void DRLG_L2FTVR(int i, int j, int x, int y, int d)
 {
@@ -3184,6 +3189,8 @@ void L2LockoutFix()
 
 #if VERSION == 100
 PAD_NAMES(drlg_l2_L2DoorFix, 0, 0, 1, 8)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l2_L2DoorFix, 0, 0, 3, a)
 #endif
 void L2DoorFix()
 {
