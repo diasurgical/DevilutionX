@@ -279,6 +279,8 @@ struct Player {
 	 * @brief Contains the progress to next game tick when previewCelSprite was set
 	 */
 	int8_t progressToNextGameTickWhenPreviewWasSet;
+	/** @brief Game ticks remaining before fast dungeon walking resumes. Not saved. */
+	uint16_t runOutsideCombatCooldown = 0;
 	/** @brief Bitmask using item_special_effect */
 	ItemSpecialEffect _pIFlags;
 	/**
@@ -967,6 +969,8 @@ void PlrDoTrans(Point position);
 void SetPlayerOld(Player &player);
 void FixPlayerLocation(Player &player, Direction bDir);
 void StartStand(Player &player, Direction dir);
+/** @brief Delay fast dungeon walking after an actual monster combat event. */
+void NotifyPlayerMonsterCombat(Player &player);
 void StartPlrBlock(Player &player, Direction dir);
 void FixPlrWalkTags(const Player &player);
 void StartPlrHit(Player &player, Fixed26_6 dam, bool forcehit);
