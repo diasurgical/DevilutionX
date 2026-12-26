@@ -778,7 +778,7 @@ extern "C" char *SDL_GetBasePath()
 	}
 #endif
 #if defined(__3DS__)
-	retval = SDL_strdup("file:sdmc:/3ds/devilutionx/");
+	retval = SDL_strdup("sdmc:/3ds/devilutionx/");
 #elif defined(__amigaos__)
 	retval = SDL_strdup("PROGDIR:");
 #else

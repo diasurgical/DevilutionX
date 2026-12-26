@@ -249,7 +249,7 @@ bool CreateDir(const char *path)
 #endif
 #else
 	const int result = ::mkdir(path, 0777);
-	if (result != 0 && result != EEXIST) {
+	if (result != 0 && errno != EEXIST) {
 		LogError("failed to create directory {}", path);
 		return false;
 	}
@@ -363,7 +363,8 @@ bool CopyFileOverwrite(const char *from, const char *to)
 		return false;
 	}
 	return true;
-#elif defined(DVL_HAS_FILESYSTEM)
+#elif defined(DVL_HAS_FILESYSTEM) && !defined(__NEWLIB__)
+	// newlib is 3DS and Switch
 	std::error_code error;
 	std::filesystem::copy_file(std::filesystem::u8path(from), std::filesystem::u8path(to), std::filesystem::copy_options::overwrite_existing, error);
 	if (error) {
@@ -472,7 +473,7 @@ bool MoveFileOverwrite(const char *from, const char *to)
 		LogError("Failed to move {} to {}: source does not exist", from, to);
 		return false;
 	}
-#ifdef NXDK
+#if defined(NXDK) || defined(__3DS__)
 	// Known to fail if the destination exists, so don't log an error for every overwrite.
 	const bool canReplace = !FileExists(to);
 #else
