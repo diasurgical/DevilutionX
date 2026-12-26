@@ -3,6 +3,7 @@
 #include "cursor.h"
 #include "inv.h"
 #include "player.h"
+#include "qol/stash.h"
 #include "storm/storm_net.hpp"
 
 namespace devilution {
@@ -279,6 +280,62 @@ TEST_F(InvTest, RemoveCurrentSpellScrollFirstMatchFromBelt)
 
 	ConsumeScroll(*MyPlayer);
 	EXPECT_TRUE(MyPlayer->SpdList[3].isEmpty());
+}
+
+// The hovered item must not outlive the item, otherwise a second action before the next cursor update targets the wrong item
+TEST_F(InvTest, RemovingItemClearsHoveredInventoryItem)
+{
+	SNetInitializeProvider(SELCONN_LOOPBACK, nullptr);
+
+	clear_inventory();
+	for (int i = 0; i < 2; i++) {
+		MyPlayer->InvList[i]._itype = ItemType::Misc;
+		MyPlayer->InvGrid[i] = i + 1;
+	}
+	MyPlayer->_pNumInv = 2;
+	pcursinvitem = INVITEM_INV_FIRST;
+	MyPlayer->RemoveInvItem(0);
+	EXPECT_EQ(pcursinvitem, -1);
+
+	MyPlayer->SpdList[3]._itype = ItemType::Misc;
+	pcursinvitem = INVITEM_BELT_FIRST + 3;
+	MyPlayer->RemoveInvItem(0);
+	EXPECT_EQ(pcursinvitem, INVITEM_BELT_FIRST + 3) << "Belt indexes aren't affected by inventory changes";
+	MyPlayer->RemoveSpdBarItem(3);
+	EXPECT_EQ(pcursinvitem, -1);
+
+	MyPlayer->InvBody[INVLOC_HEAD]._itype = ItemType::Helm;
+	pcursinvitem = INVITEM_HEAD;
+	RemoveEquipment(*MyPlayer, INVLOC_HEAD, false);
+	EXPECT_EQ(pcursinvitem, -1);
+}
+
+TEST_F(InvTest, StashChangesClearHoveredStashItem)
+{
+	Stash.stashGrids.clear();
+	Stash.stashList.clear();
+	Stash.SetPage(0);
+	for (uint16_t i = 0; i < 2; i++) {
+		Item item {};
+		item._itype = ItemType::Misc;
+		Stash.stashList.push_back(item);
+		Stash.stashGrids[0][i][0] = i + 1;
+	}
+
+	pcursstashitem = 0;
+	Stash.RemoveStashItem(0);
+	EXPECT_EQ(pcursstashitem, StashStruct::StashCell { StashStruct::EmptyCell });
+
+	pcursstashitem = 0;
+	Stash.NextPage();
+	EXPECT_EQ(pcursstashitem, StashStruct::StashCell { StashStruct::EmptyCell });
+
+	pcursstashitem = 0;
+	Stash.PreviousPage();
+	EXPECT_EQ(pcursstashitem, StashStruct::StashCell { StashStruct::EmptyCell });
+
+	Stash.stashGrids.clear();
+	Stash.stashList.clear();
 }
 
 TEST_F(InvTest, ItemSize)
