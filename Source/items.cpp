@@ -1852,10 +1852,16 @@ void PrintItemMisc(const Item &item)
 		AddItemInfoBoxString(_("Doubles gold capacity"));
 		return;
 	}
+	const ItemData &baseItemData = AllItemsList[static_cast<size_t>(item.IDidx)];
+	if (!baseItemData.iDescription.empty())
+		AddItemInfoBoxString(_(baseItemData.iDescription));
+	// Usable mod items without a built-in effect: their use is handled by the OnItemUse Lua event.
+	const bool isModUsable = item._iMiscId == IMISC_NONE && item._itype != ItemType::Gold && item.isUsable();
 	const bool isOil = (item._iMiscId >= IMISC_USEFIRST && item._iMiscId <= IMISC_USELAST)
 	    || (item._iMiscId > IMISC_OILFIRST && item._iMiscId < IMISC_OILLAST)
 	    || (item._iMiscId > IMISC_RUNEFIRST && item._iMiscId < IMISC_RUNELAST)
-	    || item._iMiscId == IMISC_ARENAPOT;
+	    || item._iMiscId == IMISC_ARENAPOT
+	    || isModUsable;
 	const bool mouseRequiresTarget = (item._iMiscId == IMISC_SCROLLT && item._iSpell != SpellID::Flash)
 	    || (item._iMiscId == IMISC_SCROLL && IsAnyOf(item._iSpell, SpellID::TownPortal, SpellID::Identify));
 	const bool gamepadRequiresTarget = item.isScroll() && TargetsMonster(item._iSpell);

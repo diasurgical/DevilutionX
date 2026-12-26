@@ -1,15 +1,21 @@
 #include "lua/modules/monsters.hpp"
 
 #include <algorithm>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <unordered_map>
 
 #include <sol/sol.hpp>
 
 #include "cursor.h"
 #include "data/file.hpp"
+#include "engine/animationinfo.h"
+#include "engine/clx_sprite.hpp"
 #include "engine/lighting_defs.hpp"
+#include "engine/load_cel.hpp"
 #include "engine/point.hpp"
 #include "game_mode.hpp"
 #include "levels/dun_tile_data.hpp"
@@ -18,6 +24,7 @@
 #include "player.h"
 #include "tables/monstdat.h"
 #include "utils/language.h"
+#include "utils/log.hpp"
 #include "utils/str_split.hpp"
 
 namespace devilution {
@@ -39,6 +46,46 @@ void AddUniqueMonsterDataFromTsv(const std::string_view path)
 _difficulty CurrentDifficulty()
 {
 	return static_cast<_difficulty>(sgGameInitInfo.nDifficulty);
+}
+
+/** @brief Sprites loaded by Monster:setSprite, kept alive for as long as monsters may reference them. */
+std::unordered_map<std::string, OwnedClxSpriteList> CustomMonsterSprites;
+
+void SetMonsterSprite(Monster &monster, const std::string &path, int width, std::optional<int> frames, std::optional<int> ticksPerFrame)
+{
+	if (width <= 0 || width > UINT16_MAX) {
+		LogError("Monster:setSprite: invalid width {}", width);
+		return;
+	}
+	if (frames.has_value() && *frames <= 0) {
+		LogError("Monster:setSprite: invalid frame count {}", *frames);
+		return;
+	}
+	if (ticksPerFrame.has_value() && (*ticksPerFrame <= 0 || *ticksPerFrame > INT8_MAX)) {
+		LogError("Monster:setSprite: invalid ticksPerFrame {}", *ticksPerFrame);
+		return;
+	}
+	auto it = CustomMonsterSprites.find(path);
+	if (it == CustomMonsterSprites.end()) {
+		std::expected<OwnedClxSpriteList, std::string> sprites = LoadCelWithStatus(path.c_str(), static_cast<uint16_t>(width));
+		if (!sprites.has_value()) {
+			LogError("Monster:setSprite: {}", sprites.error());
+			return;
+		}
+		it = CustomMonsterSprites.emplace(path, *std::move(sprites)).first;
+	}
+	const ClxSpriteList sprites { it->second };
+	const int spriteFrames = std::clamp<int>(static_cast<int>(sprites.numSprites()), 1, INT8_MAX);
+	const auto numFrames = static_cast<int8_t>(std::min(frames.value_or(spriteFrames), spriteFrames));
+	const auto ticks = static_cast<int8_t>(ticksPerFrame.value_or(1));
+
+	AnimationInfo &anim = monster.animInfo;
+	// Calling again with the same arguments is a no-op, so handlers that run every tick
+	// (e.g. OnMonsterDeathFinished) do not restart the animation.
+	if (anim.sprites.has_value() && anim.sprites->data() == sprites.data()
+	    && anim.numberOfFrames == numFrames && anim.ticksPerFrame == ticks)
+		return;
+	anim.setNewAnimation(ClxSpriteList { sprites }, numFrames, ticks);
 }
 
 void InitPointUserType(sol::state_view &lua)
@@ -86,6 +133,11 @@ void InitMonsterUserType(sol::state_view &lua)
 	    "Set the current hit points",
 	    [](Monster &monster, int hp) {
 		    monster.hitPoints = Fixed26_6::fromInt(hp);
+	    });
+	LuaSetDocFn(monsterType, "setSprite", "(path: string, width: integer, frames: integer = nil, ticksPerFrame: integer = 1)",
+	    "Replace the monster's current animation with the given CEL sprite (path without extension). The animation loops over its first `frames` frames (all frames when nil; 1 keeps the monster on the first frame), advancing one frame every `ticksPerFrame` game ticks. Calling it again with the same arguments does not restart the animation. The monster's own animation is restored the next time it changes mode or the level is reloaded.",
+	    [](Monster &monster, const std::string &path, int width, std::optional<int> frames, std::optional<int> ticksPerFrame) {
+		    SetMonsterSprite(monster, path, width, frames, ticksPerFrame);
 	    });
 	LuaSetDocFn(monsterType, "setMaxHitPoints", "(hp: integer)",
 	    "Set the maximum hit points",
@@ -325,6 +377,16 @@ sol::table LuaMonstersModule(sol::state_view &lua)
 	resistance["ImmuneLightning"] = static_cast<int>(IMMUNE_LIGHTNING);
 	resistance["ImmuneAcid"] = static_cast<int>(IMMUNE_ACID);
 	table["Resistance"] = resistance;
+
+	// Named constants for the most commonly referenced built-in monster types.
+	// Values correspond to the _monster_id enum in tables/monstdat.h.
+	table["MonsterID"] = lua.create_table_with(
+	    "SkeletonKing", static_cast<int>(MT_SKING),
+	    "Butcher", static_cast<int>(MT_CLEAVER),
+	    "Golem", static_cast<int>(MT_GOLEM),
+	    "Diablo", static_cast<int>(MT_DIABLO),
+	    "DarkMage", static_cast<int>(MT_DARKMAGE),
+	    "NaKrul", static_cast<int>(MT_NAKRUL));
 
 	return table;
 }

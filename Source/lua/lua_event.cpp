@@ -84,6 +84,16 @@ void OnMonsterTakeDamage(const Monster *monster, int damage, int damageType)
 	CallLuaEvent("OnMonsterTakeDamage", monster, damage, damageType);
 }
 
+bool OnMonsterDeath(const Monster *monster, bool sendmsg)
+{
+	return CallLuaEventReturn(false, "OnMonsterDeath", monster, sendmsg);
+}
+
+bool OnMonsterDeathFinished(const Monster *monster)
+{
+	return CallLuaEventReturn(false, "OnMonsterDeathFinished", monster);
+}
+
 void OnPlayerGainExperience(const Player *player, uint32_t exp)
 {
 	CallLuaEvent("OnPlayerGainExperience", player, exp);
