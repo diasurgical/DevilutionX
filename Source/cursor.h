@@ -32,8 +32,8 @@ enum cursor_id : uint8_t {
 };
 
 extern int pcursmonst;
-extern int8_t pcursinvitem;
-extern uint16_t pcursstashitem;
+extern DVL_API_FOR_TEST int8_t pcursinvitem;
+extern DVL_API_FOR_TEST uint16_t pcursstashitem;
 extern int8_t pcursitem;
 
 struct Object; // Defined in objects.h
