@@ -26,6 +26,7 @@
 
 #include <config.h>
 
+#include "DiabloUI/selok.h"
 #include "DiabloUI/selstart.h"
 #include "appfat.h"
 #include "automap.h"
@@ -40,6 +41,7 @@
 #include "DiabloUI/diabloui.h"
 #include "controls/control_mode.hpp"
 #include "controls/keymapper.hpp"
+#include "controls/padmapper.hpp"
 #include "controls/plrctrls.h"
 #include "controls/remap_keyboard.h"
 #include "diablo.h"
@@ -179,6 +181,7 @@ constexpr int GameSpeedStep = 5;
 std::optional<decltype(SDL_GetTicks())> GameSpeedChangedAt;
 
 bool gbGameLoopStartup;
+bool completedGameLoadRejected;
 bool forceSpawn;
 bool forceDiablo;
 int sgnTimeoutCurs;
@@ -235,7 +238,7 @@ void FreeGame()
 
 bool ProcessInput()
 {
-	if (PauseMode == 2) {
+	if (PauseMode == 2 || IsDiabloVictorySequenceActive()) {
 		return false;
 	}
 
@@ -755,6 +758,10 @@ void PrepareForFadeIn()
 
 void GameEventHandler(const SDL_Event &event, uint16_t modState)
 {
+	if (IsDiabloVictorySequenceActive()) {
+		DisableInputEventHandler(event, modState);
+		return;
+	}
 	[[maybe_unused]] const Options &options = GetOptions();
 	StaticVector<ControllerButtonEvent, 4> ctrlEvents = ToControllerButtonEvents(event);
 	for (const ControllerButtonEvent ctrlEvent : ctrlEvents) {
@@ -898,11 +905,19 @@ void RunGameLoop(interface_mode uMsg)
 
 	nthread_ignore_mutex(true);
 	StartGame(uMsg);
+	if (uMsg == WM_DIABLOADGAME && RejectCompletedGameLoad()) {
+		// The save is intact, but entering the game would leave the player frozen.
+		// Tear down the loaded game before displaying the notice in the menu.
+		nthread_ignore_mutex(false);
+		demo::NotifyGameLoopEnd();
+		FreeGame();
+		return;
+	}
 	assert(HeadlessMode || ghMainWnd);
 	EventHandler previousHandler = SetEventHandler(GameEventHandler);
 	run_delta_info();
 	gbRunGame = true;
-	gbProcessPlayers = IsDiabloAlive(true);
+	gbProcessPlayers = ShouldProcessPlayers(true);
 	gbRunGameResult = true;
 
 	PrepareForFadeIn();
@@ -937,7 +952,7 @@ void RunGameLoop(interface_mode uMsg)
 
 		SDL_Event event;
 		uint16_t modState;
-		while (FetchMessage(&event, &modState)) {
+		while (!completedGameLoadRejected && FetchMessage(&event, &modState)) {
 			if (event.type == SDL_EVENT_QUIT) {
 				gbRunGameResult = false;
 				gbRunGame = false;
@@ -1554,14 +1569,30 @@ void UpdateMonsterLights()
 	}
 }
 
+bool ProcessInGameDiabloVictory()
+{
+	if (!IsDiabloVictorySequenceActive())
+		return false;
+
+	PadmapperReleaseAllActiveButtons();
+	ControllerActionHeld = GameActionType_NONE;
+	sgbMouseDown = CLICK_NONE;
+	LastPlayerAction = PlayerActionType::None;
+	return ProcessDiabloVictorySequence();
+}
+
 void GameLogic()
 {
+	if (ProcessInGameDiabloVictory())
+		return;
 	if (!ProcessInput()) {
 		return;
 	}
 	if (gbProcessPlayers) {
 		gGameLogicStep = GameLogicStep::ProcessPlayers;
 		ProcessPlayers();
+		if (ProcessInGameDiabloVictory())
+			return;
 	}
 	if (leveltype != DTYPE_TOWN) {
 		gGameLogicStep = GameLogicStep::ProcessMonsters;
@@ -1569,10 +1600,16 @@ void GameLogic()
 		if (!DebugInvisible)
 #endif
 			ProcessMonsters();
+		if (ProcessInGameDiabloVictory())
+			return;
 		gGameLogicStep = GameLogicStep::ProcessObjects;
 		ProcessObjects();
+		if (ProcessInGameDiabloVictory())
+			return;
 		gGameLogicStep = GameLogicStep::ProcessMissiles;
 		ProcessMissiles();
+		if (ProcessInGameDiabloVictory())
+			return;
 		gGameLogicStep = GameLogicStep::ProcessItems;
 		ProcessItems();
 		ProcessLightList();
@@ -2786,6 +2823,7 @@ bool StartGame(bool bNewGame, bool bSinglePlayer)
 {
 	gbSelectProvider = true;
 	ReturnToMainMenu = false;
+	completedGameLoadRejected = false;
 
 	do {
 		gbLoadGame = false;
@@ -2821,6 +2859,14 @@ bool StartGame(bool bNewGame, bool bSinglePlayer)
 		// initialize main menu resources.
 		if (gbRunGameResult)
 			UiInitialize();
+		if (completedGameLoadRejected) {
+			completedGameLoadRejected = false;
+			if (!HeadlessMode) {
+				UiSelOkDialog(_("Diablo defeated").data(), _("This game is complete. Enable Continue After Diablo in Settings > Gameplay to continue, or start a new game with your character.").data(), false);
+				UiInitList_clear();
+			}
+			break;
+		}
 		if (ReturnToMainMenu)
 			return true;
 	} while (gbRunGameResult);
@@ -3635,9 +3681,32 @@ void diablo_color_cyc_logic()
 	}
 }
 
-bool IsDiabloAlive(bool playSFX)
+bool ShouldEndGameOnDiabloDeath()
 {
-	if (Quests[Q_DIABLO]._qactive == QUEST_DONE && !gbIsMultiplayer) {
+	// Keep multiplayer and demo playback/recording compatible with the original ending.
+	return gbIsMultiplayer || demo::IsRunning() || demo::IsRecording() || !*GetOptions().Gameplay.continueAfterDiablo;
+}
+
+bool CompletedSaveRequiresContinuation()
+{
+	return !gbIsMultiplayer && !demo::IsRunning() && !demo::IsRecording()
+	    && !*GetOptions().Gameplay.continueAfterDiablo && Quests[Q_DIABLO]._qactive == QUEST_DONE;
+}
+
+bool RejectCompletedGameLoad()
+{
+	if (!CompletedSaveRequiresContinuation())
+		return false;
+
+	completedGameLoadRejected = true;
+	gbRunGame = false;
+	gbRunGameResult = true;
+	return true;
+}
+
+bool ShouldProcessPlayers(bool playSFX)
+{
+	if (!gbIsMultiplayer && ShouldEndGameOnDiabloDeath() && Quests[Q_DIABLO]._qactive == QUEST_DONE) {
 		if (playSFX)
 			PlaySFX(SfxID::DiabloDeath);
 		return false;

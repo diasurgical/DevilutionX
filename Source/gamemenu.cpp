@@ -315,6 +315,11 @@ void gamemenu_load_game(bool /*bActivate*/)
 		InitVirtualGamepadTextures(*renderer);
 	}
 #endif
+	if (RejectCompletedGameLoad()) {
+		ClrDiabloMsg();
+		SetEventHandler(saveProc);
+		return;
+	}
 	ClrDiabloMsg();
 	PaletteFadeOut(8, prevPalette);
 
