@@ -363,7 +363,8 @@ bool CopyFileOverwrite(const char *from, const char *to)
 		return false;
 	}
 	return true;
-#elif defined(DVL_HAS_FILESYSTEM)
+#elif defined(DVL_HAS_FILESYSTEM) && !defined(__NEWLIB__)
+	// newlib is 3DS and Switch
 	std::error_code error;
 	std::filesystem::copy_file(std::filesystem::u8path(from), std::filesystem::u8path(to), std::filesystem::copy_options::overwrite_existing, error);
 	if (error) {
