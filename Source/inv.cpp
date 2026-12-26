@@ -1187,6 +1187,8 @@ void RemoveEquipment(Player &player, inv_body_loc bodyLocation, bool hiPri)
 {
 	if (&player == MyPlayer) {
 		NetSendCmdDelItem(hiPri, bodyLocation);
+		if (pcursinvitem == bodyLocation)
+			pcursinvitem = -1;
 	}
 
 	player.InvBody[bodyLocation].clear();
