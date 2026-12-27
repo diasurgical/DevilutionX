@@ -111,6 +111,11 @@ how to build with it, with or without Docker, and how to make a new bundle.
   and fails if it isn't identical.
 - `notify`: a Discord message per master push with every score and the milestones reached.
 
+`.github/workflows/release.yml` runs the same jobs when a version tag (`1.2.3`) is pushed, and attaches the
+executables of all versions to a draft release. It stops if a byte-identical version no longer matches retail. The
+attached files are the `build` job's, made without the original libraries and link time, so their md5s are not
+retail's. A manual run on a branch does everything but attach.
+
 ## Comparing locally
 
 - **devilution-comparer** for one function: `devilution-comparer RETAIL.exe Diablo.exe FUNC` (with the right

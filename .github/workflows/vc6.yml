@@ -6,6 +6,8 @@ on:
       - master
   pull_request:
   workflow_dispatch:
+  # release.yml
+  workflow_call:
 
 permissions:
   contents: read
@@ -70,7 +72,7 @@ jobs:
             artifact: Diablo-1.09.exe
           - name: Diablo 1.09b
             make_env: ""
-            artifact: Diablo.exe
+            artifact: Diablo-1.09b.exe
           # Spawn: the same toolchains as retail, with SPAWN defined
           - name: Spawn 1.00
             make_env: "-e VERSION=100 -e SPAWN=1"
@@ -81,10 +83,17 @@ jobs:
           - name: Spawn 1.09
             make_env: "-e VERSION=109 -e SDK_INC_DIR=/opt/toolchain/psdk2000-11/include -e SPAWN=1"
             artifact: Spawn-1.09.exe
+          - name: Spawn 1.09b
+            make_env: "-e SPAWN=1"
+            artifact: Spawn-1.09b.exe
           # Visual C++ 5.0 RTM (CL, C1XX and C2 11.00.7022, LINK 5.00)
           - name: Hellfire 1.00
             make_env: "-e HELLFIRE=100 -e VC50_DIR=/opt/toolchain/DevStudio_5.00/VC"
             artifact: Hellfire-1.00.exe
+          # Visual C++ 5.0 SP3
+          - name: Hellfire 1.01
+            make_env: "-e HELLFIRE=101"
+            artifact: Hellfire-1.01.exe
     steps:
       - uses: actions/checkout@v7
 

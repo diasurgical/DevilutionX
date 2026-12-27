@@ -1,0 +1,86 @@
+name: Release
+
+# Pushing a version tag builds every version and attaches the executables to
+# the tag's draft release, creating the draft if there is none.
+# Publish it from the website. Run by hand on a branch, it does everything but
+# attach.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+# No concurrency group here: vc6.yml's is named after the calling workflow, so
+# the same one here would make the run wait for itself.
+
+jobs:
+  vc6:
+    uses: ./.github/workflows/vc6.yml
+    secrets: inherit
+
+  release:
+    name: Attach builds to draft
+    needs: [vc6]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      # The versions that have to be byte-exact (the accuracy job's ids in vc6.yml)
+      EXACT: >-
+        diablo-1.00 diablo-1.05 diablo-1.07 diablo-1.08 diablo-1.09 diablo
+        spawn-1.08 spawn-1.09 spawn hellfire
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: result-*
+          merge-multiple: true
+          path: result
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: '*.exe'
+          path: builds
+
+      # The accuracy job only compares with retail once every function matches,
+      # so a build that lost a function passes there without a result.
+      - name: Check the byte-exact versions
+        run: |
+          failed=0
+          for id in $EXACT; do
+            if ! grep -qs '"byte_exact": true' "result/byte-exact-$id.json"; then
+              echo "::error::$id is no longer byte-exact"
+              failed=1
+            fi
+          done
+          exit $failed
+
+      # These are the build job's executables, not the byte-exact ones: those
+      # are the retail executables.
+      - name: Collect the builds
+        run: |
+          mkdir dist
+          for dir in builds/*.exe; do
+            cp "$dir/Diablo.exe" "dist/${dir#builds/}"
+          done
+          ls -l dist
+
+      - name: Attach to the draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$draft" != "true" ]; then
+              echo "::error::Release $TAG is already published"
+              exit 1
+            fi
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --draft --verify-tag --title "$TAG" --notes ""
+          fi
