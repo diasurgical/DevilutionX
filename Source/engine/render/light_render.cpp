@@ -521,16 +521,16 @@ void MarkEdgeRun(uint8_t *maskRow, int begin, int end, int y, Point tile, const 
 	}
 }
 
+constexpr uint8_t ZoneUnknown = 3; // Not 0, 1 or 2: no zone has been worked out for the tile yet.
+
 // Marks the pixels the light's shadow covers. The mask only depends on the light position, the
 // view and the visibility mask, so it is kept between frames while nothing moves.
 void BuildShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, const LightmapShadows &shadows,
     Point tileOrigin, Point bufferOrigin)
 {
+	// A tile's zone is only read where the view covers it, so it is worked out on demand.
 	static uint8_t zones[MAXDUNX][MAXDUNY];
-	for (int x = 0; x < MAXDUNX; x++) {
-		for (int y = 0; y < MAXDUNY; y++)
-			zones[x][y] = ShadowZone({ x, y }, shadows.tileVisible);
-	}
+	std::memset(zones, ZoneUnknown, sizeof(zones));
 
 	mask.assign(static_cast<size_t>(pitch) * height, 0);
 	// The edge of sight is blurred over a few pixels anyway, so its line tests are done every
@@ -553,7 +553,12 @@ void BuildShadowMask(std::vector<uint8_t> &mask, uint16_t pitch, int height, con
 			const auto [vLowest, vHighest] = TileIndexBounds(j);
 			const int end = std::min<int>(pitch, std::min(uHighest - rowOffset + bufferOrigin.x, bufferOrigin.x + rowOffset - vLowest) + 1);
 			const Point tile { tileOrigin.x + i, tileOrigin.y + j };
-			const uint8_t zone = InDungeonBounds(tile) ? zones[tile.x][tile.y] : 2;
+			uint8_t zone = 2; // Outside the dungeon, which is never lit by a tile
+			if (InDungeonBounds(tile)) {
+				if (zones[tile.x][tile.y] == ZoneUnknown)
+					zones[tile.x][tile.y] = ShadowZone(tile, shadows.tileVisible);
+				zone = zones[tile.x][tile.y];
+			}
 			if (zone == 2)
 				std::memset(maskRow + x, 1, end - x);
 			else if (zone == 1)
@@ -572,18 +577,19 @@ void BlurShadowRows(std::vector<uint8_t> &share, const std::vector<uint8_t> &mas
 {
 	constexpr int Blur = 4; // Pixels the shadow edge is spread over.
 	share.assign(static_cast<size_t>(pitch) * (height + (2 * Blur) + 1), 0);
+	// Each pixel takes the share of the mask over the window around it. A running sum per column
+	// would do, but taking the window from a prefix sum lets the compiler vectorise the row.
+	static std::vector<int> prefix;
+	prefix.resize(pitch + 1);
 	for (int y = 0; y < height; y++) {
 		const uint8_t *maskRow = mask.data() + static_cast<size_t>(y) * pitch;
 		uint8_t *shareRow = share.data() + static_cast<size_t>(y + Blur) * pitch;
-		int window = 0;
-		for (int x = 0; x <= Blur && x < pitch; x++)
-			window += maskRow[x];
+		prefix[0] = 0;
+		for (int x = 0; x < pitch; x++)
+			prefix[x + 1] = prefix[x] + maskRow[x];
 		for (int x = 0; x < pitch; x++) {
+			const int window = prefix[std::min<int>(pitch, x + Blur + 1)] - prefix[std::max(0, x - Blur)];
 			shareRow[x] = static_cast<uint8_t>(window * 255 / (2 * Blur + 1));
-			if (x + 1 + Blur < pitch)
-				window += maskRow[x + 1 + Blur];
-			if (x - Blur >= 0)
-				window -= maskRow[x - Blur];
 		}
 	}
 }
@@ -820,12 +826,19 @@ bool IsLightShadowed(Point from, Point to)
 	int x = from.x << 8;
 	int y = from.y << 8;
 	Point previous { FloorDiv(from.x + 16, 32), FloorDiv(from.y + 16, 32) };
+	// The tile a sample falls in only changes when the sample crosses a tile edge, and most samples
+	// do not: they are compared against the edges of the tile they are in instead of being sorted
+	// into a tile again.
+	int lowX = (previous.x * 32) - 16;
+	int lowY = (previous.y * 32) - 16;
 	for (int i = 1; i < samples; i++) {
 		x += stepX;
 		y += stepY;
-		const Point tile { FloorDiv((x >> 8) + 16, 32), FloorDiv((y >> 8) + 16, 32) };
-		if (tile == previous)
+		const int sampleX = x >> 8;
+		const int sampleY = y >> 8;
+		if (sampleX >= lowX && sampleX < lowX + 32 && sampleY >= lowY && sampleY < lowY + 32)
 			continue;
+		const Point tile { FloorDiv(sampleX + 16, 32), FloorDiv(sampleY + 16, 32) };
 		// Light cannot pass between two diagonally touching walls.
 		if (tile.x != previous.x && tile.y != previous.y
 		    && TileBlocksLight({ tile.x, previous.y }) && TileBlocksLight({ previous.x, tile.y }))
@@ -835,6 +848,8 @@ bool IsLightShadowed(Point from, Point to)
 		if (TileBlocksLight(tile))
 			return true;
 		previous = tile;
+		lowX = (tile.x * 32) - 16;
+		lowY = (tile.y * 32) - 16;
 	}
 	return false;
 }
