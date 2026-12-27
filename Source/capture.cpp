@@ -111,6 +111,8 @@ static BYTE *CaptureEnc(BYTE *src, BYTE *dst, int width)
 
 #if VERSION == 100
 PAD_NAMES(capture_CapturePix, 0, 0, 0, f)
+#elif VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(capture_CapturePix, 0, 0, 0, d)
 #endif
 /**
  * @brief Write the pixel data to the PCX file

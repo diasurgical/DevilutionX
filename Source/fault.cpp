@@ -13,14 +13,11 @@ typedef struct STACK_FRAME {
 	void *pCallRet;
 } STACK_FRAME;
 
-int fault_unused = 0;
-LPTOP_LEVEL_EXCEPTION_FILTER lpTopLevelExceptionFilter = { 0 };
-#ifdef HELLFIRE
-static char sgszLogFileName[MAX_PATH] = { 0 };
+int sgFault ZERO;
+LPTOP_LEVEL_EXCEPTION_FILTER lpTopLevelExceptionFilter ZERO;
+#if VERSION < 105
+static char sgszLogFileName[MAX_PATH] ZERO;
 static char sgszExceptionName[512] = { 0 };
-#elif VERSION < 105
-static char sgszLogFileName[MAX_PATH];
-static char sgszExceptionName[512];
 #endif
 
 #ifndef _MSC_VER
@@ -34,15 +31,15 @@ static LPTOP_LEVEL_EXCEPTION_FILTER fault_reset_filter(void *unused);
 
 static LPTOP_LEVEL_EXCEPTION_FILTER __cdecl fault_cleanup_filter()
 {
-	return fault_reset_filter(&fault_unused);
+	return fault_reset_filter(&sgFault);
 }
 
 static void fault_init_filter()
 {
 #ifdef _MSC_VER
-	((FaultFilter *)&fault_unused)->FaultFilter::FaultFilter();
+	((FaultFilter *)&sgFault)->FaultFilter::FaultFilter();
 #else
-	new (&fault_unused) FaultFilter;
+	new (&sgFault) FaultFilter;
 #endif
 }
 
@@ -141,12 +138,18 @@ static void fault_call_stack(HANDLE hFile, PCONTEXT ctx)
 static const char *fault_get_error_type(DWORD dwMessageId)
 {
 	switch (dwMessageId) {
-	case EXCEPTION_STACK_OVERFLOW:
-		return "STACK_OVERFLOW";
-#ifdef HELLFIRE
+	case EXCEPTION_ACCESS_VIOLATION:
+		return "ACCESS_VIOLATION";
+	case EXCEPTION_DATATYPE_MISALIGNMENT:
+		return "DATATYPE_MISALIGNMENT";
+	case EXCEPTION_BREAKPOINT:
+		return "BREAKPOINT";
+	case EXCEPTION_SINGLE_STEP:
+		return "SINGLE_STEP";
+	case EXCEPTION_ARRAY_BOUNDS_EXCEEDED:
+		return "ARRAY_BOUNDS_EXCEEDED";
 	case EXCEPTION_FLT_DENORMAL_OPERAND:
 		return "FLT_DENORMAL_OPERAND";
-#endif
 	case EXCEPTION_FLT_DIVIDE_BY_ZERO:
 		return "FLT_DIVIDE_BY_ZERO";
 	case EXCEPTION_FLT_INEXACT_RESULT:
@@ -165,32 +168,20 @@ static const char *fault_get_error_type(DWORD dwMessageId)
 		return "INT_OVERFLOW";
 	case EXCEPTION_PRIV_INSTRUCTION:
 		return "PRIV_INSTRUCTION";
-#ifndef HELLFIRE
-	case EXCEPTION_FLT_DENORMAL_OPERAND:
-		return "FLT_DENORMAL_OPERAND";
-#endif
-	case EXCEPTION_INVALID_HANDLE:
-		return "INVALID_HANDLE";
+	case EXCEPTION_IN_PAGE_ERROR:
+		return "IN_PAGE_ERROR";
 	case EXCEPTION_ILLEGAL_INSTRUCTION:
 		return "ILLEGAL_INSTRUCTION";
 	case EXCEPTION_NONCONTINUABLE_EXCEPTION:
 		return "NONCONTINUABLE_EXCEPTION";
+	case EXCEPTION_STACK_OVERFLOW:
+		return "STACK_OVERFLOW";
 	case EXCEPTION_INVALID_DISPOSITION:
 		return "INVALID_DISPOSITION";
-	case EXCEPTION_ARRAY_BOUNDS_EXCEEDED:
-		return "ARRAY_BOUNDS_EXCEEDED";
-	case EXCEPTION_IN_PAGE_ERROR:
-		return "IN_PAGE_ERROR";
 	case EXCEPTION_GUARD_PAGE:
 		return "GUARD_PAGE";
-	case EXCEPTION_DATATYPE_MISALIGNMENT:
-		return "DATATYPE_MISALIGNMENT";
-	case EXCEPTION_BREAKPOINT:
-		return "BREAKPOINT";
-	case EXCEPTION_SINGLE_STEP:
-		return "SINGLE_STEP";
-	case EXCEPTION_ACCESS_VIOLATION:
-		return "ACCESS_VIOLATION";
+	case EXCEPTION_INVALID_HANDLE:
+		return "INVALID_HANDLE";
 	}
 
 	FormatMessage(FORMAT_MESSAGE_FROM_HMODULE | FORMAT_MESSAGE_IGNORE_INSERTS, GetModuleHandle("NTDLL.DLL"), dwMessageId, 0, sgszExceptionName, sizeof(sgszExceptionName), NULL);

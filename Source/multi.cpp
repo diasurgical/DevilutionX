@@ -151,6 +151,9 @@ static BYTE *multi_recv_packet(TBuffer *pBuf, BYTE *body, DWORD *size)
 	return body;
 }
 
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(multi_NetRecvPlrData, 0, 0, 1, a)
+#endif
 static void NetRecvPlrData(TPkt *pkt)
 {
 	assert(pkt);
@@ -361,6 +364,9 @@ static void multi_player_left_msg(int pnum, int left)
 	}
 }
 
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(multi_multi_clear_left_tbl, 0, 0, 0, b)
+#endif
 static void multi_clear_left_tbl()
 {
 	int i;
@@ -587,6 +593,9 @@ static void multi_handle_all_packets(DWORD pnum, BYTE *pData, int nSize)
 	}
 }
 
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(multi_multi_process_tmsgs, 0, 0, 1, 3)
+#endif
 static void multi_process_tmsgs()
 {
 	int cnt;
@@ -678,7 +687,7 @@ void multi_process_network_packets()
 }
 
 #if VERSION == 100
-PAD_NAMES(multi_multi_send_zero_packet, 0, 0, 0, 8)
+PAD_NAMES(multi_multi_send_zero_packet, 0, 0, 0, 9)
 #endif
 void multi_send_zero_packet(int pnum, BYTE bCmd, BYTE *pbSrc, DWORD dwLen)
 {
@@ -707,13 +716,7 @@ void multi_send_zero_packet(int pnum, BYTE bCmd, BYTE *pbSrc, DWORD dwLen)
 		p->bCmd = bCmd;
 		p->wOffset = dwOffset;
 		dwBody = gdwLargestMsgSize - sizeof(pkt.hdr) - sizeof(*p);
-#if !defined(HELLFIRE) && VERSION < 105
-		if (dwLen <= dwBody) {
-#else
-		if (dwLen < dwBody) {
-#endif
-			dwBody = dwLen;
-		}
+		dwBody = min(dwLen, dwBody);
 		assert(dwBody <= 0x0ffff);
 		p->wBytes = dwBody;
 		memcpy(&pkt.body[sizeof(*p)], pbSrc, p->wBytes);
@@ -832,7 +835,6 @@ static BOOL multi_upgrade(BOOL *pfExitProgram)
 	int status;
 
 	SNetPerformUpgrade((LPDWORD)&status);
-#if !defined(HELLFIRE) && VERSION < 107
 	switch ((DWORD)status) {
 	case 0:
 		return TRUE;
@@ -846,22 +848,6 @@ static BOOL multi_upgrade(BOOL *pfExitProgram)
 		break;
 	}
 	return FALSE;
-#else
-	result = TRUE;
-	if (status && status != 1) {
-		if (status != 2) {
-			if (status == -1) {
-				DrawDlg("Network upgrade failed");
-			}
-		} else {
-			*pfExitProgram = 1;
-		}
-
-		result = FALSE;
-	}
-
-	return result;
-#endif
 }
 
 static void __stdcall multi_handle_events(_SNETEVENT *pEvt)
@@ -942,7 +928,7 @@ void NetClose()
 		Sleep(2000);
 }
 
-#if VERSION >= 103
+#if VERSION >= 105
 static BOOL multi_init_single(_SNETPROGRAMDATA *client_info, _SNETPLAYERDATA *user_info, _SNETUIDATA *ui_info)
 {
 	int unused;

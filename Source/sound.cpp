@@ -80,7 +80,6 @@ const char *sgszMusicTracks[NUM_MUSIC] = {
 	"Music\\Dintro.wav",
 #endif
 };
-LPDIRECTSOUNDBUFFER sglpDSB = { 0 };
 #if VERSION >= 102
 char unk_volume[4][2] = {
 	{ 15, -16 },
@@ -89,6 +88,7 @@ char unk_volume[4][2] = {
 	{ 30, -31 }
 };
 #endif
+LPDIRECTSOUNDBUFFER sglpDSB = { 0 };
 
 /* data */
 

@@ -1216,8 +1216,10 @@ PAD_NAMES(effects_effect_is_playing, 0, 0, 0, c)
 #endif
 BOOL effect_is_playing(int nSFX)
 {
-	TSFX *sfx = &sgSFX[nSFX];
+	TSFX *sfx;
+
 	assert(nSFX < NUM_SFX);
+	sfx = &sgSFX[nSFX];
 	if (sfx->pSnd)
 		return snd_playing(sfx->pSnd);
 
@@ -1378,6 +1380,9 @@ static BOOL calc_snd_position(int x, int y, int *plVolume, int *plPan)
 	return TRUE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(effects_PlaySFX_priv, 0, 0, 0, 7)
+#endif
 static void PlaySFX_priv(TSFX *pSFX, BOOL loc, int x, int y)
 {
 	int lPan, lVolume;

@@ -6,8 +6,7 @@
 #ifndef __AUTOMAP_H__
 #define __AUTOMAP_H__
 
-#if !defined(HELLFIRE) && VERSION < 105
-// 1.00's names (their place in the .bss order)
+// Named for their place in the .bss order
 #define AutoMapX automapX
 #define AutoMapY automapY
 #define AmShiftTab sgAmShifttab
@@ -19,7 +18,6 @@
 #define AmLine16 Amline16
 #define AmLine8 Amline8
 #define AmLine4 Amline4
-#endif
 
 extern BOOL automapflag;
 extern BOOLEAN automapview[DMAXX][DMAXY];

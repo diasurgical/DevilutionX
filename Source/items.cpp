@@ -49,6 +49,9 @@ extern "C" {
 #include "sound.h"
 #include "spelldat.h"
 #include "spells.h"
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_stores, 0, 0, 0, f)
+#endif
 #include "stores.h"
 #ifdef __cplusplus
 }
@@ -87,6 +90,9 @@ char OilNames[10][25] = {
 };
 #endif
 int numitems = 0;
+#if VERSION >= 102
+int gnNumGetRecords = 0;
+#endif
 /** Maps from item_cursor_graphic to in-memory item type. */
 BYTE ItemCAnimTbl[] = {
 #ifndef HELLFIRE
@@ -372,9 +378,6 @@ BOOL UniqueItemFlag[128];
 ItemStruct curruitem;
 BOOL itemhold[3][3];
 BYTE *itemanims[ITEMTYPES];
-#if VERSION >= 102
-int gnNumGetRecords = 0;
-#endif
 
 BOOL uitemflag;
 
@@ -609,9 +612,6 @@ BOOL ItemPlace(int xp, int yp)
 	return TRUE;
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(items_AddInitItems, 0, 0, 0, f)
-#endif
 void AddInitItems()
 {
 	int i, x, y, j, rnd;
@@ -736,6 +736,9 @@ void InitItems()
 	// BUGFIX: item get records not reset when resetting items.
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_CalcPlrItemVals, 0, 0, 3, 5)
+#endif
 void CalcPlrItemVals(int p, BOOL Loadgfx)
 {
 	int pvid, d;
@@ -1299,6 +1302,9 @@ void CalcSelfItems(int pnum)
 	BOOL sf;
 	ItemStruct *pi;
 	int ma;
+#if VERSION >= 102
+	int unused1, unused2, unused3, unused4;
+#endif
 
 	p = &plr[pnum];
 
@@ -1307,12 +1313,8 @@ void CalcSelfItems(int pnum)
 	int da;
 	da = 0;
 	pi = p->InvBody;
-#if !defined(HELLFIRE) && VERSION < 105
 	i = NUM_INVLOC;
 	while (i--) {
-#else
-	for (i = 0; i < NUM_INVLOC; i++, pi++) {
-#endif
 		if (pi->_itype != ITYPE_NONE) {
 			pi->_iStatFlag = TRUE;
 			if (pi->_iIdentified) {
@@ -1321,19 +1323,13 @@ void CalcSelfItems(int pnum)
 				da += pi->_iPLDex;
 			}
 		}
-#if !defined(HELLFIRE) && VERSION < 105
 		pi++;
-#endif
 	}
 	do {
 		changeflag = FALSE;
 		pi = p->InvBody;
-#if !defined(HELLFIRE) && VERSION < 105
 		i = NUM_INVLOC;
 		while (i--) {
-#else
-		for (i = 0; i < NUM_INVLOC; i++, pi++) {
-#endif
 			if (pi->_itype != ITYPE_NONE && pi->_iStatFlag) {
 				sf = TRUE;
 				if (sa + p->_pBaseStr < pi->_iMinStr)
@@ -1352,9 +1348,7 @@ void CalcSelfItems(int pnum)
 					}
 				}
 			}
-#if !defined(HELLFIRE) && VERSION < 105
 			pi++;
-#endif
 		}
 	} while (changeflag);
 }
@@ -1373,6 +1367,9 @@ static BOOL ItemMinStats(PlayerStruct *p, ItemStruct *x)
 	return TRUE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_CalcPlrItemMin, 0, 0, 7, 0)
+#endif
 void CalcPlrItemMin(int pnum)
 {
 	PlayerStruct *p;
@@ -1455,6 +1452,9 @@ void CalcPlrInv(int p, BOOL Loadgfx)
 		RecalcStoreStats();
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_SetPlrHandItem, 0, 0, 0, 3)
+#endif
 void SetPlrHandItem(ItemStruct *h, int idata)
 {
 	ItemDataStruct *pAllItem;
@@ -1527,9 +1527,6 @@ void GetGoldSeed(int pnum, ItemStruct *h)
 	h->_iSeed = s;
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(items_SetPlrHandSeed, 0, 0, 0, 3)
-#endif
 void SetPlrHandSeed(ItemStruct *h, int iseed)
 {
 	h->_iSeed = iseed;
@@ -1711,6 +1708,8 @@ void CreatePlrItems(int p)
 
 #if VERSION == 100
 PAD_NAMES(items_ItemSpaceOk, 0, 0, 0, 8)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_ItemSpaceOk, 0, 0, c, 8)
 #endif
 BOOL ItemSpaceOk(int i, int j)
 {
@@ -1804,9 +1803,6 @@ BOOL GetItemSpace(int x, int y, char inum)
 	return TRUE;
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(items_GetSuperItemSpace, 0, 0, 1, 0)
-#endif
 void GetSuperItemSpace(int x, int y, char inum)
 {
 	int xx, yy;
@@ -2015,12 +2011,12 @@ void GetStaffSpell(int i, int lvl, BOOL onlygood)
 		strcpy(item[i]._iName, istr);
 		strcpy(item[i]._iIName, istr);
 
-#if !defined(HELLFIRE) && VERSION < 108
+#if VERSION < 108
 		item[i]._iSpell = bs;
 #endif
 		minc = spelldata[bs].sStaffMin;
 		maxc = spelldata[bs].sStaffMax - minc + 1;
-#if defined(HELLFIRE) || VERSION >= 108
+#if VERSION >= 108
 		item[i]._iSpell = bs;
 #endif
 		item[i]._iCharges = minc + random_(19, maxc);
@@ -2635,7 +2631,7 @@ void SaveItemPower(int i, int power, int param1, int param2, int minval, int max
 #if VERSION == 100
 PAD_NAMES(items_GetItemPower, 0, 0, a, e)
 #elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(items_GetItemPower, 0, 0, 1, c)
+PAD_NAMES(items_GetItemPower, 0, 0, 2, 4)
 #endif
 void GetItemPower(int i, int minlvl, int maxlvl, int flgs, BOOL onlygood)
 {
@@ -3719,6 +3715,8 @@ void ProcessItems()
 
 #if VERSION == 100
 PAD_NAMES(items_FreeItemGFX, 0, 0, 0, b)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_FreeItemGFX, 0, 0, 0, d)
 #endif
 void FreeItemGFX()
 {
@@ -3758,9 +3756,6 @@ void GetItemStr(int i)
 	}
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(items_CheckIdentify, 0, 0, 1, 8)
-#endif
 void CheckIdentify(int pnum, int cii)
 {
 	ItemStruct *pi;
@@ -3777,6 +3772,9 @@ void CheckIdentify(int pnum, int cii)
 		NewCursor(CURSOR_HAND);
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_RepairItem, 0, 0, 4, 3)
+#endif
 static void RepairItem(ItemStruct *i, int lvl)
 {
 	int rep, d;
@@ -4801,6 +4799,8 @@ void PrintItemDur(ItemStruct *x)
 
 #if VERSION == 100
 PAD_NAMES(items_UseItem, 0, 0, 1, 0)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_UseItem, 0, 0, d, 0)
 #endif
 void UseItem(int p, int Mid, int spl)
 {
@@ -5055,6 +5055,8 @@ void UseItem(int p, int Mid, int spl)
 
 #if VERSION == 100
 PAD_NAMES(items_StoreStatOk, 0, 0, 1, 0)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_StoreStatOk, 0, 0, 0, d)
 #endif
 BOOL StoreStatOk(ItemStruct *h)
 {
@@ -5356,6 +5358,9 @@ void SpawnOnePremium(int i, int plvl)
 	item[0] = holditem;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_SpawnPremium, 0, 0, 1, 4)
+#endif
 #ifdef HELLFIRE
 void SpawnPremium(int pnum)
 #else
@@ -5407,9 +5412,6 @@ void SpawnPremium(int lvl)
 	}
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(items_WitchItemOk, 0, 0, 0, d)
-#endif
 BOOL WitchItemOk(int i)
 {
 	BOOL rv;
@@ -5615,7 +5617,7 @@ void SpawnWitch(int lvl)
 }
 
 #if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(items_RndBoyItem, 0, 0, 0, 7)
+PAD_NAMES(items_RndBoyItem, 0, 0, 0, b)
 #endif
 int RndBoyItem(int lvl)
 {
@@ -5995,6 +5997,9 @@ void RecreateBoyItem(int ii, int idx, int lvl, int iseed)
 	item[ii]._iIdentified = TRUE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(items_RecreateWitchItem, 0, 0, 0, 8)
+#endif
 void RecreateWitchItem(int ii, int idx, int lvl, int iseed)
 {
 	int itype, iblvl;

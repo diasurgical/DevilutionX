@@ -1631,6 +1631,8 @@ int Patterns[100][10] = {
 
 #if VERSION == 100
 PAD_NAMES(drlg_l2_DRLG_L2PlaceMiniSet, 0, 0, 1, 8)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l2_DRLG_L2PlaceMiniSet, 0, 0, 8, 0)
 #endif
 static BOOL DRLG_L2PlaceMiniSet(const BYTE *miniset, int tmin, int tmax, int cx, int cy, BOOL setview, int ldir)
 {
@@ -1808,6 +1810,9 @@ static void DRLG_L2Subs()
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l2_DRLG_L2Shadows, 0, 0, 7, b)
+#endif
 static void DRLG_L2Shadows()
 {
 	int x, y, i;
@@ -1851,9 +1856,6 @@ static void DRLG_L2Shadows()
 	}
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(drlg_l2_InitDungeon, 0, 0, 0, 8)
-#endif
 void InitDungeon()
 {
 	int i, j;
@@ -2491,6 +2493,8 @@ static void DL2_DrawRoom(int x1, int y1, int x2, int y2)
 
 #if VERSION == 100
 PAD_NAMES(drlg_l2_DL2_KnockWalls, 0, 0, d, 9)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l2_DL2_KnockWalls, 0, 0, 5, f)
 #endif
 static void DL2_KnockWalls(int x1, int y1, int x2, int y2)
 {
@@ -2990,7 +2994,7 @@ static void DRLG_L2Pass3()
 #if VERSION == 100
 PAD_NAMES(drlg_l2_DRLG_L2FTVR, 0, 0, 0, 9)
 #elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(drlg_l2_DRLG_L2FTVR, 0, 0, 0, 8)
+PAD_NAMES(drlg_l2_DRLG_L2FTVR, 0, 0, 0, 9)
 #endif
 static void DRLG_L2FTVR(int i, int j, int x, int y, int d)
 {
@@ -3190,7 +3194,7 @@ void L2LockoutFix()
 #if VERSION == 100
 PAD_NAMES(drlg_l2_L2DoorFix, 0, 0, 1, 8)
 #elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(drlg_l2_L2DoorFix, 0, 0, 3, a)
+PAD_NAMES(drlg_l2_L2DoorFix, 0, 0, 1, 7)
 #endif
 void L2DoorFix()
 {
@@ -3424,6 +3428,8 @@ static void DRLG_InitL2Vals()
 }
 
 #if VERSION == 100
+PAD_NAMES(drlg_l2_LoadL2Dungeon, 0, 0, 4, 4)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
 PAD_NAMES(drlg_l2_LoadL2Dungeon, 0, 0, 4, 4)
 #endif
 void LoadL2Dungeon(const char *sFileName, int vx, int vy)

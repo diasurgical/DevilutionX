@@ -22,7 +22,7 @@ static BOOL terminating = 0;
 /** Thread id of the last callee to FreeDlg(). */
 static int cleanup_thread_id = 0;
 
-#if VERSION >= 103 && !defined(HELLFIRE)
+#if VERSION >= 105
 // delete overloads the delete operator.
 void __cdecl operator delete(void *ptr)
 {

@@ -523,6 +523,8 @@ BYTE *L5pDunBuf ZERO;
 
 #if VERSION == 100
 PAD_NAMES(drlg_l1_DRLG_PlaceDoor, 0, 0, 0, 8)
+#elif VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_DRLG_PlaceDoor, 0, 0, 6, 0)
 #endif
 static void DRLG_PlaceDoor(int x, int y)
 {
@@ -1355,6 +1357,8 @@ void LoadL1Dungeon(const char *sFileName, int vx, int vy)
 
 #if VERSION == 100
 PAD_NAMES(drlg_l1_LoadPreL1Dungeon, 0, 0, 0, 2)
+#elif VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_LoadPreL1Dungeon, 0, 0, a, 1)
 #endif
 void LoadPreL1Dungeon(const char *sFileName, int vx, int vy)
 {
@@ -1683,7 +1687,9 @@ static void L5makeDmt()
 	}
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_L5HWallOk, 0, 0, 2, c)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
 PAD_NAMES(drlg_l1_L5HWallOk, 0, 0, 0, 9)
 #endif
 static int L5HWallOk(int i, int j)
@@ -2171,6 +2177,9 @@ static void DRLG_L5Subs()
 	}
 }
 
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_DRLG_L5SetRoom, 0, 0, 5, c)
+#endif
 static void DRLG_L5SetRoom(int rx1, int ry1)
 {
 	int rw, rh;
@@ -2676,6 +2685,8 @@ static void DRLG_L5CornerFix()
 
 #if VERSION == 100
 PAD_NAMES(drlg_l1_DRLG_L5, 0, 0, 0, 8)
+#elif VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(drlg_l1_DRLG_L5, 0, 0, 0, 6)
 #endif
 static void DRLG_L5(int entry)
 {

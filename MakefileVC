@@ -247,7 +247,7 @@ endif
 
 # LINK 4.20 uses MSVCRT40.DLL's qsort for the import tables. Use the standalone ANSI
 # runtime when available, leaving the compiler and the other versions on their usual runtime.
-ifeq ($(VERSION)$(SPAWN)$(HELLFIRE),100)
+ifeq ($(VC42_BUILD),1)
 MSVCRT40_DIR ?= $(VC42_DIR)/REDIST/ANSI
 ifneq ($(wildcard $(MSVCRT40_DIR)/MSVCRT40.DLL),)
 LINK_DEPS = vc42link/link.exe
@@ -410,14 +410,14 @@ OBJS_100 := $(OBJS_100:%=Source/%.obj)
 # Even though LINK discards the restriction checks, their GetVersionExA import changes the thunk sort.
 LINK_INPUTS = $(OBJS_100) diablo.res $(filter-out Source/restrict.obj $(OBJS_100),$(OBJS)) $(SYS_LIBS) $(STORM_LIB) $(UI_LIB) $(PKWARE)
 else ifeq ($(VERSION),104)
-# 1.04: the same, in an order of its own
-OBJS_104 = spelldat plrmsg sync setmaps monster msg mpqapi gendung objdat drlg_l3 inv control nthread towners path \
-	misdat automap sound stores dthread help multi mainmenu tmsg encrypt drlg_l2 minitext items sha appfat init \
+# 1.04: the same, in an order of its own, with the PKWARE library before DiabloUI
+OBJS_104 = plrmsg spelldat sync setmaps monster msg mpqapi gendung objdat drlg_l3 inv control nthread towners path \
+	misdat automap sound stores dthread help textdat multi mainmenu tmsg encrypt drlg_l2 minitext items sha appfat init \
 	spells capture palette pfile player quests interfac drlg_l1 themes wave town objects debug effects cursor \
-	scrollrt error pack engine lighting textdat diablo dead portal doom itemdat track loadsave missiles monstdat \
-	gmenu codec trigs movie dx fault drlg_l4 gamemenu logging msgcmd restrict
+	scrollrt error pack engine lighting diablo dead portal doom itemdat track loadsave missiles monstdat \
+	gmenu codec trigs movie dx fault drlg_l4 gamemenu logging msgcmd
 OBJS_104 := $(OBJS_104:%=Source/%.obj)
-LINK_INPUTS = $(OBJS_104) diablo.res $(filter-out $(OBJS_104),$(OBJS)) $(SYS_LIBS) $(STORM_LIB) $(UI_LIB) $(PKWARE)
+LINK_INPUTS = $(OBJS_104) diablo.res $(filter-out Source/restrict.obj $(OBJS_104),$(OBJS)) $(SYS_LIBS) $(STORM_LIB) $(PKWARE) $(UI_LIB)
 else ifeq ($(VERSION),107)
 # 1.07 has its own libraries after the system ones, like Hellfire
 LINK_INPUTS = $(filter-out Source/render.obj,$(OBJS)) diablo.res $(filter Source/render.obj,$(OBJS)) $(SYS_LIBS) $(UI_LIB) $(PKWARE) $(STORM_LIB)
@@ -528,6 +528,7 @@ DiabloUI/hellfrui100.lib: DiabloUI/hellfrui.cpp DiabloUI/hellfrui.def DiabloUI/d
 # pads.py: the 1.00 build's PAD_PRE per file (Source/padpre.h)
 PADPRE_automap = /D "PAD_PRE=124"
 PADPRE_control = /D "PAD_PRE=11"
+PADPRE_cursor = /D "PAD_PRE=81"
 PADPRE_drlg_l4 = /D "PAD_PRE=10"
 PADPRE_engine = /D "PAD_PRE=368"
 PADPRE_lighting = /D "PAD_PRE=62"
@@ -544,8 +545,6 @@ PADPRE_player += /D "PAD_PLAYER"
 # AddFirewall needs plr declared 4 names later, AddTown the headers from cursor.h to logging.h 4 names earlier;
 # InitMissiles needs myplr 2 names earlier and nummissiles 3 later. missiles.cpp builds its own PCH.
 PADPRE_missiles += /D "PAD_MISSILES"
-# CheckCursMove needs myplr declared five names earlier. Kept out of cursor.cpp, where it would change VC5's PCH.
-PADPRE_cursor = /D "PAD_CURSOR"
 # monster.cpp needs nummonsters declared earlier. Monstdat builds the PCH it uses, the files up to nthread reuse it.
 MONSTER_FLAGS = /D "PAD_MONSTER"
 PADPRE_monstdat = $(MONSTER_FLAGS)
@@ -569,6 +568,8 @@ LOADSAVE_FLAGS = /D "PAD_LOADSAVE"
 PADPRE_trigs = $(LOADSAVE_FLAGS)
 PADPRE_wave = $(LOADSAVE_FLAGS)
 PADPRE_render = $(LOADSAVE_FLAGS)
+# The final loadsave compile is the last one with this PCH, so its names can differ from the ones before.
+LOADSAVE_LAST = /D "PAD_PRE=0" /D "PAD_LEVELTYPE"
 # SkipThemeRoom needs themeCount declared 9 names later. Error builds the PCH the files up to items reuse.
 GENDUNG_FLAGS = /D "PAD_GENDUNG"
 PADPRE_error = $(GENDUNG_FLAGS)
@@ -619,7 +620,7 @@ PAD105_msg = /D "PAD_PLAYER_FIRST" /D "PAD_HDR=2620"
 PAD105_objects = /D "PAD_HDR=471"
 PAD105_pack = /D "PAD_HDR=582"
 PAD105_pfile = /D "PAD_HDR=1"
-PAD105_player = /D "PAD_PLAYER_FIRST" /D "PAD_HDR=472"
+PAD105_player = /D "PAD_PLAYER_FIRST" /D "PAD_HDR=504"
 PAD105_spells = /D "PAD_HDR=215"
 PAD105_stores = /D "PAD_HDR=1995"
 PAD105_sync = /D "PAD_HDR=576"
@@ -628,57 +629,67 @@ ifneq ($(filter $(VERSION)$(SPAWN)$(HELLFIRE),102 103 104),)
 PAD104_appfat = /D "PAD_HDR=5"
 PAD104_automap = /D "PAD_HDR=8"
 PAD104_capture = /D "PAD_HDR=25"
-PAD104_codec = /D "PAD_HDR=10"
-PAD104_control = /D "PAD_HDR=42"
-PAD104_cursor = /D "PAD_HDR=2"
+PAD104_codec = /D "PAD_HDR=11"
+PAD104_control = /D "PAD_CURSOR_LATE" /D "PAD_HDR=62"
+PAD104_cursor = /D "PAD_HDR=209"
 PAD104_dead = /D "PAD_HDR=8"
 PAD104_debug = /D "PAD_HDR=6"
-PAD104_diablo = /D "PAD_HDR=113"
+PAD104_diablo = /D "PAD_HDR=2"
 PAD104_drlg_l1 = /D "PAD_HDR=25"
-PAD104_drlg_l2 = /D "PAD_HDR=57"
-PAD104_drlg_l3 = /D "PAD_HDR=12"
-PAD104_drlg_l4 = /D "PAD_HDR=10"
+PAD104_drlg_l2 = /D "PAD_HDR=38"
+PAD104_drlg_l3 = /D "PAD_HDR=39"
+PAD104_drlg_l4 = /D "PAD_HDR=155"
 PAD104_dthread = /D "PAD_HDR=1"
-PAD104_effects = /D "PAD_HDR=91"
-PAD104_encrypt = /D "PAD_HDR=68"
-PAD104_engine = /D "PAD_HDR=6"
+PAD104_effects = /D "PAD_HDR=38"
+PAD104_encrypt = /D "PAD_HDR=191"
+PAD104_engine = /D "PAD_HDR=53"
 PAD104_error = /D "PAD_HDR=21"
 PAD104_fault = /D "PAD_HDR=24"
-PAD104_gendung = /D "PAD_HDR=19"
-PAD104_gmenu = /D "PAD_HDR=7"
+PAD104_gendung = /D "PAD_HDR=31"
+PAD104_gmenu = /D "PAD_HDR=36"
 PAD104_help = /D "PAD_HDR=27"
 PAD104_interfac = /D "PAD_HDR=41"
-PAD104_inv = /D "PAD_HDR=23"
-PAD104_items = /D "PAD_HDR=65"
+PAD104_inv = /D "PAD_CURSOR_LATE" /D "PAD_PLAYER_GAP" /D "PAD_MISSILES" /D "PAD_BUFFWTBL_EARLY" /D "PAD_HDR=182"
+PAD104_items = /D "PAD_HDR=88"
 PAD104_lighting = /D "PAD_HDR=28"
-PAD104_loadsave = /D "PAD_HDR=100"
+PAD104_loadsave = /D "PAD_HDR=41"
+LOADSAVE_FLAGS = /D "PAD_LOADSAVE"
 PAD104_minitext = /D "PAD_HDR=7"
-PAD104_missiles = /D "PAD_HDR=9"
-PAD104_monster = /D "PAD_HDR=0"
+PAD104_missiles = /D "PAD_PLAYER_GAP" /D "PAD_HDR=49"
+PAD104_monster = /D "PAD_MONSTER_LAST" /D "PAD_HDR=43"
 PAD104_mpqapi = /D "PAD_HDR=4"
-PAD104_msg = /D "PAD_HDR=18"
+PAD104_msg = /D "PAD_PLAYER_GAP" /D "PAD_HDR=45"
 PAD104_multi = /D "PAD_HDR=25"
 PAD104_nthread = /D "PAD_HDR=27"
-PAD104_objects = /D "PAD_HDR=0"
+PAD104_objects = /D "PAD_PLAYER_GAP" /D "PAD_PLAYER_FIRST" /D "PAD_HDR=51"
 PAD104_pack = /D "PAD_HDR=4"
 PAD104_palette = /D "PAD_HDR=17"
-PAD104_path = /D "PAD_HDR=3"
+PAD104_path = /D "PAD_HDR=62"
 PAD104_pfile = /D "PAD_HDR=34"
 PAD104_player = /D "PAD_HDR=19"
 PAD104_plrmsg = /D "PAD_HDR=1"
 PAD104_portal = /D "PAD_HDR=23"
-PAD104_quests = /D "PAD_HDR=119"
-PAD104_scrollrt = /D "PAD_HDR=24"
+PAD104_quests = /D "PAD_HDR=41"
+PAD104_scrollrt = /D "PAD_HDR=75"
 PAD104_sha = /D "PAD_HDR=2"
 PAD104_sound = /D "PAD_HDR=22"
 PAD104_spells = /D "PAD_HDR=3"
-PAD104_stores = /D "PAD_HDR=19"
-PAD104_sync = /D "PAD_HDR=18"
-PAD104_themes = /D "PAD_HDR=25"
+PAD104_stores = /D "PAD_HDR=190"
+PAD104_sync = /D "PAD_HDR=0"
+PAD104_themes = /D "PAD_HDR=96"
 PAD104_town = /D "PAD_HDR=12"
 PAD104_towners = /D "PAD_HDR=19"
 PAD104_trigs = /D "PAD_HDR=15"
 PAD104_wave = /D "PAD_HDR=54"
+ifeq ($(VERSION),104)
+PAD104_mpqapi = /D "PAD_HDR=34"
+PAD104_pack = /D "PAD_HDR=21"
+PAD104_portal = /D "PAD_HDR=31"
+PAD104_setmaps = /D "PAD_HDR=146"
+PAD104_sound = /D "PAD_HDR=47"
+PAD104_spells = /D "PAD_HDR=7"
+PAD104_trigs = /D "PAD_HDR=135"
+endif
 ifeq ($(VERSION),102)
 PAD104_player = /D "PAD_HDR=28"
 endif
@@ -699,7 +710,7 @@ ifeq ($(HELLFIRE),)
 # 1.09b: appfat.obj was compiled with Diablo.pch already present (its static initialiser comes first)
 	$(CL) $(CFLAGS) $(PAD104_appfat) $(LOADSAVE_FLAGS) /FoSource/ Source/appfat.cpp
 # 1.09b: loadsave.obj has no function-level linking: /O1 without /Gy (its identical WLoad/ILoad were not folded)
-	$(CL) $(subst /O1,/Og /Os /Oy /Ob1 /Gs /Gf,$(CFLAGS)) $(PAD104_loadsave) $(LOADSAVE_FLAGS) /FoSource/ Source/loadsave.cpp
+	$(CL) $(subst /O1,/Og /Os /Oy /Ob1 /Gs /Gf,$(CFLAGS)) $(PAD104_loadsave) $(LOADSAVE_FLAGS) $(LOADSAVE_LAST) /FoSource/ Source/loadsave.cpp
 endif
 ifeq ($(VERSION),105)
 # 1.05: engine.obj and fault.obj were compiled without auto-inlining (random_ calls GetRndSeed, the Cel functions

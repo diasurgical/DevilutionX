@@ -166,6 +166,8 @@ TownerStruct towner[NUM_TOWNERS] ZERO;
 
 #if VERSION == 100
 PAD_NAMES(towners_GetActiveTowner, 0, 0, 9, 7)
+#elif VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(towners_GetActiveTowner, 0, 1, d, 7)
 #endif
 int GetActiveTowner(int t)
 {
@@ -412,11 +414,13 @@ void InitDrunk()
 }
 
 #if VERSION == 100
-PAD_NAMES(towners_InitCows, 0, 0, 2, 5)
+PAD_NAMES(towners_InitCows, 0, 0, 2, 4)
+#elif VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(towners_InitCows, 0, 0, 0, 4)
 #endif
 void InitCows()
 {
-	int y, i, dir, x, xo, yo;
+	int i, x, y, dir, xo, yo;
 
 	assert(!pCowCels);
 	//if ( pCowCels )
@@ -449,7 +453,7 @@ void InitCows()
 }
 
 #if VERSION == 100
-PAD_NAMES(towners_InitFarmer, 0, 0, 1, b)
+PAD_NAMES(towners_InitFarmer, 0, 0, 1, c)
 #endif
 #ifdef HELLFIRE
 void InitFarmer()
@@ -509,6 +513,9 @@ void InitGirl()
 }
 #endif
 
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(towners_InitTowners, 0, 1, 0, 9)
+#endif
 void InitTowners()
 {
 	numtowners = 0;
@@ -583,13 +590,11 @@ void TownBlackSmith()
 
 	i = GetActiveTowner(TOWN_SMITH);
 	TownCtrlMsg(i);
-#if !defined(HELLFIRE) && VERSION < 107
 	// The compiler drops the assignment but leaves the outer test in place
 	if (!qtextflag && gbMaxPlayers == 1) {
 		if (towner[i]._tSelFlag)
 			i = 0;
 	}
-#endif
 }
 
 void TownBarOwner()

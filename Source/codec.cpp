@@ -62,7 +62,6 @@ static void codec_init_key(int unused, const char *pszPassword)
 int codec_decode(BYTE *pbSrcDst, DWORD size, const char *pszPassword)
 {
 	char buf[128];
-	char dst[SHA1HashSize];
 	CodecSignature *sig;
 
 	assert(pbSrcDst);
@@ -74,6 +73,7 @@ int codec_decode(BYTE *pbSrcDst, DWORD size, const char *pszPassword)
 	if (size % BLOCKSIZE != 0)
 		return 0;
 	for (int i = size; i != 0; pbSrcDst += BLOCKSIZE, i -= BLOCKSIZE) {
+		char dst[SHA1HashSize];
 		memcpy(buf, pbSrcDst, BLOCKSIZE);
 		SHA1Result(0, dst);
 		for (int j = 0; j < BLOCKSIZE; j++) {
@@ -91,9 +91,7 @@ int codec_decode(BYTE *pbSrcDst, DWORD size, const char *pszPassword)
 	}
 
 	{
-#if !defined(HELLFIRE) && VERSION < 105
 		char dst[SHA1HashSize];
-#endif
 
 		SHA1Result(0, dst);
 		if (sig->checksum != *(DWORD *)dst) {

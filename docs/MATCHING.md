@@ -1,6 +1,6 @@
 # Matching the original builds
 
-The source reproduces every PC version of Diablo, Spawn and Hellfire from one tree. Diablo 1.00 and 1.05 to 1.09b,
+The source reproduces every PC version of Diablo, Spawn and Hellfire from one tree. Diablo 1.00 and 1.04 to 1.09b,
 Spawn 1.08 to 1.09b and Hellfire 1.01 [build byte-identical](#byte-identical-builds). The other versions
 build with their own compilers and are measured function by function against the retail executables. This document is what you need to carry on that work. Facts about the
 versions themselves (hashes, toolchains, what changed) are in [VERSIONS.md](VERSIONS.md).
@@ -54,7 +54,7 @@ library for VC4.2) in `vc42lib/` and `vc50lib/`. Hellfire links a `hellfrui.dll`
 
 ## Byte-identical builds
 
-A release build (no `MAKE_BUILD`) of 1.09b, 1.09, 1.08, 1.07, 1.05, 1.00, Spawn 1.09b/1.09/1.08 or Hellfire 1.01 has retail's md5
+A release build (no `MAKE_BUILD`) of 1.09b, 1.09, 1.08, 1.07, 1.05, 1.04, 1.00, Spawn 1.09b/1.09/1.08 or Hellfire 1.01 has retail's md5
 ([VERSIONS.md](VERSIONS.md#executables)) when it gets the original inputs:
 
 ```
@@ -64,8 +64,8 @@ make -f MakefileVC MSVCRT_DIR=... SDK_LIB_DIR=... PKWARE_LIB=.../IMPLODE.LIB PE_
 | Option | Input | Without it |
 |---|---|---|
 | `MSVCRT_DIR` | directory with Visual C++ 5.0's `MSVCRT.DLL` (5.00.7022, `VC/REDIST` on its discs), for the linker to run against | under Wine, import tables and folded functions differ |
-| `MSVCRT40_DIR` | 1.00 only: directory with Visual C++ 4.2's standalone `MSVCRT40.DLL` (default `$(VC42_DIR)/REDIST/ANSI`), for LINK 4.20 to run against | import tables differ |
-| `SDK_LIB_DIR` | directory with the Win32 import libraries of the Platform SDK, November 2000 (1.00, 1.05, 1.07, 1.08 and Hellfire use their compiler's own and ignore this) | import tables differ |
+| `MSVCRT40_DIR` | 1.00-1.04 only: directory with Visual C++ 4.2's standalone `MSVCRT40.DLL` (default `$(VC42_DIR)/REDIST/ANSI`), for LINK 4.20 to run against | import tables differ |
+| `SDK_LIB_DIR` | directory with the Win32 import libraries of the Platform SDK, November 2000 (1.00-1.08 and Hellfire use their compiler's own and ignore this) | import tables differ |
 | `PKWARE_LIB` | PKWARE's Data Compression Library, `IMPLODE.LIB` | links the C version in `3rdParty/PKWare` |
 | `PE_TIMESTAMP=1` | writes retail's link time into the header | the current time |
 | `SDK_INC_DIR` | 1.09 and Spawn 1.09 only, required: directory with the DirectX 8.0 SDK's `dsound.h` and the DirectX 7 `ddraw.h` of the same Platform SDK | |
@@ -200,6 +200,8 @@ names before it) and look at the whole range, not at one result:
 What a wrong VC4.2 spelling usually turns out to be:
 - A local too many or too few: a value held in a local or computed in place, a counter reused as a coordinate, an
   unused local. Stack slots show which variables share a role, so compare those before the registers.
+- A local declared at the top of the function instead of in its block, or the other way round: a block's locals are
+  numbered where they stand in the text, not after the function's own.
 - A parameter or local that is signed instead of unsigned, even where nothing compares it.
 - Code that was optimised away. A deleted loop or a dead `if` still leaves temporaries behind that change the
   registers after it. A release `assert` in these versions is a bare `(exp)`; `((void)0)` gives other code.

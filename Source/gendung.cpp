@@ -166,6 +166,8 @@ MICROS dPiece_xy[MAXDUNX][MAXDUNY] ZERO;
 
 #if VERSION == 100
 PAD_NAMES(gendung_FillSolidBlockTbls, 0, 0, 0, 5)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(gendung_FillSolidBlockTbls, 0, 0, 1, 3)
 #endif
 void FillSolidBlockTbls()
 {
@@ -258,6 +260,8 @@ static void SwapTile(int f1, int f2)
 
 #if VERSION == 100
 PAD_NAMES(gendung_SortTiles, 0, 0, 0, 9)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(gendung_SortTiles, 0, 0, 9, 8)
 #endif
 static void SortTiles(int frames)
 {
@@ -698,6 +702,9 @@ void SetDungeonMicros()
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(gendung_DRLG_InitTrans, 0, 0, 3, 9)
+#endif
 void DRLG_InitTrans()
 {
 	ZeroMemory(dTransVal, sizeof(dTransVal));
@@ -796,8 +803,6 @@ void DRLG_SetPC()
 
 #if VERSION == 100
 PAD_NAMES(gendung_Make_SetPC, 0, 0, 1, b)
-#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(gendung_Make_SetPC, 0, 0, 1, 0)
 #endif
 void Make_SetPC(int x, int y, int w, int h)
 {
@@ -934,6 +939,8 @@ void DrawDungMap(BYTE bFloor)
 
 #if VERSION == 100
 PAD_NAMES(gendung_DRLG_WillThemeRoomFit, 0, 0, 0, 1)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(gendung_DRLG_WillThemeRoomFit, 0, 0, b, 8)
 #endif
 BOOL DRLG_WillThemeRoomFit(int floor, int x, int y, int minSize, int maxSize, int *width, int *height)
 {
@@ -1146,7 +1153,7 @@ void DRLG_CreateThemeRoom(int themeIndex)
 }
 
 #if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(gendung_DRLG_PlaceThemeRooms, 0, 0, 0, 2)
+PAD_NAMES(gendung_DRLG_PlaceThemeRooms, 0, 0, 0, 5)
 #endif
 void DRLG_PlaceThemeRooms(int minSize, int maxSize, int floor, int freq, int rndSize)
 {

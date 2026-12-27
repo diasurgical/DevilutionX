@@ -286,6 +286,8 @@ BOOL talkbtndown[3];
 
 #if VERSION == 100
 PAD_NAMES(control_DrawSpellCel, 0, 0, 1, 0)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(control_DrawSpellCel, 0, 0, 7, 8)
 #endif
 /**
  * Draw spell cell onto the back buffer.
@@ -1586,7 +1588,9 @@ void DoAutoMap()
 }
 
 #if VERSION == 100
-PAD_NAMES(control_CheckPanelInfo, 0, 0, 7, b)
+PAD_NAMES(control_CheckPanelInfo, 0, 0, 7, a)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(control_CheckPanelInfo, 0, 0, 5, c)
 #endif
 /**
  * Checks the mouse cursor position within the control panel and sets information
@@ -1594,7 +1598,7 @@ PAD_NAMES(control_CheckPanelInfo, 0, 0, 7, b)
  */
 void CheckPanelInfo()
 {
-	int i, c, v, s, xend, yend, unused;
+	int i, xend, yend, unused, c, s, v;
 
 	panelflag = FALSE;
 	ClearPanel();
@@ -1686,7 +1690,9 @@ void CheckPanelInfo()
 }
 
 #if VERSION == 100
-PAD_NAMES(control_CheckBtnUp, 0, 0, 0, 5)
+PAD_NAMES(control_CheckBtnUp, 0, 0, 0, 6)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(control_CheckBtnUp, 0, 0, 0, 1)
 #endif
 /**
  * Check if the mouse is within a control panel button that's flagged.
@@ -1769,6 +1775,8 @@ void CheckBtnUp()
 
 #if VERSION == 100
 PAD_NAMES(control_FreeControlPan, 0, 0, 3, 4)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(control_FreeControlPan, 0, 0, 1, 5)
 #endif
 void FreeControlPan()
 {
@@ -1986,6 +1994,9 @@ void PrintGameStr(int x, int y, const char *str, int color)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(control_MY_PlrStringXY, 0, 0, 0, a)
+#endif
 /**
  * @brief Render text string to back buffer
  * @param x Screen coordinate
@@ -2029,6 +2040,8 @@ static void MY_PlrStringXY(int x, int y, int endX, const char *pszStr, char col,
 
 #if VERSION == 100
 PAD_NAMES(control_DrawChr, 0, 0, 1, 1)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(control_DrawChr, 0, 0, 1, f)
 #endif
 void DrawChr()
 {
@@ -2814,6 +2827,8 @@ static char *control_print_talk_msg(char *msg, int x, int y, int *nOffset, int c
 
 #if VERSION == 100
 PAD_NAMES(control_DrawTalkPan, 0, 0, 7, 8)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(control_DrawTalkPan, 0, 0, 1, 9)
 #endif
 void DrawTalkPan()
 {

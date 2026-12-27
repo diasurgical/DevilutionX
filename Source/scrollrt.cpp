@@ -129,6 +129,8 @@ void ClearCursor() // CODE_FIX: this was supposed to be in cursor.cpp
 
 #if VERSION == 100
 PAD_NAMES(scrollrt_scrollrt_draw_cursor_back_buffer, 0, 0, 1, d)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(scrollrt_scrollrt_draw_cursor_back_buffer, 0, 0, 0, f)
 #endif
 /**
  * @brief Remove the cursor from the back buffer
@@ -160,7 +162,7 @@ static void scrollrt_draw_cursor_back_buffer()
 }
 
 #if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(scrollrt_scrollrt_draw_cursor_item, 0, 0, 1, 9)
+PAD_NAMES(scrollrt_scrollrt_draw_cursor_item, 0, 0, 1, 7)
 #endif
 /**
  * @brief Draw the cursor on the back buffer
@@ -256,6 +258,8 @@ static void scrollrt_draw_cursor_item()
 
 #if VERSION == 100
 PAD_NAMES(scrollrt_DrawMissile, 0, 0, 0, 1)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(scrollrt_DrawMissile, 0, 0, 4, 9)
 #endif
 /**
  * @brief Render a missile sprites for a given tile
@@ -627,17 +631,7 @@ static void DrawPlayer(int pnum, int x, int y, int px, int py, BYTE *pCelBuff, i
 #endif
 		} else {
 			l = nLVal;
-#if !defined(HELLFIRE) && VERSION < 105
-			if (nLVal >= 5)
-				nLVal -= 5;
-			else
-				nLVal = 0;
-#else
-			if (nLVal < 5)
-				nLVal = 0;
-			else
-				nLVal -= 5;
-#endif
+			nLVal = nLVal < 5 ? 0 : nLVal - 5;
 			Cl2DrawLight(px, py, pCelBuff, nCel, nWidth, CelSkip, CelCap);
 #if VERSION >= 107
 			if (plr[pnum].pManaShield)
@@ -655,6 +649,9 @@ static void DrawPlayer(int pnum, int x, int y, int px, int py, BYTE *pCelBuff, i
 	}
 }
 
+#if VERSION == 100
+PAD_NAMES(scrollrt_DrawClippedPlayer, 0, 0, 0, 4)
+#endif
 /**
  * @brief Render a monster sprite, check for overdraw on lower screen
  * @param pnum Player id
@@ -730,17 +727,7 @@ static void DrawClippedPlayer(int pnum, int x, int y, int px, int py, BYTE *pCel
 #endif
 		} else {
 			l = nLVal;
-#if !defined(HELLFIRE) && VERSION < 105
-			if (nLVal >= 5)
-				nLVal -= 5;
-			else
-				nLVal = 0;
-#else
-			if (nLVal < 5)
-				nLVal = 0;
-			else
-				nLVal -= 5;
-#endif
+			nLVal = nLVal < 5 ? 0 : nLVal - 5;
 			Cl2DrawLightSafe(px, py, pCelBuff, nCel, nWidth, CelSkip, CelCap);
 #if VERSION >= 107
 			if (plr[pnum].pManaShield)
@@ -773,14 +760,7 @@ void DrawDeadPlayer(int x, int y, int sx, int sy, int CelSkip, int CelCap, BOOL 
 	int i;
 	PlayerStruct *p;
 
-#if !defined(HELLFIRE) && VERSION < 105
 	DrawPlrProc = clipped ? DrawClippedPlayer : DrawPlayer;
-#else
-	if (clipped)
-		DrawPlrProc = DrawClippedPlayer;
-	else
-		DrawPlrProc = DrawPlayer;
-#endif
 
 	dFlags[x][y] &= ~BFLAG_DEAD_PLAYER;
 
@@ -808,6 +788,8 @@ void DrawDeadPlayer(int x, int y, int sx, int sy, int CelSkip, int CelCap, BOOL 
 
 #if VERSION == 100
 PAD_NAMES(scrollrt_DrawObject, 0, 0, 1, 3)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(scrollrt_DrawObject, 0, 0, 4, 3)
 #endif
 /**
  * @brief Render an object sprite
@@ -1288,6 +1270,8 @@ static void scrollrt_draw_clipped_dungeon(BYTE *pBuff, int sx, int sy, int dx, i
 
 #if VERSION == 100
 PAD_NAMES(scrollrt_scrollrt_draw_lower, 0, 0, 5, 5)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(scrollrt_scrollrt_draw_lower, 0, 0, 9, 3)
 #endif
 /**
  * @brief Render a row of tiles
@@ -2001,6 +1985,8 @@ static void scrollrt_draw_e_flag(BYTE *pBuff, int x, int y, int row, int CelCap,
 
 #if VERSION == 100
 PAD_NAMES(scrollrt_scrollrt_draw_dungeon, 0, 0, 0, b)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(scrollrt_scrollrt_draw_dungeon, 0, 0, 0, 3)
 #endif
 /**
  * @brief Render object sprites, skip offscreen parts for upper screen
@@ -2297,6 +2283,8 @@ static void scrollrt_draw_dungeon(BYTE *pBuff, int sx, int sy, int row, int CelC
 
 #if VERSION == 100
 PAD_NAMES(scrollrt_scrollrt_draw_upper, 0, 0, 2, 9)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(scrollrt_scrollrt_draw_upper, 0, 0, a, a)
 #endif
 /**
  * @brief Render a row of tile, checking for overdrawing on upper part of screen

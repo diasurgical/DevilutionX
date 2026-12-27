@@ -55,6 +55,8 @@ void (*sgfnMenuUpdateFcn)(TMenuItem *);
 
 #if VERSION == 100
 PAD_NAMES(gmenu_gmenu_print_text, 0, 0, 1, 5)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(gmenu_gmenu_print_text, 0, 0, 9, f)
 #endif
 static void gmenu_print_text(int x, int y, const char *pszStr)
 {
@@ -203,10 +205,11 @@ static void gmenu_draw_menu_item(TMenuItem *pItem, int y)
 
 	w = gmenu_get_lfont(pItem);
 	if (pItem->dwFlags & GMENU_SLIDER) {
-#if VERSION >= 108
-		int yy = y - 2;
-#endif
 		x = 16 + w / 2 + SCREEN_X;
+#if VERSION >= 108
+		int fillX = x + 2;
+		int fillY = y - 2;
+#endif
 		CelDraw(x + PANEL_LEFT, y - 10, sgpBarCels, 1, 287);
 		step = pItem->dwFlags & 0xFFF;
 		nSteps = (pItem->dwFlags & 0xFFF000) >> 12;
@@ -216,7 +219,7 @@ static void gmenu_draw_menu_item(TMenuItem *pItem, int y)
 #if VERSION < 108
 		gmenu_clear_buffer(x + 2 + PANEL_LEFT, y - 12, pos + 13, 28);
 #else
-		gmenu_clear_buffer(x + 2 + PANEL_LEFT, yy - 10, pos + 13, 28); // y - 12
+		gmenu_clear_buffer(fillX + PANEL_LEFT, fillY - 10, pos + 13, 28);
 #endif
 		x += pos;
 		CelDraw(x + 2 + PANEL_LEFT, y - 12, sgpSliderCels, 1, 27);

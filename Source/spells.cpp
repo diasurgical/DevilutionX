@@ -7,6 +7,8 @@
 
 #if VERSION == 100
 PAD_NAMES(spells_GetManaAmount, 0, 0, 0, e)
+#elif VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(spells_GetManaAmount, 0, 0, d, a)
 #endif
 int GetManaAmount(int id, int sn)
 {

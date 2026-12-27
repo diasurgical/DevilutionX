@@ -9,6 +9,8 @@ extern int sgnSyncPInv;
 #include "all.h"
 #if VERSION == 100
 PAD_NAMES(sync, 0, 0, 0, 2)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(sync, 0, 0, 1, b)
 #endif
 
 WORD sgwDelta[MAXMONSTERS];
@@ -29,8 +31,6 @@ int sgnSyncPInv = 0;
 
 #if VERSION == 100
 PAD_NAMES(sync_sync_one_monster, 0, 0, 1, 2)
-#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(sync_sync_one_monster, 0, 0, 0, 8)
 #endif
 static void sync_one_monster()
 {
@@ -85,6 +85,8 @@ static BOOL sync_monster_active(TSyncMonster *p)
 
 #if VERSION == 100
 PAD_NAMES(sync_sync_monster_active2, 0, 0, 3, f)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(sync_sync_monster_active2, 0, 0, 1, 2)
 #endif
 static BOOL sync_monster_active2(TSyncMonster *p)
 {
@@ -114,6 +116,9 @@ static BOOL sync_monster_active2(TSyncMonster *p)
 	return TRUE;
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(sync_SyncPlrInv, 0, 0, 2, f)
+#endif
 static void SyncPlrInv(TSyncHeader *pHdr)
 {
 	int ii;

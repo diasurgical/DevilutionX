@@ -8,7 +8,7 @@
 
 /** Should the movie continue playing. */
 BYTE movie_playing ZERO;
-#if !defined(HELLFIRE) && VERSION < 105
+#if VERSION == 100
 /** unused */
 int movie_unused;
 #endif

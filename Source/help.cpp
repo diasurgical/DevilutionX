@@ -8,14 +8,12 @@
 PAD_NAMES(help, 0, 0, 0, 5)
 #endif
 
-#if !defined(HELLFIRE) && VERSION < 105
-// 1.00's names (their place in the .bss order)
+// Named for their place in the .bss order
 #define help_select_line help_selectLine
 #define unused_help Unused_help
 #define displayinghelp Displayinghelp
 #define HelpTop helpTop
 #define unused_help2 unused_Help2
-#endif
 int help_select_line ZERO;
 int unused_help ZERO;
 BOOL helpflag ZERO;

@@ -54,6 +54,8 @@ BOOL bCrossFlag ZERO;
 
 #if VERSION == 100
 PAD_NAMES(themes_TFit_Shrine, 0, 0, 1, 3)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(themes_TFit_Shrine, 0, 0, 0, a)
 #endif
 BOOL TFit_Shrine(int i)
 {
@@ -154,7 +156,7 @@ BOOL TFit_Obj5(int t)
 }
 
 #if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(themes_TFit_SkelRoom, 0, 0, 1, 7)
+PAD_NAMES(themes_TFit_SkelRoom, 0, 0, a, 6)
 #endif
 BOOL TFit_SkelRoom(int t)
 {
@@ -247,7 +249,6 @@ BOOL CheckThemeReqs(int t)
 
 	rv = TRUE;
 	switch (t) {
-#if !defined(HELLFIRE) && VERSION < 105
 	case THEME_SHRINE:
 	case THEME_LIBRARY:
 		if (leveltype == DTYPE_CAVES || leveltype == DTYPE_HELL) {
@@ -259,15 +260,6 @@ BOOL CheckThemeReqs(int t)
 			rv = FALSE;
 		}
 		break;
-#else
-	case THEME_SHRINE:
-	case THEME_SKELROOM:
-	case THEME_LIBRARY:
-		if (leveltype == DTYPE_CAVES || leveltype == DTYPE_HELL) {
-			rv = FALSE;
-		}
-		break;
-#endif
 	case THEME_BLOODFOUNTAIN:
 		if (!bFountainFlag) {
 			rv = FALSE;
@@ -289,9 +281,7 @@ BOOL CheckThemeReqs(int t)
 		}
 		break;
 	case THEME_ARMORSTAND:
-#if !defined(HELLFIRE) && VERSION < 107
 	case THEME_WEAPONRACK:
-#endif
 		if (leveltype == DTYPE_CATHEDRAL) {
 			rv = FALSE;
 		}
@@ -301,13 +291,6 @@ BOOL CheckThemeReqs(int t)
 			rv = FALSE;
 		}
 		break;
-#if defined(HELLFIRE) || VERSION >= 107
-	case THEME_WEAPONRACK:
-		if (leveltype == DTYPE_CATHEDRAL) {
-			rv = FALSE;
-		}
-		break;
-#endif
 	}
 
 	return rv;
@@ -466,17 +449,9 @@ void InitThemes()
 		for (i = 0; i < 256 && numthemes < MAXTHEMES; i++) {
 			if (CheckThemeRoom(i)) {
 				theme[numthemes].ttval = i;
-#if !defined(HELLFIRE) && VERSION < 107
 				j = ThemeGood[random_(0, 4)];
 				while (!SpecialThemeFit(numthemes, j))
 					j = random_(0, 17);
-#else
-				for (j = ThemeGood[random_(0, 4)];; j = random_(0, 17)) {
-					if (SpecialThemeFit(numthemes, j)) {
-						break;
-					}
-				}
-#endif
 				theme[numthemes].ttype = j;
 				numthemes++;
 			}
@@ -499,17 +474,9 @@ void InitThemes()
 		for (i = 0; i < themeCount; i++) {
 			if (theme[i].ttype == THEME_NONE) {
 				theme[i].ttval = themeLoc[i].ttval;
-#if !defined(HELLFIRE) && VERSION < 107
 				j = ThemeGood[random_(0, 4)];
 				while (!SpecialThemeFit(i, j))
 					j = random_(0, 17);
-#else
-				for (j = ThemeGood[random_(0, 4)];; j = random_(0, 17)) {
-					if (SpecialThemeFit(i, j)) {
-						break;
-					}
-				}
-#endif
 				theme[i].ttype = j;
 			}
 		}
@@ -545,7 +512,7 @@ void HoldThemeRooms()
 }
 
 #if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(themes_PlaceThemeMonsts, 0, 0, 1, 1)
+PAD_NAMES(themes_PlaceThemeMonsts, 0, 0, 0, f)
 #endif
 /**
  * PlaceThemeMonsts places theme monsters with the specified frequency.
@@ -563,8 +530,8 @@ void PlaceThemeMonsts(int t, int f)
 #endif
 	int numscattypes, mtype, i;
 
-	assert((DWORD)t < MAXTHEMES);
 	numscattypes = 0;
+	assert((DWORD)t < MAXTHEMES);
 	for (i = 0; i < nummtypes; i++) {
 		if (Monsters[i].mPlaceFlags & PLACE_SCATTER) {
 			scattertypes[numscattypes] = i;
@@ -583,6 +550,9 @@ void PlaceThemeMonsts(int t, int f)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(themes_Theme_Barrel, 0, 0, 0, 2)
+#endif
 /**
  * Theme_Barrel initializes the barrel theme.
  *

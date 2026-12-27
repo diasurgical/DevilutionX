@@ -137,6 +137,9 @@ static void SHA1ProcessMessageBlock(SHA1Context *context)
 #pragma optimize("g", on)
 #endif
 
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(sha_SHA1Input, 0, 0, 0, 3)
+#endif
 static void SHA1Input(SHA1Context *context, const char *message_array, int len)
 {
 	if (context->count[0] + 8 * len < context->count[0])

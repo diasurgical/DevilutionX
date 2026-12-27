@@ -9,7 +9,11 @@
 PAD_NAMES(mpqapi, 0, 0, 0, 6)
 #endif
 
+#ifdef HELLFIRE
 char gszProgKey[] = APP_NAME;
+#else
+char gszProgKey[8] = APP_NAME;
+#endif
 static DWORD sgdwMpqoffset ZERO;
 BYTE mpqBuf[4096] ZERO;
 static _HASHENTRY *sgpHashTbl ZERO;
@@ -344,6 +348,9 @@ static int mpqapi_get_hash_index(int index, int hash_a, int hash_b, int locale)
 	return -1;
 }
 
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(mpqapi_WriteMPQHeader, 0, 0, 1, a)
+#endif
 static BOOL WriteMPQHeader()
 {
 	_FILEHEADER fhdr;
@@ -687,6 +694,9 @@ static void CloseMPQ(const char *pszArchive, BOOL bFree, DWORD dwChar)
 	}
 }
 
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(mpqapi_OpenMPQ, 0, 0, 1, 6)
+#endif
 BOOL OpenMPQ(const char *pszArchive, BOOL hidden, DWORD dwChar)
 {
 	DWORD key, dwTemp;

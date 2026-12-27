@@ -103,6 +103,8 @@ BYTE *pQLogCel;
 
 #if VERSION == 100
 PAD_NAMES(quests_InitQuests, 0, 0, 0, 8)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(quests_InitQuests, 0, 2, 2, c)
 #endif
 void InitQuests()
 {
@@ -574,20 +576,7 @@ void DrawWarLord(int x, int y)
 	setpc_y = y;
 	for (j = y; j < y + rh; j++) {
 		for (i = x; i < x + rw; i++) {
-#if !defined(HELLFIRE) && VERSION < 105
-			if (*sp != 0) {
-				dungeon[i][j] = *sp;
-			} else {
-				dungeon[i][j] = 6;
-			}
-#else
-			if (*sp != 0) {
-				v = *sp;
-			} else {
-				v = 6;
-			}
-			dungeon[i][j] = v;
-#endif
+			dungeon[i][j] = *sp != 0 ? *sp : 6;
 			sp += 2;
 		}
 	}
@@ -595,7 +584,9 @@ void DrawWarLord(int x, int y)
 }
 
 #if VERSION == 100
-PAD_NAMES(quests_DrawSChamber, 0, 0, 0, f)
+PAD_NAMES(quests_DrawSChamber, 0, 0, 3, 3)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(quests_DrawSChamber, 0, 0, 0, 2)
 #endif
 void DrawSChamber(int q, int x, int y)
 {
@@ -603,9 +594,6 @@ void DrawSChamber(int q, int x, int y)
 	int rw, rh;
 	int xx, yy;
 	BYTE *sp, *setp;
-#if defined(HELLFIRE) || VERSION >= 105
-	int v;
-#endif
 
 	setp = LoadFileInMem("Levels\\L2Data\\Bonestr1.DUN", NULL);
 	rw = *setp;
@@ -620,20 +608,7 @@ void DrawSChamber(int q, int x, int y)
 	assert((DWORD)(rh + y - 1) < MDMAXY);
 	for (j = y; j < y + rh; j++) {
 		for (i = x; i < x + rw; i++) {
-#if !defined(HELLFIRE) && VERSION < 105
-			if (*sp != 0) {
-				dungeon[i][j] = *sp;
-			} else {
-				dungeon[i][j] = 3;
-			}
-#else
-			if (*sp != 0) {
-				v = *sp;
-			} else {
-				v = 3;
-			}
-			dungeon[i][j] = v;
-#endif
+			dungeon[i][j] = *sp != 0 ? *sp : 3;
 			sp += 2;
 		}
 	}
@@ -646,7 +621,9 @@ void DrawSChamber(int q, int x, int y)
 }
 
 #if VERSION == 100
-PAD_NAMES(quests_DrawLTBanner, 0, 0, 7, c)
+PAD_NAMES(quests_DrawLTBanner, 0, 0, 5, c)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(quests_DrawLTBanner, 0, 0, 0, 4)
 #endif
 void DrawLTBanner(int x, int y)
 {
@@ -997,7 +974,7 @@ void PrintQLString(int x, int y, BOOL cjustflag, const char *str, int col)
 #if VERSION == 100
 PAD_NAMES(quests_DrawQuestLog, 0, 0, 0, a)
 #elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(quests_DrawQuestLog, 0, 0, 0, 6)
+PAD_NAMES(quests_DrawQuestLog, 0, 0, 0, 9)
 #endif
 void DrawQuestLog()
 {

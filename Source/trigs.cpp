@@ -59,6 +59,8 @@ int L6DownList[] = { 57, 58, 59, 60, 61, 62, 63, 64, -1 };
 
 #if VERSION == 100
 PAD_NAMES(trigs_InitNoTriggers, 0, 0, 1, 0)
+#elif VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(trigs_InitNoTriggers, 0, 0, 8, 9)
 #endif
 void InitNoTriggers()
 {
@@ -622,7 +624,9 @@ BOOL ForceL2Trig()
 	return FALSE;
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(trigs_ForceL3Trig, 0, 0, 0, 7)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
 PAD_NAMES(trigs_ForceL3Trig, 0, 0, 0, 6)
 #endif
 BOOL ForceL3Trig()

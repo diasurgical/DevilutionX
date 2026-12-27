@@ -80,6 +80,9 @@ extern int dminy;
 extern int dmaxx;
 extern int dmaxy;
 extern int gnDifficulty;
+#ifdef PAD_LEVELTYPE
+PAD_NAMES(gendung_leveltype, 0, 0, 1, f)
+#endif
 extern BYTE leveltype;
 #if VERSION == 100
 #ifdef PAD_SPELLS

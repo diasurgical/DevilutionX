@@ -61,6 +61,8 @@ int AmLine4 ZERO;
 
 #if VERSION == 100
 PAD_NAMES(automap_InitAutomapOnce, 0, 0, 2, 1)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(automap_InitAutomapOnce, 0, 0, 1, 0)
 #endif
 /**
  * @brief Initializes the automap.
@@ -503,6 +505,9 @@ static void SearchAutomapItem()
 }
 #endif
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(automap_DrawAutomapPlr, 0, 0, 0, 3)
+#endif
 /**
  * @brief Renders an arrow on the automap, centered on and facing the direction of the player.
  */
@@ -578,6 +583,9 @@ static void DrawAutomapPlr()
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(automap_GetAutomapType, 0, 0, a, a)
+#endif
 /**
  * @brief Returns the automap shape at the given coordinate.
  */

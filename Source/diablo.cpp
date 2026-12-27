@@ -121,7 +121,11 @@ static void protect_plr(BOOL bProtect);
 
 #ifndef HELLFIRE
 int glEndSeed[NUMLEVELS];
+#if VERSION < 105
+int glMid1Seed[NUMLEVELS];
+#else
 int glMid1Seed[NUMLEVELS + 1];
+#endif
 int glMid2Seed[NUMLEVELS];
 int glMid3Seed[NUMLEVELS];
 #else
@@ -137,6 +141,8 @@ int MouseY;
 
 #if VERSION == 100
 PAD_NAMES(diablo_diablo_parse_flags, 0, 0, 0, 2)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(diablo_diablo_parse_flags, 0, 0, 0, 8)
 #endif
 static void diablo_parse_flags(char *args)
 {
@@ -1881,7 +1887,6 @@ LRESULT CALLBACK GM_Game(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		MouseY = HIWORD(lParam); // BUGFIX (short)HIWORD coords are signed
 		j_gmenu_on_mouse_move();
 		return 0;
-#if !defined(HELLFIRE) && VERSION < 107
 	case WM_LBUTTONDOWN:
 		MouseX = LOWORD(lParam);
 		MouseY = HIWORD(lParam);
@@ -1918,44 +1923,6 @@ LRESULT CALLBACK GM_Game(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		sgbMouseDown = CLICK_NONE;
 		ReleaseCapture();
 		return 0;
-#else
-	case WM_LBUTTONDOWN:
-		MouseX = LOWORD(lParam); // BUGFIX (short)LOWORD coords are signed
-		MouseY = HIWORD(lParam); // BUGFIX (short)HIWORD coords are signed
-		if (sgbMouseDown == CLICK_NONE) {
-			sgbMouseDown = CLICK_LEFT;
-			SetCapture(hWnd);
-			track_repeat_walk(LeftMouseDown(wParam));
-		}
-		return 0;
-	case WM_LBUTTONUP:
-		MouseX = LOWORD(lParam); // BUGFIX (short)LOWORD coords are signed
-		MouseY = HIWORD(lParam); // BUGFIX (short)HIWORD coords are signed
-		if (sgbMouseDown == CLICK_LEFT) {
-			sgbMouseDown = CLICK_NONE;
-			LeftMouseUp();
-			track_repeat_walk(FALSE);
-			ReleaseCapture();
-		}
-		return 0;
-	case WM_RBUTTONDOWN:
-		MouseX = LOWORD(lParam); // BUGFIX (short)LOWORD coords are signed
-		MouseY = HIWORD(lParam); // BUGFIX (short)HIWORD coords are signed
-		if (sgbMouseDown == CLICK_NONE) {
-			sgbMouseDown = CLICK_RIGHT;
-			SetCapture(hWnd);
-			RightMouseDown();
-		}
-		return 0;
-	case WM_RBUTTONUP:
-		MouseX = LOWORD(lParam); // BUGFIX (short)LOWORD coords are signed
-		MouseY = HIWORD(lParam); // BUGFIX (short)HIWORD coords are signed
-		if (sgbMouseDown == CLICK_RIGHT) {
-			sgbMouseDown = CLICK_NONE;
-			ReleaseCapture();
-		}
-		return 0;
-#endif
 	case WM_CAPTURECHANGED:
 		if (hWnd != (HWND)lParam) {
 			sgbMouseDown = CLICK_NONE;
@@ -2379,6 +2346,9 @@ void LoadGameLevel(BOOL firstflag, int lvldir)
 #endif
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(diablo_game_logic, 0, 0, 1, 8)
+#endif
 static void game_logic()
 {
 	if (PauseMode == 2) {
@@ -2585,6 +2555,9 @@ static void crypt_plr(void (*crypt)(DWORD *, DWORD, DWORD))
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(diablo_protect_plr, 0, 0, 0, b)
+#endif
 /**
  * @brief Encrypts the player data outside of game ticks, and checks that it was not changed in the meantime.
  * @param bProtect TRUE to encrypt, FALSE to decrypt

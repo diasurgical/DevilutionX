@@ -103,12 +103,8 @@ void PackPlayer(PkPlayerStruct *pPack, int pnum, BOOL manashield)
 	pki = &pPack->InvBody[0];
 	pi = &pPlayer->InvBody[0];
 
-#if !defined(HELLFIRE) && VERSION < 105
 	i = NUM_INVLOC;
 	while (i--) {
-#else
-	for (i = 0; i < NUM_INVLOC; i++) {
-#endif
 		PackItem(pki, pi);
 		pki++;
 		pi++;
@@ -281,12 +277,8 @@ void UnPackPlayer(PkPlayerStruct *pPack, int pnum, BOOL killok)
 	pki = &pPack->InvBody[0];
 	pi = &pPlayer->InvBody[0];
 
-#if !defined(HELLFIRE) && VERSION < 105
 	i = NUM_INVLOC;
 	while (i--) {
-#else
-	for (i = 0; i < NUM_INVLOC; i++) {
-#endif
 		UnPackItem(pki, pi);
 		pki++;
 		pi++;

@@ -19,12 +19,17 @@ extern "C" {
 #include "capture.h"
 #include "codec.h"
 #include "control.h"
+#ifndef PAD_CURSOR_LATE
 #include "cursor.h"
+#endif
 #include "dead.h"
 #include "debug.h"
 #include "diablo.h"
 #include "doom.h"
 #include "drlg_l1.h"
+#ifdef PAD_CURSOR_LATE
+#include "cursor.h"
+#endif
 #include "drlg_l2.h"
 #include "drlg_l3.h"
 #include "drlg_l4.h"

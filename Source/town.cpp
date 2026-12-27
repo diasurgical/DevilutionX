@@ -503,6 +503,9 @@ void town_draw_clipped_town(BYTE *pBuff, int sx, int sy, int dx, int dy, int efl
 	}
 }
 
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(town_town_draw_lower, 0, 0, 0, 1)
+#endif
 /**
  * @brief Render a row of tile
  * @param x dPiece coordinate
@@ -1835,6 +1838,9 @@ void T_Pass3()
 	MemFreeDbg(P3Tiles);
 }
 
+#if VERSION == 104 && !defined(HELLFIRE)
+PAD_NAMES(town_CreateTown, 0, 0, 0, f)
+#endif
 /**
  * @brief Initialize town level
  * @param entry Methode of entry

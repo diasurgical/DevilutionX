@@ -263,6 +263,8 @@ static int numobjfiles = 0;
 
 #if VERSION == 100
 PAD_NAMES(objects_InitObjectGFX, 0, 0, 0, d)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_InitObjectGFX, 0, 0, 4, 1)
 #endif
 void InitObjectGFX()
 {
@@ -405,9 +407,6 @@ PAD_NAMES(objects_InitRndLocBigObj, 0, 0, 0, e)
 #ifdef HELLFIRE
 static
 #endif
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(objects_InitRndLocBigObj, 0, 0, 0, b)
-#endif
 void InitRndLocBigObj(int min, int max, int objtype)
 {
 	int i, xp, yp, numobjs;
@@ -438,6 +437,9 @@ void InitRndLocBigObj(int min, int max, int objtype)
 
 #ifdef HELLFIRE
 static
+#endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_InitRndLocObj5x5, 0, 0, 3, 5)
 #endif
 void InitRndLocObj5x5(int min, int max, int objtype)
 {
@@ -806,6 +808,9 @@ PAD_NAMES(objects_TorchLocOK, 0, 0, 0, f)
 #endif
 #ifdef HELLFIRE
 static
+#endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_TorchLocOK, 0, 0, 5, 0)
 #endif
 DIABOOL TorchLocOK(int xp, int yp)
 {
@@ -1207,7 +1212,11 @@ static
 #endif
 void AddLazStand()
 {
+#if VERSION == 100
 	int xp, yp, yy, xx, cnt;
+#else
+	int xp, yp, xx, yy, cnt;
+#endif
 	DIABOOL found;
 
 	cnt = 0;
@@ -1242,6 +1251,9 @@ void AddLazStand()
 	AddObject(OBJ_STORYCANDLE, xp - 1, yp + 1);
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_InitObjects, 0, 0, 4, f)
+#endif
 void InitObjects()
 {
 	int sp_id;
@@ -1533,9 +1545,6 @@ void SetupObject(int i, int x, int y, int ot)
 	object[i]._oDoorFlag = FALSE;
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(objects_SetObjMapRange, 0, 0, 0, 5)
-#endif
 void SetObjMapRange(int i, int x1, int y1, int x2, int y2, int v)
 {
 	assert((DWORD)i < MAXOBJECTS);
@@ -1793,6 +1802,9 @@ void AddShrine(int i)
 #ifdef HELLFIRE
 static
 #endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_AddBookcase, 0, 0, 0, 6)
+#endif
 void AddBookcase(int i)
 {
 	assert((DWORD)i < MAXOBJECTS);
@@ -2016,6 +2028,9 @@ void GetRndObjLoc(int randarea, int &xx, int &yy)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_AddMushPatch, 0, 0, 4, 1)
+#endif
 void AddMushPatch()
 {
 	int i;
@@ -2373,6 +2388,9 @@ void Obj_StopAnim(int i)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_Obj_Door, 0, 0, 2, 9)
+#endif
 void Obj_Door(int i)
 {
 	int dx, dy;
@@ -2467,6 +2485,9 @@ void Obj_FlameTrap(int i)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_Obj_Trap, 0, 0, 0, 3)
+#endif
 void Obj_Trap(int i)
 {
 	int oti, dir, x, y, ox, oy, sx, sy, dx, dy;
@@ -2526,6 +2547,9 @@ void Obj_Trap(int i)
 
 #ifdef HELLFIRE
 static
+#endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_Obj_BCrossDamage, 0, 0, 1, a)
 #endif
 void Obj_BCrossDamage(int i)
 {
@@ -3045,6 +3069,9 @@ void OperateL1RDoor(int pnum, int oi, DIABOOL sendflag)
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperateL1LDoor, 0, 0, 0, 5)
+#endif
 void OperateL1LDoor(int pnum, int oi, DIABOOL sendflag)
 {
 	int xp, yp;
@@ -3254,6 +3281,9 @@ void OperateL2LDoor(int pnum, int oi, BOOL sendflag)
 
 #ifdef HELLFIRE
 static
+#endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperateL3RDoor, 0, 0, 0, 6)
 #endif
 void OperateL3RDoor(int pnum, int oi, DIABOOL sendflag)
 {
@@ -3465,6 +3495,9 @@ void OperateL1Door(int pnum, int i, DIABOOL sendflag)
 #ifdef HELLFIRE
 static
 #endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperateLever, 0, 0, 0, 5)
+#endif
 void OperateLever(int pnum, int i)
 {
 	int j, oi;
@@ -3507,6 +3540,9 @@ PAD_NAMES(objects_OperateBook, 0, 0, 2, 8)
 #endif
 #ifdef HELLFIRE
 static
+#endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperateBook, 0, 0, 1, 6)
 #endif
 void OperateBook(int pnum, int i)
 {
@@ -3678,7 +3714,7 @@ void OperateSChambBk(int pnum, int i)
 static
 #endif
 #if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(objects_OperateChest, 0, 0, 0, d)
+PAD_NAMES(objects_OperateChest, 0, 0, 4, f)
 #endif
 void OperateChest(int pnum, int i, DIABOOL sendmsg)
 {
@@ -3958,6 +3994,9 @@ void OperateSarc(int pnum, int i, DIABOOL sendmsg)
 #ifdef HELLFIRE
 static
 #endif
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperateL2Door, 0, 0, b, f)
+#endif
 void OperateL2Door(int pnum, int i, DIABOOL sendflag)
 {
 	int dpx, dpy;
@@ -3992,9 +4031,6 @@ void OperateL3Door(int pnum, int i, DIABOOL sendflag)
 
 #ifdef HELLFIRE
 static
-#endif
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(objects_OperatePedistal, 0, 0, 0, 2)
 #endif
 void OperatePedistal(int pnum, int i)
 {
@@ -4078,7 +4114,9 @@ int ItemMiscIdIdx(int imiscid)
 }
 
 #if VERSION == 100
-PAD_NAMES(objects_OperateShrine, 0, 0, 9, 3)
+PAD_NAMES(objects_OperateShrine, 0, 1, a, 5)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperateShrine, 0, 0, 0, 2)
 #endif
 #ifdef HELLFIRE
 static
@@ -4087,32 +4125,25 @@ void OperateShrine(int pnum, int i, int sType)
 {
 #if VERSION == 100
 	// VC4.2 breaks register ties by the declaration order and position of these.
-	unsigned __int64 spells;
-	int v1;
-	PAD_NAMES(objects_OperateShrine_1, 0, 0, 0, 3)
 	int v4;
-	PAD_NAMES(objects_OperateShrine_2, 0, 0, 0, 4)
-	int j;
-	int yy;
-	unsigned __int64 spell;
-	PAD_NAMES(objects_OperateShrine_3, 0, 0, 0, 2)
-	int v2;
-	int xx;
+	PAD_NAMES(objects_OperateShrine_1, 0, 0, 0, 7)
 	int v3;
-	DWORD lv;
-	DWORD t;
+	int yy;
+	int v1, v2;
+	int xx;
+	unsigned __int64 lv;
+	PAD_NAMES(objects_OperateShrine_2, 0, 0, 0, 8)
 	int r;
-	PAD_NAMES(objects_OperateShrine_4, 0, 0, 0, 5)
-	int cnt;
-#else
-	int r;
-	int xx, yy;
-	int cnt;
-	int v1, v2, v3, v4;
-	DWORD lv;
-	DWORD t;
-	unsigned __int64 spell, spells;
+	int sc;
+	PAD_NAMES(objects_OperateShrine_3, 0, 0, 0, 1)
 	int j;
+	unsigned __int64 t;
+#else
+	int r, j;
+	int xx, yy;
+	int sc;
+	int v1, v2, v3, v4;
+	unsigned __int64 lv, t;
 #endif
 
 	if (dropGoldFlag) {
@@ -4164,16 +4195,16 @@ void OperateShrine(int pnum, int i, int sType)
 		InitDiabloMsg(EMSG_SHRINE_MYSTERIOUS);
 		break;
 	case SHRINE_HIDDEN:
-		cnt = 0;
+		v1 = 0;
 		if (deltaload)
 			return;
 		if (pnum != myplr)
 			return;
 		for (j = 0; j < NUM_INVLOC; j++) {
 			if (plr[pnum].InvBody[j]._itype != ITYPE_NONE)
-				cnt++;
+				v1++;
 		}
-		if (cnt > 0) {
+		if (v1 > 0) {
 			for (j = 0; j < NUM_INVLOC; j++) {
 				if (plr[pnum].InvBody[j]._itype != ITYPE_NONE
 				    && plr[pnum].InvBody[j]._iMaxDur != DUR_INDESTRUCTIBLE
@@ -4184,27 +4215,18 @@ void OperateShrine(int pnum, int i, int sType)
 						plr[pnum].InvBody[j]._iDurability = plr[pnum].InvBody[j]._iMaxDur;
 				}
 			}
-#if VERSION < 104
-			// VC4.2 deletes these loops, but they still count as temporaries, which decides the registers further down.
-			for (j = 0; j < NUM_INVLOC; j++) {
-			}
-			for (j = 0; j < NUM_INVLOC; j++) {
-			}
-			for (j = 0; j < NUM_INVLOC; j++) {
-			}
-#endif
 			while (TRUE) {
 #if VERSION >= 104
-				cnt = 0;
+				v1 = 0;
 				for (j = 0; j < NUM_INVLOC; j++) {
 					if (plr[pnum].InvBody[j]._itype != ITYPE_NONE)
 #if VERSION >= 107
 						if (plr[pnum].InvBody[j]._iMaxDur != DUR_INDESTRUCTIBLE
 						    && plr[pnum].InvBody[j]._iMaxDur != 0)
 #endif
-							cnt++;
+							v1++;
 				}
-				if (cnt == 0)
+				if (v1 == 0)
 					break;
 #endif
 				r = random_(0, NUM_INVLOC);
@@ -4249,23 +4271,23 @@ void OperateShrine(int pnum, int i, int sType)
 					plr[pnum].InvBody[INVLOC_HAND_RIGHT]._iMaxDam = plr[pnum].InvBody[INVLOC_HAND_RIGHT]._iMinDam;
 			}
 		}
-		for (j = 0; j < plr[pnum]._pNumInv; j++) {
-			switch (plr[pnum].InvList[j]._itype) {
+		for (r = 0; r < plr[pnum]._pNumInv; r++) {
+			switch (plr[pnum].InvList[r]._itype) {
 			case ITYPE_SHIELD:
 			case ITYPE_HELM:
 			case ITYPE_LARMOR:
 			case ITYPE_MARMOR:
 			case ITYPE_HARMOR:
-				plr[pnum].InvList[j]._iAC += 2;
+				plr[pnum].InvList[r]._iAC += 2;
 				break;
 			case ITYPE_SWORD:
 			case ITYPE_AXE:
 			case ITYPE_BOW:
 			case ITYPE_MACE:
 			case ITYPE_STAFF:
-				plr[pnum].InvList[j]._iMaxDam--;
-				if (plr[pnum].InvList[j]._iMaxDam < plr[pnum].InvList[j]._iMinDam)
-					plr[pnum].InvList[j]._iMaxDam = plr[pnum].InvList[j]._iMinDam;
+				plr[pnum].InvList[r]._iMaxDam--;
+				if (plr[pnum].InvList[r]._iMaxDam < plr[pnum].InvList[r]._iMinDam)
+					plr[pnum].InvList[r]._iMaxDam = plr[pnum].InvList[r]._iMinDam;
 				break;
 			}
 		}
@@ -4281,14 +4303,14 @@ void OperateShrine(int pnum, int i, int sType)
 			plr[pnum].InvBody[INVLOC_HAND_LEFT]._iMaxDam++;
 		if (plr[pnum].InvBody[INVLOC_HAND_RIGHT]._itype != ITYPE_NONE && plr[pnum].InvBody[INVLOC_HAND_RIGHT]._itype != ITYPE_SHIELD)
 			plr[pnum].InvBody[INVLOC_HAND_RIGHT]._iMaxDam++;
-		for (j = 0; j < plr[pnum]._pNumInv; j++) {
-			switch (plr[pnum].InvList[j]._itype) {
+		for (r = 0; r < plr[pnum]._pNumInv; r++) {
+			switch (plr[pnum].InvList[r]._itype) {
 			case ITYPE_SWORD:
 			case ITYPE_AXE:
 			case ITYPE_BOW:
 			case ITYPE_MACE:
 			case ITYPE_STAFF:
-				plr[pnum].InvList[j]._iMaxDam++;
+				plr[pnum].InvList[r]._iMaxDam++;
 				break;
 			}
 		}
@@ -4320,17 +4342,17 @@ void OperateShrine(int pnum, int i, int sType)
 		if (pnum != myplr)
 			break;
 
-		for (j = 0; j < NUM_INVLOC; j++) {
-			if (plr[pnum].InvBody[j]._itype == ITYPE_STAFF)
-				plr[pnum].InvBody[j]._iCharges = plr[pnum].InvBody[j]._iMaxCharges;
+		for (r = 0; r < NUM_INVLOC; r++) {
+			if (plr[pnum].InvBody[r]._itype == ITYPE_STAFF)
+				plr[pnum].InvBody[r]._iCharges = plr[pnum].InvBody[r]._iMaxCharges;
 		}
-		for (yy = 0; yy < plr[pnum]._pNumInv; yy++) {
-			if (plr[pnum].InvList[yy]._itype == ITYPE_STAFF)
-				plr[pnum].InvList[yy]._iCharges = plr[pnum].InvList[yy]._iMaxCharges;
+		for (r = 0; r < plr[pnum]._pNumInv; r++) {
+			if (plr[pnum].InvList[r]._itype == ITYPE_STAFF)
+				plr[pnum].InvList[r]._iCharges = plr[pnum].InvList[r]._iMaxCharges;
 		}
-		for (j = 0; j < MAXBELTITEMS; j++) {
-			if (plr[pnum].SpdList[j]._itype == ITYPE_STAFF)
-				plr[pnum].SpdList[j]._iCharges = plr[pnum].SpdList[j]._iMaxCharges; // belt items don't have charges?
+		for (r = 0; r < MAXBELTITEMS; r++) {
+			if (plr[pnum].SpdList[r]._itype == ITYPE_STAFF)
+				plr[pnum].SpdList[r]._iCharges = plr[pnum].SpdList[r]._iMaxCharges; // belt items don't have charges?
 		}
 		InitDiabloMsg(EMSG_SHRINE_STONE);
 		break;
@@ -4340,12 +4362,12 @@ void OperateShrine(int pnum, int i, int sType)
 		if (pnum != myplr)
 			break;
 
-		for (j = 0; j < NUM_INVLOC; j++)
-			plr[pnum].InvBody[j]._iDurability = plr[pnum].InvBody[j]._iMaxDur;
-		for (j = 0; j < plr[pnum]._pNumInv; j++)
-			plr[pnum].InvList[j]._iDurability = plr[pnum].InvList[j]._iMaxDur;
-		for (j = 0; j < MAXBELTITEMS; j++)
-			plr[pnum].SpdList[j]._iDurability = plr[pnum].SpdList[j]._iMaxDur; // belt items don't have durability?
+		for (r = 0; r < NUM_INVLOC; r++)
+			plr[pnum].InvBody[r]._iDurability = plr[pnum].InvBody[r]._iMaxDur;
+		for (r = 0; r < plr[pnum]._pNumInv; r++)
+			plr[pnum].InvList[r]._iDurability = plr[pnum].InvList[r]._iMaxDur;
+		for (r = 0; r < MAXBELTITEMS; r++)
+			plr[pnum].SpdList[r]._iDurability = plr[pnum].SpdList[r]._iMaxDur; // belt items don't have durability?
 		InitDiabloMsg(EMSG_SHRINE_RELIGIOUS);
 		break;
 	case SHRINE_ENCHANTED:
@@ -4353,40 +4375,37 @@ void OperateShrine(int pnum, int i, int sType)
 			return;
 		if (pnum != myplr)
 			return;
-		cnt = 0;
-		spell = 1;
-		spells = plr[pnum]._pMemSpells;
-		for (j = 0; j < MAX_SPELLS; j++) {
-#if VERSION < 109
-			if (spell & plr[pnum]._pMemSpells)
-#else
-			if (spell & spells)
-#endif
-				cnt++;
-			spell <<= 1;
+		sc = 0;
+		lv = 1;
+		for (r = 0; r < MAX_SPELLS; r++) {
+			if (lv & plr[pnum]._pMemSpells)
+				sc++;
+			lv <<= 1;
 		}
-		if (cnt > 1) {
-			spell = 1;
-			for (j = SPL_FIREBOLT; j <= MAX_SPELLS; j++) { // BUGFIX: < MAX_SPELLS, there is no spell with MAX_SPELLS index
-				if (plr[pnum]._pMemSpells & spell) {
-					if (plr[pnum]._pSplLvl[j] < MAX_SPELL_LEVEL)
-						plr[pnum]._pSplLvl[j]++;
+		if (sc > 1) {
+			lv = 1;
+			for (r = SPL_FIREBOLT; r <= MAX_SPELLS; r++) { // BUGFIX: < MAX_SPELLS, there is no spell with MAX_SPELLS index
+				if (plr[pnum]._pMemSpells & lv) {
+					if (plr[pnum]._pSplLvl[r] < MAX_SPELL_LEVEL)
+						plr[pnum]._pSplLvl[r]++;
 				}
-				spell <<= 1;
+				lv <<= 1;
 			}
 			do {
-				v1 = random_(0, MAX_SPELLS);
-			} while (!(plr[pnum]._pMemSpells & SPELLBIT(v1 + 1)));
-			if (plr[pnum]._pSplLvl[v1 + 1] >= 2)
-				plr[pnum]._pSplLvl[v1 + 1] -= 2;
+				r = random_(0, MAX_SPELLS);
+				lv = 1;
+				lv <<= r;
+			} while (!(plr[pnum]._pMemSpells & lv));
+			if (plr[pnum]._pSplLvl[r + 1] >= 2)
+				plr[pnum]._pSplLvl[r + 1] -= 2;
 			else
-				plr[pnum]._pSplLvl[v1 + 1] = 0;
+				plr[pnum]._pSplLvl[r + 1] = 0;
 		}
 		InitDiabloMsg(EMSG_SHRINE_ENCHANTED);
 		break;
 	case SHRINE_THAUMATURGIC:
-		for (v4 = 0; v4 < numobjects; v4++) {
-			v1 = objectactive[v4];
+		for (r = 0; r < numobjects; r++) {
+			v1 = objectactive[r];
 			assert((DWORD)v1 < MAXOBJECTS);
 			if ((object[v1]._otype == OBJ_CHEST1
 			        || object[v1]._otype == OBJ_CHEST2
@@ -4407,25 +4426,26 @@ void OperateShrine(int pnum, int i, int sType)
 			return;
 		if (pnum != myplr)
 			return;
-		plr[pnum]._pMemSpells |= SPELLBIT(SPL_FIREBOLT);
+		t = 1;
+		plr[pnum]._pMemSpells |= t;
 		if (plr[pnum]._pSplLvl[SPL_FIREBOLT] < MAX_SPELL_LEVEL)
 			plr[pnum]._pSplLvl[SPL_FIREBOLT]++;
 		if (plr[pnum]._pSplLvl[SPL_FIREBOLT] < MAX_SPELL_LEVEL)
 			plr[pnum]._pSplLvl[SPL_FIREBOLT]++;
-		t = plr[pnum]._pMaxManaBase / 10;
-		r = plr[pnum]._pMana - plr[pnum]._pManaBase;
-		v1 = plr[pnum]._pMaxMana - plr[pnum]._pMaxManaBase;
+		v1 = plr[pnum]._pMaxManaBase / 10;
+		v2 = plr[pnum]._pMana - plr[pnum]._pManaBase;
+		v3 = plr[pnum]._pMaxMana - plr[pnum]._pMaxManaBase;
 
-		plr[pnum]._pManaBase -= t;
-		plr[pnum]._pMana -= t;
-		plr[pnum]._pMaxMana -= t;
-		plr[pnum]._pMaxManaBase -= t;
+		plr[pnum]._pManaBase -= v1;
+		plr[pnum]._pMana -= v1;
+		plr[pnum]._pMaxMana -= v1;
+		plr[pnum]._pMaxManaBase -= v1;
 		if (plr[pnum]._pMana >> 6 <= 0) {
-			plr[pnum]._pMana = r;
+			plr[pnum]._pMana = v2;
 			plr[pnum]._pManaBase = 0;
 		}
 		if (plr[pnum]._pMaxMana >> 6 <= 0) {
-			plr[pnum]._pMaxMana = v1;
+			plr[pnum]._pMaxMana = v3;
 			plr[pnum]._pMaxManaBase = 0;
 		}
 		InitDiabloMsg(EMSG_SHRINE_FASCINATING);
@@ -4455,43 +4475,43 @@ void OperateShrine(int pnum, int i, int sType)
 			return;
 		if (pnum != myplr)
 			break;
-		for (j = 0; j < plr[pnum]._pNumInv; j++) {
-			if (plr[pnum].InvList[j]._itype == ITYPE_MISC) {
-				if (plr[pnum].InvList[j]._iMiscId == IMISC_HEAL
-				    || plr[pnum].InvList[j]._iMiscId == IMISC_MANA) {
-					r = ItemMiscIdIdx(IMISC_REJUV);
-					SetPlrHandItem(&plr[pnum].HoldItem, r);
+		for (r = 0; r < plr[pnum]._pNumInv; r++) {
+			if (plr[pnum].InvList[r]._itype == ITYPE_MISC) {
+				if (plr[pnum].InvList[r]._iMiscId == IMISC_HEAL
+				    || plr[pnum].InvList[r]._iMiscId == IMISC_MANA) {
+					yy = ItemMiscIdIdx(IMISC_REJUV);
+					SetPlrHandItem(&plr[pnum].HoldItem, yy);
 					GetPlrHandSeed(&plr[pnum].HoldItem);
 					plr[pnum].HoldItem._iStatFlag = TRUE;
-					plr[pnum].InvList[j] = plr[pnum].HoldItem;
+					plr[pnum].InvList[r] = plr[pnum].HoldItem;
 				}
-				if (plr[pnum].InvList[j]._iMiscId == IMISC_FULLHEAL
-				    || plr[pnum].InvList[j]._iMiscId == IMISC_FULLMANA) {
-					r = ItemMiscIdIdx(IMISC_FULLREJUV);
-					SetPlrHandItem(&plr[pnum].HoldItem, r);
+				if (plr[pnum].InvList[r]._iMiscId == IMISC_FULLHEAL
+				    || plr[pnum].InvList[r]._iMiscId == IMISC_FULLMANA) {
+					yy = ItemMiscIdIdx(IMISC_FULLREJUV);
+					SetPlrHandItem(&plr[pnum].HoldItem, yy);
 					GetPlrHandSeed(&plr[pnum].HoldItem);
 					plr[pnum].HoldItem._iStatFlag = TRUE;
-					plr[pnum].InvList[j] = plr[pnum].HoldItem;
+					plr[pnum].InvList[r] = plr[pnum].HoldItem;
 				}
 			}
 		}
-		for (j = 0; j < MAXBELTITEMS; j++) {
-			if (plr[pnum].SpdList[j]._itype == ITYPE_MISC) {
-				if (plr[pnum].SpdList[j]._iMiscId == IMISC_HEAL
-				    || plr[pnum].SpdList[j]._iMiscId == IMISC_MANA) {
-					v4 = ItemMiscIdIdx(IMISC_REJUV);
-					SetPlrHandItem(&plr[pnum].HoldItem, v4);
+		for (r = 0; r < MAXBELTITEMS; r++) {
+			if (plr[pnum].SpdList[r]._itype == ITYPE_MISC) {
+				if (plr[pnum].SpdList[r]._iMiscId == IMISC_HEAL
+				    || plr[pnum].SpdList[r]._iMiscId == IMISC_MANA) {
+					yy = ItemMiscIdIdx(IMISC_REJUV);
+					SetPlrHandItem(&plr[pnum].HoldItem, yy);
 					GetPlrHandSeed(&plr[pnum].HoldItem);
 					plr[pnum].HoldItem._iStatFlag = TRUE;
-					plr[pnum].SpdList[j] = plr[pnum].HoldItem;
+					plr[pnum].SpdList[r] = plr[pnum].HoldItem;
 				}
-				if (plr[pnum].SpdList[j]._iMiscId == IMISC_FULLHEAL
-				    || plr[pnum].SpdList[j]._iMiscId == IMISC_FULLMANA) {
-					r = ItemMiscIdIdx(IMISC_FULLREJUV);
-					SetPlrHandItem(&plr[pnum].HoldItem, r);
+				if (plr[pnum].SpdList[r]._iMiscId == IMISC_FULLHEAL
+				    || plr[pnum].SpdList[r]._iMiscId == IMISC_FULLMANA) {
+					yy = ItemMiscIdIdx(IMISC_FULLREJUV);
+					SetPlrHandItem(&plr[pnum].HoldItem, yy);
 					GetPlrHandSeed(&plr[pnum].HoldItem);
 					plr[pnum].HoldItem._iStatFlag = TRUE;
-					plr[pnum].SpdList[j] = plr[pnum].HoldItem;
+					plr[pnum].SpdList[r] = plr[pnum].HoldItem;
 				}
 			}
 		}
@@ -4527,17 +4547,17 @@ void OperateShrine(int pnum, int i, int sType)
 	case SHRINE_HOLY:
 		if (deltaload)
 			return;
-		j = 0;
+		v4 = 0;
 		do {
-			xx = random_(159, MAXDUNX);
-			yy = random_(159, MAXDUNY);
-			lv = dPiece[xx][yy];
-			j++;
+			v1 = random_(159, MAXDUNX);
+			v2 = random_(159, MAXDUNY);
+			v3 = dPiece[v1][v2];
+			v4++;
 			// BUGFIX: should not cast phasing if still on bad tile after max amount of tries.
-			if (j > MAXDUNX * MAXDUNY)
+			if (v4 > MAXDUNX * MAXDUNY)
 				break;
-		} while (nSolidTable[lv] || dObject[xx][yy] != 0 || dMonster[xx][yy] != 0);
-		AddMissile(plr[pnum]._px, plr[pnum]._py, xx, yy, plr[pnum]._pdir, MIS_RNDTELEPORT, -1, pnum, 0, 2 * leveltype);
+		} while (nSolidTable[v3] || dObject[v1][v2] != 0 || dMonster[v1][v2] != 0);
+		AddMissile(plr[pnum]._px, plr[pnum]._py, v1, v2, plr[pnum]._pdir, MIS_RNDTELEPORT, -1, pnum, 0, 2 * leveltype);
 		if (pnum != myplr)
 			return;
 		InitDiabloMsg(EMSG_SHRINE_HOLY);
@@ -4545,25 +4565,26 @@ void OperateShrine(int pnum, int i, int sType)
 	case SHRINE_SACRED:
 		if (deltaload || pnum != myplr)
 			return;
-		r = SPL_CBOLT; // spell number in a local, 1.00 shifts at run time
-		plr[pnum]._pMemSpells |= SPELLBIT(r);
+		t = 1;
+		t <<= SPL_CBOLT - 1;
+		plr[pnum]._pMemSpells |= t;
 		if (plr[pnum]._pSplLvl[SPL_CBOLT] < MAX_SPELL_LEVEL)
 			plr[pnum]._pSplLvl[SPL_CBOLT]++;
 		if (plr[pnum]._pSplLvl[SPL_CBOLT] < MAX_SPELL_LEVEL)
 			plr[pnum]._pSplLvl[SPL_CBOLT]++;
-		t = plr[pnum]._pMaxManaBase / 10;
-		r = plr[pnum]._pMana - plr[pnum]._pManaBase;
-		v1 = plr[pnum]._pMaxMana - plr[pnum]._pMaxManaBase;
-		plr[pnum]._pManaBase -= t;
-		plr[pnum]._pMana -= t;
-		plr[pnum]._pMaxMana -= t;
-		plr[pnum]._pMaxManaBase -= t;
+		v1 = plr[pnum]._pMaxManaBase / 10;
+		v2 = plr[pnum]._pMana - plr[pnum]._pManaBase;
+		v3 = plr[pnum]._pMaxMana - plr[pnum]._pMaxManaBase;
+		plr[pnum]._pManaBase -= v1;
+		plr[pnum]._pMana -= v1;
+		plr[pnum]._pMaxMana -= v1;
+		plr[pnum]._pMaxManaBase -= v1;
 		if (plr[pnum]._pMana >> 6 <= 0) {
-			plr[pnum]._pMana = r;
+			plr[pnum]._pMana = v2;
 			plr[pnum]._pManaBase = 0;
 		}
 		if (plr[pnum]._pMaxMana >> 6 <= 0) {
-			plr[pnum]._pMaxMana = v1;
+			plr[pnum]._pMaxMana = v3;
 			plr[pnum]._pMaxManaBase = 0;
 		}
 		InitDiabloMsg(EMSG_SHRINE_SACRED);
@@ -4573,17 +4594,17 @@ void OperateShrine(int pnum, int i, int sType)
 			return;
 		if (pnum != myplr)
 			return;
-		for (j = 0; j < NUM_INV_GRID_ELEM; j++) {
-			if (plr[pnum].InvGrid[j] == 0) {
-				r = 5 * leveltype + random_(160, 10 * leveltype);
-				t = plr[pnum]._pNumInv; // check
-				plr[pnum].InvList[t] = golditem;
-				plr[pnum].InvList[t]._iSeed = GetRndSeed();
+		for (r = 0; r < NUM_INV_GRID_ELEM; r++) {
+			if (plr[pnum].InvGrid[r] == 0) {
+				v2 = 5 * leveltype + random_(160, 10 * leveltype);
+				v1 = plr[pnum]._pNumInv; // check
+				plr[pnum].InvList[v1] = golditem;
+				plr[pnum].InvList[v1]._iSeed = GetRndSeed();
 				plr[pnum]._pNumInv++;
-				plr[pnum].InvGrid[j] = plr[pnum]._pNumInv;
-				plr[pnum].InvList[t]._ivalue = r;
-				plr[pnum]._pGold += r;
-				SetGoldCurs(pnum, t);
+				plr[pnum].InvGrid[r] = plr[pnum]._pNumInv;
+				plr[pnum].InvList[v1]._ivalue = v2;
+				plr[pnum]._pGold += v2;
+				SetGoldCurs(pnum, v1);
 			}
 		}
 		InitDiabloMsg(EMSG_SHRINE_SPIRITUAL);
@@ -4649,49 +4670,55 @@ void OperateShrine(int pnum, int i, int sType)
 			return;
 		if (pnum != myplr)
 			return;
-		r = SPL_HBOLT; // spell number in a local, 1.00 shifts at run time
-		plr[pnum]._pMemSpells |= SPELLBIT(r);
+		t = 1;
+		t <<= SPL_HBOLT - 1;
+		plr[pnum]._pMemSpells |= t;
 		if (plr[pnum]._pSplLvl[SPL_HBOLT] < MAX_SPELL_LEVEL)
 			plr[pnum]._pSplLvl[SPL_HBOLT]++;
 		if (plr[pnum]._pSplLvl[SPL_HBOLT] < MAX_SPELL_LEVEL)
 			plr[pnum]._pSplLvl[SPL_HBOLT]++;
-		t = plr[pnum]._pMaxManaBase / 10;
-		r = plr[pnum]._pMana - plr[pnum]._pManaBase;
-		v1 = plr[pnum]._pMaxMana - plr[pnum]._pMaxManaBase;
-		plr[pnum]._pManaBase -= t;
-		plr[pnum]._pMana -= t;
-		plr[pnum]._pMaxMana -= t;
-		plr[pnum]._pMaxManaBase -= t;
+		v1 = plr[pnum]._pMaxManaBase / 10;
+		v2 = plr[pnum]._pMana - plr[pnum]._pManaBase;
+		v3 = plr[pnum]._pMaxMana - plr[pnum]._pMaxManaBase;
+		plr[pnum]._pManaBase -= v1;
+		plr[pnum]._pMana -= v1;
+		plr[pnum]._pMaxMana -= v1;
+		plr[pnum]._pMaxManaBase -= v1;
 		if (plr[pnum]._pMana >> 6 <= 0) {
-			plr[pnum]._pMana = r;
+			plr[pnum]._pMana = v2;
 			plr[pnum]._pManaBase = 0;
 		}
 		if (plr[pnum]._pMaxMana >> 6 <= 0) {
-			plr[pnum]._pMaxMana = v1;
+			plr[pnum]._pMaxMana = v3;
 			plr[pnum]._pMaxManaBase = 0;
 		}
 		InitDiabloMsg(EMSG_SHRINE_ORNATE);
 		break;
-	case SHRINE_GLIMMERING:
+	case SHRINE_GLIMMERING: {
+		int k;
+
 		if (deltaload)
 			return;
 		if (pnum != myplr)
 			return;
-		for (j = 0; j < NUM_INVLOC; j++) {
-			if (plr[pnum].InvBody[j]._iMagical && !plr[pnum].InvBody[j]._iIdentified)
-				plr[pnum].InvBody[j]._iIdentified = TRUE;
+		for (k = 0; k < NUM_INVLOC; k++) {
+			if (plr[pnum].InvBody[k]._iMagical && !plr[pnum].InvBody[k]._iIdentified)
+				plr[pnum].InvBody[k]._iIdentified = TRUE;
 		}
-		for (v2 = 0; v2 < plr[pnum]._pNumInv; v2++) {
-			if (plr[pnum].InvList[v2]._iMagical && !plr[pnum].InvList[v2]._iIdentified)
-				plr[pnum].InvList[v2]._iIdentified = TRUE;
+		for (k = 0; k < plr[pnum]._pNumInv; k++) {
+			if (plr[pnum].InvList[k]._iMagical && !plr[pnum].InvList[k]._iIdentified)
+				plr[pnum].InvList[k]._iIdentified = TRUE;
 		}
-		for (j = 0; j < MAXBELTITEMS; j++) {
-			if (plr[pnum].SpdList[j]._iMagical && !plr[pnum].SpdList[j]._iIdentified)
-				plr[pnum].SpdList[j]._iIdentified = TRUE; // belt items can't be magical?
+		for (k = 0; k < MAXBELTITEMS; k++) {
+			if (plr[pnum].SpdList[k]._iMagical && !plr[pnum].SpdList[k]._iIdentified)
+				plr[pnum].SpdList[k]._iIdentified = TRUE; // belt items can't be magical?
 		}
 		InitDiabloMsg(EMSG_SHRINE_GLIMMERING);
 		break;
-	case SHRINE_TAINTED:
+	}
+	case SHRINE_TAINTED: {
+		int k;
+
 		if (deltaload)
 			return;
 		if (pnum == myplr) {
@@ -4705,9 +4732,9 @@ void OperateShrine(int pnum, int i, int sType)
 			else
 				v1 = 1;
 			if (r != 1)
-				v2 = -1;
+				k = -1;
 			else
-				v2 = 1;
+				k = 1;
 			if (r == 2)
 				v3 = 1;
 			else
@@ -4718,13 +4745,14 @@ void OperateShrine(int pnum, int i, int sType)
 				v4 = -1;
 
 			ModifyPlrStr(myplr, v1);
-			ModifyPlrMag(myplr, v2);
+			ModifyPlrMag(myplr, k);
 			ModifyPlrDex(myplr, v3);
 			ModifyPlrVit(myplr, v4);
 
 			CheckStats(myplr);
 		}
 		break;
+	}
 #ifdef HELLFIRE
 	case SHRINE_OILY:
 		if (deltaload)
@@ -4906,6 +4934,11 @@ void OperateShrine(int pnum, int i, int sType)
 		NetSendCmdParam2(FALSE, CMD_PLROPOBJ, pnum, i);
 }
 
+#if VERSION == 100
+PAD_NAMES(objects_OperateSkelBook, 0, 0, 0, b)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_OperateSkelBook, 0, 0, 0, 2)
+#endif
 #ifdef HELLFIRE
 static
 #endif
@@ -4933,7 +4966,7 @@ void OperateSkelBook(int pnum, int i, DIABOOL sendmsg)
 static
 #endif
 #if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(objects_OperateBookCase, 0, 0, 0, 6)
+PAD_NAMES(objects_OperateBookCase, 0, 0, e, 5)
 #endif
 void OperateBookCase(int pnum, int i, DIABOOL sendmsg)
 {
@@ -4962,7 +4995,7 @@ void OperateBookCase(int pnum, int i, DIABOOL sendmsg)
 }
 
 #if VERSION == 100
-PAD_NAMES(objects_OperateDecap, 0, 0, 6, 3)
+PAD_NAMES(objects_OperateDecap, 0, 1, 5, 1)
 #endif
 #ifdef HELLFIRE
 static
@@ -4982,7 +5015,7 @@ void OperateDecap(int pnum, int i, DIABOOL sendmsg)
 }
 
 #if VERSION == 100
-PAD_NAMES(objects_OperateArmorStand, 0, 0, 0, 9)
+PAD_NAMES(objects_OperateArmorStand, 0, 0, 0, b)
 #endif
 #ifdef HELLFIRE
 static
@@ -5246,9 +5279,6 @@ void OperateWeaponRack(int pnum, int i, DIABOOL sendmsg)
 #ifdef HELLFIRE
 static
 #endif
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(objects_OperateStoryBook, 0, 0, 0, 2)
-#endif
 void OperateStoryBook(int pnum, int i)
 {
 	assert((DWORD)i < MAXOBJECTS);
@@ -5456,11 +5486,11 @@ void SyncOpL2Door(int pnum, int cmd, int i)
 {
 	DIABOOL do_sync;
 
-	assert((DWORD)i < MAXOBJECTS);
 	if (pnum == myplr)
 		return;
 
 	do_sync = FALSE;
+	assert((DWORD)i < MAXOBJECTS);
 	if (cmd == CMD_OPENDOOR && object[i]._oVar4 == 0) {
 		do_sync = TRUE;
 	}
@@ -5501,6 +5531,8 @@ void SyncOpL3Door(int pnum, int cmd, int i)
 
 #if VERSION == 100
 PAD_NAMES(objects_SyncOpObject, 0, 0, b, a)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_SyncOpObject, 0, 0, 0, a)
 #endif
 void SyncOpObject(int pnum, int cmd, int i)
 {
@@ -5716,6 +5748,8 @@ void BreakBarrel(int pnum, int i, int dam, BOOL forcebreak, BOOL sendmsg)
 
 #if VERSION == 100
 PAD_NAMES(objects_BreakObject, 0, 0, 0, 9)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(objects_BreakObject, 0, 0, 0, 7)
 #endif
 void BreakObject(int pnum, int oi)
 {

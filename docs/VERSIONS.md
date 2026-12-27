@@ -79,8 +79,8 @@ From the PE and Rich headers, and confirmed by rebuilding.
   have no Rich ID, as Hellfire 1.01's.
 - **The VC6 SP3 back end** (`C2.DLL` 12.00.8447) is on the Visual Studio 6.0 SP3 disc as
   `os/system/msvcep.dll`; the SP3 installer renames it to `VC98\BIN\C2.DLL`.
-- **1.00** is plain VC4.2 with its own LIBCMT and import libraries: rebuilt byte for byte. It imports Storm by name,
-  not by ordinal. The 4.2b patch doesn't change the compiler, the linker or LIBCMT. Which import libraries 1.02-1.04
+- **1.00 and 1.04** are plain VC4.2 with its own LIBCMT and import libraries: rebuilt byte for byte. 1.00 imports Storm by name,
+  not by ordinal. The 4.2b patch doesn't change the compiler, the linker or LIBCMT. Which import libraries 1.02 and 1.03
   linked hasn't been checked.
 - What the byte-identical builds need beyond the compilers: [MATCHING.md](MATCHING.md#byte-identical-builds).
 - **1.09 vs 1.09b**: same compilers (identical PE and Rich headers up to the link time) and the same code. 1.09

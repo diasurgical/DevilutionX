@@ -8,13 +8,9 @@
 PAD_NAMES(lighting, 0, 0, 1, 4)
 #endif
 
-#if VERSION < 102
 /** unused */
 int lighting_unused = 0;
-#endif
-#if !defined(HELLFIRE) && VERSION < 105
 BOOL lightflag = 0;
-#endif
 
 /**
  * CrawlTable specifies X- and Y-coordinate deltas from a missile target coordinate.
@@ -485,16 +481,11 @@ int visionid;
 BYTE LightLvls[16][128];
 BYTE Dist[64][16][16];
 BYTE *pLightTbl;
-#if defined(HELLFIRE) || VERSION >= 105
-/** unused */
-int lighting_unused ZERO;
-#endif
-#if defined(HELLFIRE) || VERSION >= 105
-BOOL lightflag = 0;
-#endif
 
 #if VERSION == 100
 PAD_NAMES(lighting_RotateRadius, 0, 0, 6, 2)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(lighting_RotateRadius, 0, 0, 0, a)
 #endif
 void RotateRadius(int &x, int &y, int &dx, int &dy, int &lx, int &ly, int &bx, int &by)
 {
@@ -524,7 +515,7 @@ void RotateRadius(int &x, int &y, int &dx, int &dy, int &lx, int &ly, int &bx, i
 }
 
 #if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(lighting_DoLighting, 0, 0, 1, a)
+PAD_NAMES(lighting_DoLighting, 0, 0, 0, f)
 #endif
 void DoLighting(int nXPos, int nYPos, int nRadius, int Lnum)
 {
@@ -662,6 +653,8 @@ void DoLighting(int nXPos, int nYPos, int nRadius, int Lnum)
 
 #if VERSION == 100
 PAD_NAMES(lighting_DoUnLight, 0, 0, 6, 9)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(lighting_DoUnLight, 0, 0, 0, e)
 #endif
 void DoUnLight(int nXPos, int nYPos, int nRadius)
 {
@@ -732,9 +725,6 @@ void DoUnVision(int nXPos, int nYPos, int nRadius)
 	}
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(lighting_DoVision, 0, 0, 0, d)
-#endif
 void DoVision(int nXPos, int nYPos, int nRadius, BOOL doautomap, BOOL visible)
 {
 	BOOL nBlockerFlag;
@@ -825,7 +815,9 @@ void DoVision(int nXPos, int nYPos, int nRadius, BOOL doautomap, BOOL visible)
 }
 
 #if VERSION == 100
-PAD_NAMES(lighting_FreeLightTable, 0, 0, 9, 5)
+PAD_NAMES(lighting_FreeLightTable, 0, 0, 9, 6)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(lighting_FreeLightTable, 0, 0, 8, a)
 #endif
 void FreeLightTable()
 {
@@ -840,19 +832,28 @@ void InitLightTable()
 
 void MakeLightTable()
 {
-	int rem, unused, unused2; // the original has two more locals here
-	BYTE max, col;
-	int i;
+	int rem;
+	BYTE max;
+	BYTE col;
 	double fs;
-	int j, lights;
-	double fa;
-	int l1, k, div, l, shade;
+	int i;
+	int j;
+	int lights;
+	int l1;
+	int k;
+	int div;
+	BYTE blood[16];
+	int shade;
+	int cnt;
+	int l;
+	BYTE *trn;
 	BYTE *p;
 	int l2;
-	BYTE *trn;
-	int cnt;
 	BYTE *tbl;
-	BYTE blood[16];
+	double fa;
+#if VERSION >= 102
+	int unused, unused1, unused2; // as in DoLighting
+#endif
 
 	tbl = pLightTbl;
 	shade = 0;
@@ -866,6 +867,7 @@ void MakeLightTable()
 	for (i = 0; i < lights; i++) {
 		*tbl++ = 0;
 		for (j = 0; j < 8; j++) {
+			BYTE max, col;
 			col = 16 * j + shade;
 			max = 16 * j + 15;
 			for (k = 0; k < 16; k++) {
@@ -929,8 +931,8 @@ void MakeLightTable()
 			l2 = l1;
 			rem = lights % l1;
 			cnt = 0;
-			blood[0] = 0;
 			col = 1;
+			blood[0] = 0;
 			for (j = 1; j < 16; j++) {
 				blood[j] = col;
 				l2 += rem;
@@ -1096,6 +1098,9 @@ void ToggleLighting()
 }
 #endif
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(lighting_InitLightMax, 0, 0, 0, a)
+#endif
 void InitLightMax()
 {
 	if (light4flag) {

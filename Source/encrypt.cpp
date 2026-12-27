@@ -49,6 +49,8 @@ void Encrypt(DWORD *castBlock, DWORD size, DWORD key)
 
 #if VERSION == 100
 PAD_NAMES(encrypt_Hash, 0, 0, 1, b)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(encrypt_Hash, 0, 0, 0, 5)
 #endif
 DWORD Hash(const char *s, int type)
 {
@@ -116,13 +118,7 @@ int PkwareCompress(BYTE *srcData, int size)
 
 	ptr = (char *)DiabloAllocPtr(CMP_BUFFER_SIZE);
 
-#if !defined(HELLFIRE) && VERSION < 105
-	destSize = 2 * size;
-	if (destSize <= 2 * 4096)
-		destSize = 2 * 4096;
-#else
-	destSize = (unsigned int)(2 * size) < 2 * 4096 ? 2 * 4096 : 2 * size;
-#endif
+	destSize = max(2 * 4096, 2U * size);
 
 	destData = (BYTE *)DiabloAllocPtr(destSize);
 

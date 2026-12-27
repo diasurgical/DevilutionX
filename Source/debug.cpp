@@ -5,9 +5,17 @@
  */
 #include "all.h"
 
-#if VERSION < 102
+#if !defined(HELLFIRE) && VERSION < 105
 /** unused */
-int unused_debug_2[5] = { 0 };
+int unused_debug_2 = 0;
+/** unused */
+int unused_debug_3 = 0;
+/** unused */
+int unused_debug_4 = 0;
+/** unused */
+int unused_debug_5 = 0;
+/** unused */
+int unused_debug_6 = 0;
 #endif
 #ifdef _DEBUG
 BOOL update_seed_check = FALSE;
@@ -38,7 +46,7 @@ char dflagDbg[NUMLEVELS][MAXDUNX][MAXDUNY] ZERO;
 #endif
 
 #if VERSION == 100
-PAD_NAMES(debug_LoadDebugGFX, 0, 0, 0, c)
+PAD_NAMES(debug_LoadDebugGFX, 0, 0, 0, 8)
 #endif
 void LoadDebugGFX()
 {
@@ -314,13 +322,17 @@ void NextDebugMonster()
 }
 #endif
 
-#if VERSION == 100
-#define REFS4(x) x x x x
-#define REFS5(x) x x x x x
-#define REFS11(x) x x x x x x x x x x x
-/** unused, stands in for the functions the linker dropped: their 220 addresses still count in the size of .reloc */
-void unused_debug_3()
+#if !defined(HELLFIRE) && VERSION < 105
+#define REFS10(x) x x x x x x x x x x
+/** unused, stands in for the functions the linker dropped: their addresses (1.00: 220, 1.04: 211) still count in the size of .reloc */
+void unused_debug_7()
 {
-	REFS4(REFS5(REFS11(unused_debug_1 = GetRndSeed();)))
+	REFS10(REFS10(unused_debug_1 = GetRndSeed(); unused_debug_1 = GetRndSeed();))
+#if VERSION == 100
+	REFS10(unused_debug_1 = GetRndSeed(); unused_debug_1 = GetRndSeed();)
+#else
+	REFS10(unused_debug_1 = GetRndSeed();)
+	unused_debug_1 = GetRndSeed();
+#endif
 }
 #endif

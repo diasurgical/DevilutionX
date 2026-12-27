@@ -6,13 +6,16 @@
 #ifndef __DIABLO_H__
 #define __DIABLO_H__
 
-#if !defined(HELLFIRE) && VERSION < 105
-// 1.00's names (their place in the .bss order)
+#if VERSION < 105
+// The names before 1.05 (their place in the .bss order)
 #define gbLoadGame gbLoad
 #define cineflag cinemode
 #endif
 
 extern HWND ghMainWnd;
+#if defined(PAD_LOADSAVE) && VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(diablo_glSeedTbl, 0, 0, 0, 1)
+#endif
 extern DWORD glSeedTbl[NUMLEVELS];
 #if VERSION == 100
 PAD_NAMES(diablo_gnLevelTypeTbl, 0, 0, 0, 1)

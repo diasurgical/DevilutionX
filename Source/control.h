@@ -27,6 +27,9 @@ PAD_NAMES(control_initialDropGoldIndex, 0, 0, 0, 2)
 extern int initialDropGoldIndex;
 extern BOOL talkflag;
 extern BOOL sbookflag;
+#if defined(PAD_LOADSAVE) && VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(control_chrflag, 0, 0, 0, 1)
+#endif
 extern BOOL chrflag;
 extern BOOL drawbtnflag;
 extern char infostr[256];

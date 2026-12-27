@@ -325,25 +325,18 @@ static BOOL init_read_test_file(char *pszPath, const char *pszArchive, int dwPri
 	char *pszRoot, *pszDrive, szDrive[MAX_PATH];
 
 	dwSize = GetLogicalDriveStrings(sizeof(szDrive), szDrive);
-#if !defined(HELLFIRE) && VERSION < 105
 	if (dwSize == 0) {
 		return FALSE;
 	}
 	if (dwSize > sizeof(szDrive)) {
 		return FALSE;
 	}
-#else
-	if (dwSize == 0 || dwSize > sizeof(szDrive)) {
-		return FALSE;
-	}
-#endif
 
 	while (*pszArchive == '\\') {
 		pszArchive++;
 	}
 
 	pszDrive = szDrive;
-#if !defined(HELLFIRE) && VERSION < 107
 	while (*pszDrive != '\0') {
 		pszRoot = pszDrive;
 		while (*pszDrive++ != '\0')
@@ -358,28 +351,6 @@ static BOOL init_read_test_file(char *pszPath, const char *pszArchive, int dwPri
 	}
 
 	return FALSE;
-#else
-	if (*pszDrive == '\0') {
-		return FALSE;
-	}
-	while (1) {
-		pszRoot = pszDrive;
-		while (*pszDrive++ != '\0')
-			;
-		if (GetDriveType(pszRoot) == DRIVE_CDROM) {
-			strcpy(pszPath, pszRoot);
-			strcat(pszPath, pszArchive);
-			if (SFileOpenArchive(pszPath, dwPriority, FS_CD, phArchive)) {
-				break;
-			}
-		}
-		if (*pszDrive == '\0') {
-			return FALSE;
-		}
-	}
-
-	return TRUE;
-#endif
 }
 
 static HANDLE init_test_access(char *mpq_path, const char *mpq_name, const char *reg_loc, int dwPriority, int fs)

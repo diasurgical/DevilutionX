@@ -31,7 +31,7 @@ jobs:
     env:
       # The versions that have to be byte-exact (the accuracy job's ids in vc6.yml)
       EXACT: >-
-        diablo-1.00 diablo-1.05 diablo-1.07 diablo-1.08 diablo-1.09 diablo
+        diablo-1.00 diablo-1.04 diablo-1.05 diablo-1.07 diablo-1.08 diablo-1.09 diablo
         spawn-1.08 spawn-1.09 spawn hellfire
     steps:
       - uses: actions/download-artifact@v8

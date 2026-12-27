@@ -4,11 +4,16 @@
  * Implementation of functionality for stores and towner dialogs.
  */
 #include "all.h"
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores, 0, 0, 1, b)
+#endif
 
 extern int stextsel;
 
 #if VERSION == 100
 PAD_NAMES(stores_SStringY, 0, 0, 1, 9)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores_SStringY, 0, 0, 1, 2)
 #endif
 int SStringY[24] = {
 	0,
@@ -52,10 +57,8 @@ int talker ZERO;
 STextStruct stext[STORE_LINES] ZERO;
 char stextsize ZERO;
 int stextsmax ZERO;
-#if !defined(HELLFIRE) && VERSION < 105
-// 1.00's name (its place in the .bss order)
+// Named for its place in the .bss order
 #define InStoreFlag inStore_Flag
-#endif
 int InStoreFlag ZERO; /** current frame # for the pentagram selector */
 ItemStruct storehold[48] ZERO;
 int gossipstart ZERO;
@@ -93,9 +96,6 @@ const char *talkname[9] = {
 	"Wirt"
 };
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(stores_InitStores, 0, 0, 1, 4)
-#endif
 void InitStores()
 {
 	int i;
@@ -154,6 +154,8 @@ void SetupTownStores()
 
 #if VERSION == 100
 PAD_NAMES(stores_FreeStoreMem, 0, 0, 1, 5)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores_FreeStoreMem, 0, 0, b, 4)
 #endif
 void FreeStoreMem()
 {
@@ -230,6 +232,9 @@ void PrintSString(int x, int y, BOOL cjustflag, const char *str, char col, int v
 	}
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores_DrawSLine, 0, 0, 1, 2)
+#endif
 void DrawSLine(int y)
 {
 	int xy, yy, width, line, sy;
@@ -340,9 +345,6 @@ void AddSLine(int y)
 	stext[y]._sline = 1;
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(stores_AddSTextVal, 0, 0, 0, b)
-#endif
 void AddSTextVal(int y, int val)
 {
 	stext[y]._sval = val;
@@ -622,6 +624,8 @@ void S_ScrollSPBuy(int idx)
 
 #if VERSION == 100
 PAD_NAMES(stores_S_StartSPBuy, 0, 0, 0, b)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores_S_StartSPBuy, 0, 0, 0, b)
 #endif
 BOOL S_StartSPBuy()
 {
@@ -840,6 +844,8 @@ BOOL SmithRepairOk(int i)
 
 #if VERSION == 100
 PAD_NAMES(stores_AddStoreHoldRepair, 0, 0, 5, e)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores_AddStoreHoldRepair, 0, 0, 1, 3)
 #endif
 static void AddStoreHoldRepair(ItemStruct *itm, int i)
 {
@@ -2006,9 +2012,6 @@ void SetSpdbarGoldCurs(int pnum, int i)
 		plr[pnum].SpdList[i]._iCurs = ICURS_GOLD_MEDIUM;
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(stores_TakePlrsMoney, 0, 0, 2, b)
-#endif
 void TakePlrsMoney(int cost)
 {
 	int i;
@@ -2085,6 +2088,8 @@ void TakePlrsMoney(int cost)
 
 #if VERSION == 100
 PAD_NAMES(stores_SmithBuyItem, 0, 0, 1, 5)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores_SmithBuyItem, 0, 0, 0, a)
 #endif
 void SmithBuyItem()
 {
@@ -2095,23 +2100,14 @@ void SmithBuyItem()
 		plr[myplr].HoldItem._iIdentified = FALSE;
 	StoreAutoPlace();
 	idx = stextvhold + ((stextlhold - stextup) >> 2);
-#if !defined(HELLFIRE) && VERSION < 105
-	if (idx != SMITH_ITEMS - 1) {
-		for (; smithitem[idx + 1]._itype != ITYPE_NONE; idx++) {
-			smithitem[idx] = smithitem[idx + 1];
-		}
-	}
-	smithitem[idx]._itype = ITYPE_NONE;
-#else
 	if (idx == SMITH_ITEMS - 1) {
-		smithitem[SMITH_ITEMS - 1]._itype = ITYPE_NONE;
+		smithitem[idx]._itype = ITYPE_NONE;
 	} else {
 		for (; smithitem[idx + 1]._itype != ITYPE_NONE; idx++) {
 			smithitem[idx] = smithitem[idx + 1];
 		}
 		smithitem[idx]._itype = ITYPE_NONE;
 	}
-#endif
 	CalcPlrInv(myplr, TRUE);
 }
 
@@ -2174,6 +2170,9 @@ void SmithBuyPItem()
 #endif
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(stores_S_SPBuyEnter, 0, 0, 0, 3)
+#endif
 void S_SPBuyEnter()
 {
 	int i, idx, xx;
@@ -2399,7 +2398,7 @@ void SmithRepairItem()
 }
 
 #if VERSION == 100
-PAD_NAMES(stores_S_SRepairEnter, 0, 0, 1, c)
+PAD_NAMES(stores_S_SRepairEnter, 0, 0, 1, a)
 #endif
 void S_SRepairEnter()
 {
@@ -2460,23 +2459,14 @@ void WitchBuyItem()
 	StoreAutoPlace();
 
 	if (idx >= 3) {
-#if !defined(HELLFIRE) && VERSION < 105
-		if (idx != WITCH_ITEMS - 1) {
-			for (; witchitem[idx + 1]._itype != ITYPE_NONE; idx++) {
-				witchitem[idx] = witchitem[idx + 1];
-			}
-		}
-		witchitem[idx]._itype = ITYPE_NONE;
-#else
 		if (idx == WITCH_ITEMS - 1) {
-			witchitem[WITCH_ITEMS - 1]._itype = ITYPE_NONE;
+			witchitem[idx]._itype = ITYPE_NONE;
 		} else {
 			for (; witchitem[idx + 1]._itype != ITYPE_NONE; idx++) {
 				witchitem[idx] = witchitem[idx + 1];
 			}
 			witchitem[idx]._itype = ITYPE_NONE;
 		}
-#endif
 	}
 
 	CalcPlrInv(myplr, TRUE);
@@ -2634,23 +2624,14 @@ void HealerBuyItem()
 			return;
 	}
 	idx = stextvhold + ((stextlhold - stextup) >> 2);
-#if !defined(HELLFIRE) && VERSION < 105
-	if (idx != 19) {
-		for (; healitem[idx + 1]._itype != ITYPE_NONE; idx++) {
-			healitem[idx] = healitem[idx + 1];
-		}
-	}
-	healitem[idx]._itype = ITYPE_NONE;
-#else
 	if (idx == 19) {
-		healitem[19]._itype = ITYPE_NONE;
+		healitem[idx]._itype = ITYPE_NONE;
 	} else {
 		for (; healitem[idx + 1]._itype != ITYPE_NONE; idx++) {
 			healitem[idx] = healitem[idx + 1];
 		}
 		healitem[idx]._itype = ITYPE_NONE;
 	}
-#endif
 	CalcPlrInv(myplr, TRUE);
 }
 
@@ -2660,15 +2641,9 @@ void S_BBuyEnter()
 	int i;
 
 	if (stextsel == 10) {
-#if !defined(HELLFIRE) && VERSION < 105
+		stextshold = STORE_BBOY;
 		stextlhold = stextsel;
-		stextshold = STORE_BBOY;
 		stextvhold = stextsval;
-#else
-		stextshold = STORE_BBOY;
-		stextvhold = stextsval;
-		stextlhold = 10;
-#endif
 #ifdef HELLFIRE
 		if (plr[myplr]._pGold < boyitem._iIvalue - (boyitem._iIvalue >> 2)) {
 #elif VERSION < 103

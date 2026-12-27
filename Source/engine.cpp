@@ -232,6 +232,9 @@ void CelDraw(int sx, int sy, BYTE *pCelBuff, int nCel, int nWidth)
 	CelBlit(pDest, pRLEBytes, nDataSize, nWidth);
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_CelBlitFrame, 0, 0, 3, 0)
+#endif
 /**
  * @brief Blit a given CEL frame to the given buffer
  * @param pBuff Target buffer
@@ -539,9 +542,6 @@ void CelBlitLight(BYTE *pDecodeTo, BYTE *pRLEBytes, int nDataSize, int nWidth)
 #endif
 }
 
-#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(engine_CelBlitLightTrans, 0, 0, 0, a)
-#endif
 /**
  * @brief Blit CEL sprite, and apply lighting, to the given buffer, with transparancy applied
  * @param pDecodeTo The output buffer
@@ -837,6 +837,8 @@ void CelClippedDrawLight(int sx, int sy, BYTE *pCelBuff, int nCel, int nWidth, i
 
 #if VERSION == 100
 PAD_NAMES(engine_CelClippedBlitLightTrans, 0, 0, 0, c)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_CelClippedBlitLightTrans, 0, 0, 5, 1)
 #endif
 /**
  * @brief Same as CelBlitLightTrans but with the option to skip parts of the top and bottom of the sprite
@@ -1018,6 +1020,9 @@ void CelDrawLightRed(int sx, int sy, BYTE *pCelBuff, int nCel, int nWidth, int C
 #endif
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_CelBlitSafe, 0, 0, 3, 9)
+#endif
 /**
  * @brief Same as CelBlit but checks for drawing outside the buffer
  * @param pDecodeTo The output buffer
@@ -1696,6 +1701,9 @@ void CelDrawLightSafe(int sx, int sy, BYTE *pCelBuff, int nCel, int nWidth, int 
 		CelBlitSafe(pDecodeTo, pRLEBytes, nDataSize, nWidth);
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_CelClippedBlitLightTransSafe, 0, 0, 1, e)
+#endif
 /**
  * @brief Same as CelClippedBlitLightTrans but checks for drawing outside the buffer
  * @param pBuff Target buffer
@@ -1882,7 +1890,7 @@ void CelDrawLightRedSafe(int sx, int sy, BYTE *pCelBuff, int nCel, int nWidth, i
 #if VERSION == 100
 PAD_NAMES(engine_CelBlitWidth, 0, 0, 0, d)
 #elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
-PAD_NAMES(engine_CelBlitWidth, 0, 0, 0, 7)
+PAD_NAMES(engine_CelBlitWidth, 0, 0, 3, 5)
 #endif
 /**
  * @brief Blit to a buffer at given coordinates
@@ -2441,6 +2449,8 @@ void engine_draw_pixel(int sx, int sy)
 
 #if VERSION == 100
 PAD_NAMES(engine_DrawLine, 0, 1, 1, 9)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_DrawLine, 0, 0, 7, 2)
 #endif
 /**
  * Symmetric Double Step Line Algorithm
@@ -2649,6 +2659,8 @@ void DrawLine(int x0, int y0, int x1, int y1, BYTE col)
 
 #if VERSION == 100
 PAD_NAMES(engine_DiabloAllocPtr, 0, 0, 0, 8)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_DiabloAllocPtr, 0, 0, 2, 8)
 #endif
 /**
  * @brief Calculate the best fit direction between two points
@@ -4070,6 +4082,8 @@ void Cl2DrawOutline(BYTE col, int sx, int sy, BYTE *pCelBuff, int nCel, int nWid
 
 #if VERSION == 100
 PAD_NAMES(engine_Cl2DrawLightTbl, 0, 0, 9, a)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_Cl2DrawLightTbl, 0, 0, 8, 3)
 #endif
 /**
  * @brief Blit CL2 sprite, and apply a given lighting, to the back buffer at the given coordianates
@@ -4138,6 +4152,8 @@ void Cl2DrawLightTbl(int sx, int sy, BYTE *pCelBuff, int nCel, int nWidth, int C
 
 #if VERSION == 100
 PAD_NAMES(engine_Cl2DrawLight, 0, 1, 3, 1)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_Cl2DrawLight, 0, 0, 2, e)
 #endif
 /**
  * @brief Blit CL2 sprite, and apply lighting, to the back buffer at the given coordinates
@@ -4256,6 +4272,8 @@ void Cl2DrawSafe(int sx, int sy, BYTE *pCelBuff, int nCel, int nWidth, int CelSk
 
 #if VERSION == 100
 PAD_NAMES(engine_Cl2DrawOutlineSafe, 0, 0, 0, 9)
+#elif VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_Cl2DrawOutlineSafe, 0, 0, 0, b)
 #endif
 /**
  * @brief Same as Cl2DrawOutline but checks for drawing outside the buffer
@@ -4385,6 +4403,9 @@ void Cl2DrawLightTblSafe(int sx, int sy, BYTE *pCelBuff, int nCel, int nWidth, i
 	    &pLightTbl[idx]);
 }
 
+#if VERSION > 100 && VERSION < 105 && !defined(HELLFIRE)
+PAD_NAMES(engine_Cl2DrawLightSafe, 0, 0, c, 9)
+#endif
 /**
  * @brief Same as Cl2DrawLight but checks for drawing outside the buffer
  * @param sx Back buffer coordinate
