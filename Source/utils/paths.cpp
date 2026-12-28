@@ -77,6 +77,9 @@ std::string GetSdlBasePath()
 	std::string result;
 #if defined(__DJGPP__)
 	// In DOS, use an empty base path.
+#elif defined(__WIIU__)
+	// In SDL2 port of nintendo wii we don´t have fs support.
+	result = "wiiu/apps/devilutionx/";
 #elif defined(USE_SDL3)
 	const char *s = SDL_GetBasePath();
 	if (s == nullptr) {
@@ -104,7 +107,7 @@ const std::string &BasePath()
 const std::string &PrefPath()
 {
 	if (!prefPath) {
-#if defined(__DJGPP__)
+#if defined(__DJGPP__) || defined(__WIIU__)
 		prefPath = std::string();
 #elif defined(__IPHONEOS__) || (defined(USE_SDL3) && defined(SDL_PLATFORM_IOS))
 		prefPath = FromSDL(IOSGetPrefPath());
@@ -127,7 +130,7 @@ const std::string &PrefPath()
 const std::string &ConfigPath()
 {
 	if (!configPath) {
-#if defined(__DJGPP__)
+#if defined(__DJGPP__) || defined(__WIIU__)
 		configPath = std::string();
 #elif defined(__IPHONEOS__) || (defined(USE_SDL3) && defined(SDL_PLATFORM_IOS))
 		configPath = FromSDL(IOSGetPrefPath());
@@ -156,7 +159,7 @@ const std::string &AssetsPath()
 		assetsPath.emplace("D:\\assets\\");
 #elif defined(__3DS__) || defined(__SWITCH__)
 		assetsPath.emplace("romfs:/assets/");
-#elif defined(__APPLE__) && (defined(USE_SDL1) || defined(USE_SDL3))
+#elif defined(__APPLE__) || defined(__WIIU__) && (defined(USE_SDL1) || defined(USE_SDL3))
 		// In `Info.plist` we have
 		//
 		//    <key>SDL_FILESYSTEM_BASE_DIR_TYPE</key>

@@ -47,6 +47,10 @@ if(AMIGA)
   include(platforms/amiga)
 endif()
 
+if(WIIU)
+  include(platforms/wiiu)
+endif()
+
 if(NINTENDO_WII)
   include(platforms/wii)
 endif()
