@@ -65,6 +65,7 @@ If you want to help test the latest development version (make sure to back up yo
 [![Sony PlayStation Portable](https://github.com/diasurgical/devilutionX/actions/workflows/PSP.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/PSP.yml)
 [![Nintendo 3DS](https://github.com/diasurgical/devilutionX/actions/workflows/3ds.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/3ds.yml)
 [![Nintendo Wii](https://github.com/diasurgical/devilutionX/actions/workflows/Wii.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/Wii.yml)
+[![Nintendo Wii-U](https://github.com/diasurgical/devilutionX/actions/workflows/WiiU.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/WiiU.yml)
 [![Amiga M68K](https://github.com/diasurgical/devilutionX/actions/workflows/amiga-m68k.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/amiga-m68k.yml)
 
 # Building from Source
