@@ -1,23 +1,22 @@
 name: Xbox
 
-# Disabled until https://github.com/XboxDev/nxdk-libcxx/issues/3 is resolved.
 on:
-  # push:
-  #   branches:
-  #     - master
-  #   paths-ignore:
-  #     - '*.md'
-  #     - 'docs/**'
-  # pull_request:
-  #   types: [opened, synchronize]
-  #   paths-ignore:
-  #     - '*.md'
-  #     - 'docs/**'
-  # release:
-  #   types: [published]
-  #   paths-ignore:
-  #     - '*.md'
-  #     - 'docs/**'
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+  pull_request:
+    types: [opened, synchronize]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+  release:
+    types: [published]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
   workflow_dispatch:
 
 concurrency:
@@ -26,7 +25,8 @@ concurrency:
 
 jobs:
   xbox:
-    runs-on: ubuntu-24.04
+    # The libc++ in the nxdk branch below requires clang >= 20.
+    runs-on: ubuntu-26.04
     env:
       NXDK_DIR: /opt/nxdk
     steps:
@@ -35,7 +35,9 @@ jobs:
 
     - name: Clone nxdk Repo
       shell: bash
-      run: git clone --recursive --depth 1 https://github.com/XboxDev/nxdk.git "$NXDK_DIR"
+      # TODO: Switch back to https://github.com/XboxDev/nxdk once the libc++ update is merged:
+      # https://github.com/XboxDev/nxdk-libcxx/issues/3
+      run: git clone --recursive --depth 1 --branch libcxx_update https://github.com/thrimbor/nxdk.git "$NXDK_DIR"
 
     - name: Build nxdk
       shell: bash
