@@ -37,18 +37,18 @@ protected:
 		StripPlayer();
 	}
 
-	static const ShrineData &FindShrine(ShrineData::OperateFn operateFn)
+	static const ShrineData &FindShrine(std::string_view name)
 	{
 		const auto it = std::find_if(ShrinesData.begin(), ShrinesData.end(),
-		    [operateFn](const ShrineData &data) { return data.operateFn == operateFn; });
+		    [name](const ShrineData &data) { return data.name == name; });
 		EXPECT_NE(it, ShrinesData.end());
 		return *it;
 	}
 
-	static int Operate(Player &player, const ShrineData &shrine, uint32_t seed)
+	static ShrineMessage Operate(Player &player, const ShrineData &shrine, uint32_t seed)
 	{
 		DiabloGenerator rng(seed);
-		return shrine.operateFn(rng, player, player.position.tile, shrine.powerParam1, shrine.powerParam2);
+		return OperateShrine(rng, player, player.position.tile, shrine);
 	}
 
 	static void Equip(inv_body_loc loc, int durability, int maxDurability)
@@ -63,7 +63,7 @@ protected:
 
 TEST_F(ShrinesTest, MysteriousAddsFiveToOneAttributeAndMinusOneToTheRest)
 {
-	const ShrineData &mysterious = FindShrine(OperateShrineMysterious);
+	const ShrineData &mysterious = FindShrine("Mysterious");
 
 	for (uint32_t seed = 0; seed < 32; ++seed) {
 		MyPlayer->_pBaseStr = MyPlayer->_pStrength = 10;
@@ -76,7 +76,7 @@ TEST_F(ShrinesTest, MysteriousAddsFiveToOneAttributeAndMinusOneToTheRest)
 		const int beforeDex = MyPlayer->_pBaseDex;
 		const int beforeVit = MyPlayer->_pBaseVit;
 
-		EXPECT_EQ(Operate(*MyPlayer, mysterious, seed), 1);
+		EXPECT_EQ(Operate(*MyPlayer, mysterious, seed), ShrineMessage::ShrineMessage1);
 
 		const int strDelta = MyPlayer->_pBaseStr - beforeStr;
 		const int magDelta = MyPlayer->_pBaseMag - beforeMag;
@@ -95,7 +95,7 @@ TEST_F(ShrinesTest, MysteriousAddsFiveToOneAttributeAndMinusOneToTheRest)
 
 TEST_F(ShrinesTest, MysteriousDoesNotReduceStatsBelowZero)
 {
-	const ShrineData &mysterious = FindShrine(OperateShrineMysterious);
+	const ShrineData &mysterious = FindShrine("Mysterious");
 
 	for (uint32_t seed = 0; seed < 32; ++seed) {
 		MyPlayer->_pBaseStr = MyPlayer->_pStrength = 0;
@@ -103,7 +103,7 @@ TEST_F(ShrinesTest, MysteriousDoesNotReduceStatsBelowZero)
 		MyPlayer->_pBaseDex = MyPlayer->_pDexterity = 0;
 		MyPlayer->_pBaseVit = MyPlayer->_pVitality = 0;
 
-		EXPECT_EQ(Operate(*MyPlayer, mysterious, seed), 1);
+		EXPECT_EQ(Operate(*MyPlayer, mysterious, seed), ShrineMessage::ShrineMessage1);
 
 		EXPECT_GE(MyPlayer->_pBaseStr, 0);
 		EXPECT_GE(MyPlayer->_pBaseMag, 0);
@@ -114,7 +114,7 @@ TEST_F(ShrinesTest, MysteriousDoesNotReduceStatsBelowZero)
 
 TEST_F(ShrinesTest, MysteriousRespectsStatCaps)
 {
-	const ShrineData &mysterious = FindShrine(OperateShrineMysterious);
+	const ShrineData &mysterious = FindShrine("Mysterious");
 
 	const int maxStr = MyPlayer->GetMaximumAttributeValue(CharacterAttribute::Strength);
 	const int maxMag = MyPlayer->GetMaximumAttributeValue(CharacterAttribute::Magic);
@@ -127,7 +127,7 @@ TEST_F(ShrinesTest, MysteriousRespectsStatCaps)
 		MyPlayer->_pBaseDex = MyPlayer->_pDexterity = maxDex - 3;
 		MyPlayer->_pBaseVit = MyPlayer->_pVitality = maxVit - 4;
 
-		EXPECT_EQ(Operate(*MyPlayer, mysterious, seed), 1);
+		EXPECT_EQ(Operate(*MyPlayer, mysterious, seed), ShrineMessage::ShrineMessage1);
 
 		EXPECT_LE(MyPlayer->_pBaseStr, maxStr);
 		EXPECT_LE(MyPlayer->_pBaseMag, maxMag);
@@ -138,34 +138,34 @@ TEST_F(ShrinesTest, MysteriousRespectsStatCaps)
 
 TEST_F(ShrinesTest, HiddenSingleItemLosesTenDurability)
 {
-	const ShrineData &hidden = FindShrine(OperateShrineHidden);
+	const ShrineData &hidden = FindShrine("Hidden");
 
 	// Vanilla: +10 to every item, then -20 to one random item, so a lone item nets -10.
 	Equip(INVLOC_CHEST, 30, 30);
-	EXPECT_EQ(Operate(*MyPlayer, hidden, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, hidden, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_EQ(MyPlayer->InvBody[INVLOC_CHEST]._iDurability, 20);
 	EXPECT_EQ(MyPlayer->InvBody[INVLOC_CHEST]._iMaxDur, 20);
 }
 
 TEST_F(ShrinesTest, HiddenClampsDurabilityToOne)
 {
-	const ShrineData &hidden = FindShrine(OperateShrineHidden);
+	const ShrineData &hidden = FindShrine("Hidden");
 
 	// 5/30 -> 15/40 -> -5/20, and vanilla clamps durability to 1.
 	Equip(INVLOC_CHEST, 5, 30);
-	Operate(*MyPlayer, hidden, 42);
+	EXPECT_EQ(Operate(*MyPlayer, hidden, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_EQ(MyPlayer->InvBody[INVLOC_CHEST]._iDurability, 1);
 	EXPECT_EQ(MyPlayer->InvBody[INVLOC_CHEST]._iMaxDur, 20);
 }
 
 TEST_F(ShrinesTest, HiddenOneItemLosesTheOthersGain)
 {
-	const ShrineData &hidden = FindShrine(OperateShrineHidden);
+	const ShrineData &hidden = FindShrine("Hidden");
 
 	for (uint32_t seed = 0; seed < 16; seed++) {
 		Equip(INVLOC_CHEST, 30, 30);
 		Equip(INVLOC_HEAD, 40, 50);
-		Operate(*MyPlayer, hidden, seed);
+		EXPECT_EQ(Operate(*MyPlayer, hidden, seed), ShrineMessage::ShrineMessage1);
 
 		const Item &chest = MyPlayer->InvBody[INVLOC_CHEST];
 		const Item &head = MyPlayer->InvBody[INVLOC_HEAD];
@@ -185,7 +185,7 @@ TEST_F(ShrinesTest, HiddenOneItemLosesTheOthersGain)
 
 TEST_F(ShrinesTest, GloomyRaisesArmorClassAndReducesWeaponMaxDamage)
 {
-	const ShrineData &gloomy = FindShrine(OperateShrineGloomy);
+	const ShrineData &gloomy = FindShrine("Gloomy");
 
 	Item &armor = MyPlayer->InvBody[INVLOC_CHEST];
 	armor = {};
@@ -198,7 +198,7 @@ TEST_F(ShrinesTest, GloomyRaisesArmorClassAndReducesWeaponMaxDamage)
 	weapon._iMinDam = 4;
 	weapon._iMaxDam = 10;
 
-	EXPECT_EQ(Operate(*MyPlayer, gloomy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, gloomy, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(armor._iAC, 12);
 	EXPECT_EQ(weapon._iMaxDam, 9);
@@ -206,7 +206,7 @@ TEST_F(ShrinesTest, GloomyRaisesArmorClassAndReducesWeaponMaxDamage)
 
 TEST_F(ShrinesTest, GloomyDoesNotModifyNonArmorOrWeaponItems)
 {
-	const ShrineData &gloomy = FindShrine(OperateShrineGloomy);
+	const ShrineData &gloomy = FindShrine("Gloomy");
 
 	Item &ring = MyPlayer->InvBody[INVLOC_RING_LEFT];
 	ring = {};
@@ -219,7 +219,7 @@ TEST_F(ShrinesTest, GloomyDoesNotModifyNonArmorOrWeaponItems)
 	weapon._iMinDam = 5;
 	weapon._iMaxDam = 12;
 
-	EXPECT_EQ(Operate(*MyPlayer, gloomy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, gloomy, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(ring._iAC, 42);
 	EXPECT_EQ(weapon._iMaxDam, 11);
@@ -227,7 +227,7 @@ TEST_F(ShrinesTest, GloomyDoesNotModifyNonArmorOrWeaponItems)
 
 TEST_F(ShrinesTest, GloomyNeverDropsWeaponBelowMinimumDamage)
 {
-	const ShrineData &gloomy = FindShrine(OperateShrineGloomy);
+	const ShrineData &gloomy = FindShrine("Gloomy");
 
 	Item &weapon = MyPlayer->InvBody[INVLOC_HAND_LEFT];
 	weapon = {};
@@ -235,13 +235,13 @@ TEST_F(ShrinesTest, GloomyNeverDropsWeaponBelowMinimumDamage)
 	weapon._iMinDam = 7;
 	weapon._iMaxDam = 6;
 
-	EXPECT_EQ(Operate(*MyPlayer, gloomy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, gloomy, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_EQ(weapon._iMaxDam, 7);
 }
 
 TEST_F(ShrinesTest, WeirdRaisesMaxDamageOfEquippedWeapons)
 {
-	const ShrineData &weird = FindShrine(OperateShrineWeird);
+	const ShrineData &weird = FindShrine("Weird");
 
 	Item &left = MyPlayer->InvBody[INVLOC_HAND_LEFT];
 	left = {};
@@ -255,7 +255,7 @@ TEST_F(ShrinesTest, WeirdRaisesMaxDamageOfEquippedWeapons)
 	right._iMinDam = 5;
 	right._iMaxDam = 12;
 
-	EXPECT_EQ(Operate(*MyPlayer, weird, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, weird, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(left._iMinDam, 3);
 	EXPECT_EQ(left._iMaxDam, 9);
@@ -265,7 +265,7 @@ TEST_F(ShrinesTest, WeirdRaisesMaxDamageOfEquippedWeapons)
 
 TEST_F(ShrinesTest, WeirdDoesNotModifyShieldsOrArmor)
 {
-	const ShrineData &weird = FindShrine(OperateShrineWeird);
+	const ShrineData &weird = FindShrine("Weird");
 
 	Item &shield = MyPlayer->InvBody[INVLOC_HAND_LEFT];
 	shield = {};
@@ -280,7 +280,7 @@ TEST_F(ShrinesTest, WeirdDoesNotModifyShieldsOrArmor)
 	armor._iMinDam = 1;
 	armor._iMaxDam = 4;
 
-	EXPECT_EQ(Operate(*MyPlayer, weird, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, weird, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(shield._iMaxDam, 7);
 	EXPECT_EQ(armor._iAC, 10);
@@ -289,7 +289,7 @@ TEST_F(ShrinesTest, WeirdDoesNotModifyShieldsOrArmor)
 
 TEST_F(ShrinesTest, WeirdClampsMaxDamageTo255)
 {
-	const ShrineData &weird = FindShrine(OperateShrineWeird);
+	const ShrineData &weird = FindShrine("Weird");
 
 	Item &weapon = MyPlayer->InvBody[INVLOC_HAND_RIGHT];
 	weapon = {};
@@ -297,7 +297,7 @@ TEST_F(ShrinesTest, WeirdClampsMaxDamageTo255)
 	weapon._iMinDam = 10;
 	weapon._iMaxDam = 255;
 
-	EXPECT_EQ(Operate(*MyPlayer, weird, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, weird, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(weapon._iMinDam, 10);
 	EXPECT_EQ(weapon._iMaxDam, 255);
@@ -305,10 +305,10 @@ TEST_F(ShrinesTest, WeirdClampsMaxDamageTo255)
 
 TEST_F(ShrinesTest, MagicalCastsManaShield)
 {
-	const ShrineData &magical = FindShrine(OperateShrineMagical);
+	const ShrineData &magical = FindShrine("Magical");
 	const size_t missileCount = Missiles.size();
 
-	EXPECT_EQ(Operate(*MyPlayer, magical, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, magical, 42), ShrineMessage::ShrineMessage1);
 
 	bool foundManaShield = false;
 	size_t index = 0;
@@ -324,10 +324,10 @@ TEST_F(ShrinesTest, MagicalCastsManaShield)
 
 TEST_F(ShrinesTest, MagicalUsesConfiguredSpellLevel)
 {
-	const ShrineData &magical = FindShrine(OperateShrineMagical);
+	const ShrineData &magical = FindShrine("Magical");
 	const size_t missileCount = Missiles.size();
 
-	Operate(*MyPlayer, magical, 42);
+	EXPECT_EQ(Operate(*MyPlayer, magical, 42), ShrineMessage::ShrineMessage1);
 
 	bool foundManaShield = false;
 	size_t index = 0;
@@ -346,7 +346,7 @@ TEST_F(ShrinesTest, MagicalUsesConfiguredSpellLevel)
 
 TEST_F(ShrinesTest, StoneRechargesAllStaves)
 {
-	const ShrineData &stone = FindShrine(OperateShrineStone);
+	const ShrineData &stone = FindShrine("Stone");
 
 	Item &staff1 = MyPlayer->InvList[0];
 	staff1 = {};
@@ -362,14 +362,14 @@ TEST_F(ShrinesTest, StoneRechargesAllStaves)
 
 	MyPlayer->_pNumInv = 2;
 
-	EXPECT_EQ(Operate(*MyPlayer, stone, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, stone, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_EQ(staff1._iCharges, staff1._iMaxCharges);
 	EXPECT_EQ(staff2._iCharges, staff2._iMaxCharges);
 }
 
 TEST_F(ShrinesTest, StoneDoesNotRechargeNonStaffItems)
 {
-	const ShrineData &stone = FindShrine(OperateShrineStone);
+	const ShrineData &stone = FindShrine("Stone");
 
 	Item &staff = MyPlayer->InvList[0];
 	staff = {};
@@ -385,7 +385,7 @@ TEST_F(ShrinesTest, StoneDoesNotRechargeNonStaffItems)
 
 	MyPlayer->_pNumInv = 2;
 
-	EXPECT_EQ(Operate(*MyPlayer, stone, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, stone, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(staff._iCharges, 10);
 	EXPECT_EQ(sword._iCharges, 2);
@@ -393,7 +393,7 @@ TEST_F(ShrinesTest, StoneDoesNotRechargeNonStaffItems)
 
 TEST_F(ShrinesTest, StoneRechargesEquippedStaff)
 {
-	const ShrineData &stone = FindShrine(OperateShrineStone);
+	const ShrineData &stone = FindShrine("Stone");
 
 	Item &staff = MyPlayer->InvBody[INVLOC_HAND_LEFT];
 	staff = {};
@@ -401,13 +401,13 @@ TEST_F(ShrinesTest, StoneRechargesEquippedStaff)
 	staff._iCharges = 0;
 	staff._iMaxCharges = 12;
 
-	EXPECT_EQ(Operate(*MyPlayer, stone, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, stone, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_EQ(staff._iCharges, 12);
 }
 
 TEST_F(ShrinesTest, ReligiousRepairsInventoryAndEquippedItems)
 {
-	const ShrineData &religious = FindShrine(OperateShrineReligious);
+	const ShrineData &religious = FindShrine("Religious");
 
 	Item &equipped = MyPlayer->InvBody[INVLOC_CHEST];
 	equipped = {};
@@ -423,14 +423,14 @@ TEST_F(ShrinesTest, ReligiousRepairsInventoryAndEquippedItems)
 
 	MyPlayer->_pNumInv = 1;
 
-	EXPECT_EQ(Operate(*MyPlayer, religious, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, religious, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_EQ(equipped._iDurability, equipped._iMaxDur);
 	EXPECT_EQ(inventory._iDurability, inventory._iMaxDur);
 }
 
 TEST_F(ShrinesTest, EnchantedRaisesAllSpellsButOne)
 {
-	const ShrineData &enchanted = FindShrine(OperateShrineEnchanted);
+	const ShrineData &enchanted = FindShrine("Enchanted");
 
 	constexpr std::array<SpellID, 3> Spells { SpellID::Firebolt, SpellID::Healing, SpellID::ChargedBolt };
 	constexpr std::array<uint8_t, 3> Levels { 5, 0, MaxSpellLevel };
@@ -442,7 +442,7 @@ TEST_F(ShrinesTest, EnchantedRaisesAllSpellsButOne)
 			MyPlayer->_pSplLvl[static_cast<int8_t>(Spells[i])] = Levels[i];
 		}
 
-		EXPECT_EQ(Operate(*MyPlayer, enchanted, seed), 1);
+		EXPECT_EQ(Operate(*MyPlayer, enchanted, seed), ShrineMessage::ShrineMessage1);
 
 		// Vanilla: one known spell loses a level (not below 0), every other known spell gains one (not above max).
 		int reducedCount = 0;
@@ -463,7 +463,7 @@ TEST_F(ShrinesTest, EnchantedRaisesAllSpellsButOne)
 
 TEST_F(ShrinesTest, ThaumaturgicRefillsClosedChest)
 {
-	const ShrineData &thaumaturgic = FindShrine(OperateShrineThaumaturgic);
+	const ShrineData &thaumaturgic = FindShrine("Thaumaturgic");
 
 	ActiveObjectCount = 1;
 	ActiveObjects[0] = 0;
@@ -475,7 +475,7 @@ TEST_F(ShrinesTest, ThaumaturgicRefillsClosedChest)
 	chest._oAnimFrame = 10;
 	chest._oRndSeed = 1;
 
-	EXPECT_EQ(Operate(*MyPlayer, thaumaturgic, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, thaumaturgic, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(chest.selectionRegion, SelectionRegion::Bottom);
 	EXPECT_EQ(chest._oAnimFrame, 8);
@@ -483,7 +483,7 @@ TEST_F(ShrinesTest, ThaumaturgicRefillsClosedChest)
 
 TEST_F(ShrinesTest, ThaumaturgicLeavesInteractableChestUnchanged)
 {
-	const ShrineData &thaumaturgic = FindShrine(OperateShrineThaumaturgic);
+	const ShrineData &thaumaturgic = FindShrine("Thaumaturgic");
 
 	ActiveObjectCount = 1;
 	ActiveObjects[0] = 0;
@@ -495,7 +495,7 @@ TEST_F(ShrinesTest, ThaumaturgicLeavesInteractableChestUnchanged)
 	chest._oAnimFrame = 10;
 	chest._oRndSeed = 1;
 
-	EXPECT_EQ(Operate(*MyPlayer, thaumaturgic, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, thaumaturgic, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(chest.selectionRegion, SelectionRegion::Top);
 	EXPECT_EQ(chest._oAnimFrame, 10);
@@ -504,14 +504,14 @@ TEST_F(ShrinesTest, ThaumaturgicLeavesInteractableChestUnchanged)
 
 TEST_F(ShrinesTest, FascinatingRaisesFireboltAndReducesMaxMana)
 {
-	const ShrineData &fascinating = FindShrine(OperateShrineFascinating);
+	const ShrineData &fascinating = FindShrine("Fascinating");
 
 	MyPlayer->_pMemSpells |= GetSpellBitmask(SpellID::Firebolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)] = 3;
 
 	const int maxMana = MyPlayer->_pMaxManaBase.raw();
 
-	EXPECT_EQ(Operate(*MyPlayer, fascinating, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, fascinating, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)], 5);
 	EXPECT_LT(MyPlayer->_pMaxManaBase.raw(), maxMana);
@@ -519,24 +519,24 @@ TEST_F(ShrinesTest, FascinatingRaisesFireboltAndReducesMaxMana)
 
 TEST_F(ShrinesTest, FascinatingClampsFireboltLevelToMaximum)
 {
-	const ShrineData &fascinating = FindShrine(OperateShrineFascinating);
+	const ShrineData &fascinating = FindShrine("Fascinating");
 
 	MyPlayer->_pMemSpells |= GetSpellBitmask(SpellID::Firebolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)] = MaxSpellLevel - 1;
 
-	EXPECT_EQ(Operate(*MyPlayer, fascinating, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, fascinating, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)], MaxSpellLevel);
 }
 
 TEST_F(ShrinesTest, FascinatingAddsFireboltToKnownSpells)
 {
-	const ShrineData &fascinating = FindShrine(OperateShrineFascinating);
+	const ShrineData &fascinating = FindShrine("Fascinating");
 
 	MyPlayer->_pMemSpells &= ~GetSpellBitmask(SpellID::Firebolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)] = 0;
 
-	EXPECT_EQ(Operate(*MyPlayer, fascinating, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, fascinating, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_NE(MyPlayer->_pMemSpells & GetSpellBitmask(SpellID::Firebolt), 0);
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::Firebolt)], 2);
@@ -544,12 +544,12 @@ TEST_F(ShrinesTest, FascinatingAddsFireboltToKnownSpells)
 
 TEST_F(ShrinesTest, CrypticRestoresManaToMaximum)
 {
-	const ShrineData &cryptic = FindShrine(OperateShrineCryptic);
+	const ShrineData &cryptic = FindShrine("Cryptic");
 
 	MyPlayer->_pMana = Fixed26_6::fromInt(1);
 	MyPlayer->_pManaBase = Fixed26_6::fromInt(1);
 
-	EXPECT_EQ(Operate(*MyPlayer, cryptic, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, cryptic, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pMana, MyPlayer->_pMaxMana);
 	EXPECT_EQ(MyPlayer->_pManaBase, MyPlayer->_pMaxManaBase);
@@ -557,9 +557,9 @@ TEST_F(ShrinesTest, CrypticRestoresManaToMaximum)
 
 TEST_F(ShrinesTest, CrypticCastsNova)
 {
-	const ShrineData &cryptic = FindShrine(OperateShrineCryptic);
+	const ShrineData &cryptic = FindShrine("Cryptic");
 
-	Operate(*MyPlayer, cryptic, 42);
+	EXPECT_EQ(Operate(*MyPlayer, cryptic, 42), ShrineMessage::ShrineMessage1);
 
 	Missile *nova = nullptr;
 	for (Missile &missile : Missiles) {
@@ -576,7 +576,7 @@ TEST_F(ShrinesTest, CrypticCastsNova)
 
 TEST_F(ShrinesTest, EldritchTurnsHealthAndManaPotionsIntoRejuvenation)
 {
-	const ShrineData &eldritch = FindShrine(OperateShrineEldritch);
+	const ShrineData &eldritch = FindShrine("Eldritch");
 
 	MyPlayer->_pNumInv = 2;
 
@@ -586,14 +586,14 @@ TEST_F(ShrinesTest, EldritchTurnsHealthAndManaPotionsIntoRejuvenation)
 	Item &mana = MyPlayer->InvList[1];
 	InitializeItem(mana, ItemMiscIdIdx(IMISC_MANA));
 
-	EXPECT_EQ(Operate(*MyPlayer, eldritch, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eldritch, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_EQ(health._iMiscId, IMISC_REJUV);
 	EXPECT_EQ(mana._iMiscId, IMISC_REJUV);
 }
 
 TEST_F(ShrinesTest, EldritchTurnsFullPotionsIntoFullRejuvenation)
 {
-	const ShrineData &eldritch = FindShrine(OperateShrineEldritch);
+	const ShrineData &eldritch = FindShrine("Eldritch");
 
 	MyPlayer->_pNumInv = 2;
 
@@ -603,14 +603,14 @@ TEST_F(ShrinesTest, EldritchTurnsFullPotionsIntoFullRejuvenation)
 	Item &fullMana = MyPlayer->InvList[1];
 	InitializeItem(fullMana, ItemMiscIdIdx(IMISC_FULLMANA));
 
-	EXPECT_EQ(Operate(*MyPlayer, eldritch, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eldritch, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_EQ(fullHealth._iMiscId, IMISC_FULLREJUV);
 	EXPECT_EQ(fullMana._iMiscId, IMISC_FULLREJUV);
 }
 
 TEST_F(ShrinesTest, EldritchLeavesOtherInventoryItemsUnchanged)
 {
-	const ShrineData &eldritch = FindShrine(OperateShrineEldritch);
+	const ShrineData &eldritch = FindShrine("Eldritch");
 
 	MyPlayer->_pNumInv = 1;
 
@@ -618,18 +618,18 @@ TEST_F(ShrinesTest, EldritchLeavesOtherInventoryItemsUnchanged)
 	sword = {};
 	sword._itype = ItemType::Sword;
 
-	EXPECT_EQ(Operate(*MyPlayer, eldritch, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eldritch, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_EQ(sword._itype, ItemType::Sword);
 }
 
 TEST_F(ShrinesTest, EerieRaisesMagicByTwo)
 {
-	const ShrineData &eerie = FindShrine(OperateShrineEerie);
+	const ShrineData &eerie = FindShrine("Eerie");
 
 	MyPlayer->_pBaseMag = 10;
 	MyPlayer->_pMagic = 10;
 
-	EXPECT_EQ(Operate(*MyPlayer, eerie, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eerie, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseMag, 12);
 	EXPECT_EQ(MyPlayer->_pMagic, 12);
@@ -637,13 +637,13 @@ TEST_F(ShrinesTest, EerieRaisesMagicByTwo)
 
 TEST_F(ShrinesTest, EerieDoesNotIncreaseMagicPastMaximum)
 {
-	const ShrineData &eerie = FindShrine(OperateShrineEerie);
+	const ShrineData &eerie = FindShrine("Eerie");
 
 	const int maximum = MyPlayer->GetMaximumAttributeValue(CharacterAttribute::Magic);
 	MyPlayer->_pBaseMag = maximum - 1;
 	MyPlayer->_pMagic = maximum - 1;
 
-	EXPECT_EQ(Operate(*MyPlayer, eerie, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eerie, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseMag, maximum);
 	EXPECT_EQ(MyPlayer->_pMagic, maximum);
@@ -651,14 +651,14 @@ TEST_F(ShrinesTest, EerieDoesNotIncreaseMagicPastMaximum)
 
 TEST_F(ShrinesTest, EerieDoesNotChangeOtherAttributes)
 {
-	const ShrineData &eerie = FindShrine(OperateShrineEerie);
+	const ShrineData &eerie = FindShrine("Eerie");
 
 	MyPlayer->_pBaseStr = MyPlayer->_pStrength = 10;
 	MyPlayer->_pBaseMag = MyPlayer->_pMagic = 10;
 	MyPlayer->_pBaseDex = MyPlayer->_pDexterity = 10;
 	MyPlayer->_pBaseVit = MyPlayer->_pVitality = 10;
 
-	EXPECT_EQ(Operate(*MyPlayer, eerie, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, eerie, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseStr, 10);
 	EXPECT_EQ(MyPlayer->_pBaseDex, 10);
@@ -668,7 +668,7 @@ TEST_F(ShrinesTest, EerieDoesNotChangeOtherAttributes)
 TEST_F(ShrinesTest, DivineRestoresHealthAndMana)
 {
 	currlevel = 1; // Below the shrine threshold; eligible Full Mana/Full Healing potions exist.
-	const ShrineData &divine = FindShrine(OperateShrineDivine);
+	const ShrineData &divine = FindShrine("Divine");
 	DiabloGenerator rng(42);
 	const Point spawnPosition { 50, 50 };
 	MyPlayer->position.tile = spawnPosition;
@@ -682,7 +682,7 @@ TEST_F(ShrinesTest, DivineRestoresHealthAndMana)
 	MyPlayer->_pMaxMana = Fixed26_6::fromInt(140);
 	MyPlayer->_pMaxManaBase = Fixed26_6::fromInt(130);
 
-	EXPECT_EQ(Operate(*MyPlayer, divine, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, divine, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pMana, MyPlayer->_pMaxMana);
 	EXPECT_EQ(MyPlayer->_pManaBase, MyPlayer->_pMaxManaBase);
@@ -694,22 +694,22 @@ TEST_F(ShrinesTest, DivineSpawnsConfiguredNumberOfPotions)
 {
 	currlevel = 1; // Below the shrine threshold; eligible Full Mana/Full Healing potions exist.
 
-	const ShrineData &divine = FindShrine(OperateShrineDivine);
+	const ShrineData &divine = FindShrine("Divine");
 
 	const int itemCount = ActiveItemCount;
-	EXPECT_EQ(Operate(*MyPlayer, divine, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, divine, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(ActiveItemCount - itemCount, 2);
 }
 
 TEST_F(ShrinesTest, DivineSpawnsFullManaLifeAtBelowLevelThreshold)
 {
-	const ShrineData &divine = FindShrine(OperateShrineDivine);
+	const ShrineData &divine = FindShrine("Divine");
 
 	currlevel = 4 - 1;
 
 	const int itemCount = ActiveItemCount;
-	EXPECT_EQ(Operate(*MyPlayer, divine, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, divine, 42), ShrineMessage::ShrineMessage1);
 
 	ASSERT_EQ(ActiveItemCount - itemCount, 2);
 	for (int i = itemCount; i < ActiveItemCount; ++i) {
@@ -719,12 +719,12 @@ TEST_F(ShrinesTest, DivineSpawnsFullManaLifeAtBelowLevelThreshold)
 
 TEST_F(ShrinesTest, DivineSpawnsFullRejuvenationAtOrAboveLevelThreshold)
 {
-	const ShrineData &divine = FindShrine(OperateShrineDivine);
+	const ShrineData &divine = FindShrine("Divine");
 
 	currlevel = 4;
 
 	const int itemCount = ActiveItemCount;
-	EXPECT_EQ(Operate(*MyPlayer, divine, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, divine, 42), ShrineMessage::ShrineMessage1);
 
 	ASSERT_EQ(ActiveItemCount - itemCount, 2);
 	for (int i = itemCount; i < ActiveItemCount; ++i) {
@@ -734,11 +734,11 @@ TEST_F(ShrinesTest, DivineSpawnsFullRejuvenationAtOrAboveLevelThreshold)
 
 TEST_F(ShrinesTest, HolyCastsPhasing)
 {
-	const ShrineData &holy = FindShrine(OperateShrineHoly);
+	const ShrineData &holy = FindShrine("Holy");
 	const Point playerTile = MyPlayer->position.tile;
 	const size_t missileCount = Missiles.size();
 
-	EXPECT_EQ(Operate(*MyPlayer, holy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, holy, 42), ShrineMessage::ShrineMessage1);
 
 	bool foundPhasing = false;
 	size_t index = 0;
@@ -757,14 +757,14 @@ TEST_F(ShrinesTest, HolyCastsPhasing)
 
 TEST_F(ShrinesTest, SacredRaisesChargedBoltAndReducesMaxMana)
 {
-	const ShrineData &sacred = FindShrine(OperateShrineSacred);
+	const ShrineData &sacred = FindShrine("Sacred");
 
 	MyPlayer->_pMemSpells |= GetSpellBitmask(SpellID::ChargedBolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)] = 3;
 
 	const int maxMana = MyPlayer->_pMaxManaBase.raw();
 
-	EXPECT_EQ(Operate(*MyPlayer, sacred, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, sacred, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)], 5);
 	EXPECT_LT(MyPlayer->_pMaxManaBase.raw(), maxMana);
@@ -772,24 +772,24 @@ TEST_F(ShrinesTest, SacredRaisesChargedBoltAndReducesMaxMana)
 
 TEST_F(ShrinesTest, SacredClampsChargedBoltLevelToMaximum)
 {
-	const ShrineData &sacred = FindShrine(OperateShrineSacred);
+	const ShrineData &sacred = FindShrine("Sacred");
 
 	MyPlayer->_pMemSpells |= GetSpellBitmask(SpellID::ChargedBolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)] = MaxSpellLevel - 1;
 
-	EXPECT_EQ(Operate(*MyPlayer, sacred, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, sacred, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)], MaxSpellLevel);
 }
 
 TEST_F(ShrinesTest, SacredAddsChargedBoltToKnownSpells)
 {
-	const ShrineData &sacred = FindShrine(OperateShrineSacred);
+	const ShrineData &sacred = FindShrine("Sacred");
 
 	MyPlayer->_pMemSpells &= ~GetSpellBitmask(SpellID::ChargedBolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)] = 0;
 
-	EXPECT_EQ(Operate(*MyPlayer, sacred, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, sacred, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_NE(MyPlayer->_pMemSpells & GetSpellBitmask(SpellID::ChargedBolt), 0);
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::ChargedBolt)], 2);
@@ -797,14 +797,14 @@ TEST_F(ShrinesTest, SacredAddsChargedBoltToKnownSpells)
 
 TEST_F(ShrinesTest, SpiritualFillsEmptyInventorySlotsWithGold)
 {
-	const ShrineData &spiritual = FindShrine(OperateShrineSpiritual);
+	const ShrineData &spiritual = FindShrine("Spiritual");
 	leveltype = DTYPE_CATHEDRAL;
 
 	MyPlayer->_pNumInv = 0;
 	for (int i = 0; i < InventoryGridCells; ++i)
 		MyPlayer->InvGrid[i] = 0;
 
-	EXPECT_EQ(Operate(*MyPlayer, spiritual, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, spiritual, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_GT(MyPlayer->_pNumInv, 0);
 	EXPECT_EQ(MyPlayer->_pGold, 403);
@@ -812,7 +812,7 @@ TEST_F(ShrinesTest, SpiritualFillsEmptyInventorySlotsWithGold)
 
 TEST_F(ShrinesTest, SpiritualDoesNotOverwriteOccupiedInventorySlots)
 {
-	const ShrineData &spiritual = FindShrine(OperateShrineSpiritual);
+	const ShrineData &spiritual = FindShrine("Spiritual");
 	leveltype = DTYPE_CATHEDRAL;
 
 	MyPlayer->_pNumInv = 1;
@@ -826,7 +826,7 @@ TEST_F(ShrinesTest, SpiritualDoesNotOverwriteOccupiedInventorySlots)
 
 	const int inventoryCount = MyPlayer->_pNumInv;
 
-	EXPECT_EQ(Operate(*MyPlayer, spiritual, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, spiritual, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->InvList[0]._itype, ItemType::Sword);
 	EXPECT_GT(MyPlayer->_pNumInv, inventoryCount);
@@ -834,7 +834,7 @@ TEST_F(ShrinesTest, SpiritualDoesNotOverwriteOccupiedInventorySlots)
 
 TEST_F(ShrinesTest, SpookyEffectsOnlyNotOperatingPlayer)
 {
-	const ShrineData &spooky = FindShrine(OperateShrineSpooky);
+	const ShrineData &spooky = FindShrine("Spooky");
 
 	const Fixed26_6 hp = Fixed26_6::fromInt(20);
 	const Fixed26_6 hpMax = Fixed26_6::fromInt(120);
@@ -866,7 +866,7 @@ TEST_F(ShrinesTest, SpookyEffectsOnlyNotOperatingPlayer)
 	operatePlayer._pMaxMana = manaMax;
 	operatePlayer._pMaxManaBase = manaMaxBase;
 
-	EXPECT_EQ(Operate(operatePlayer, spooky, 42), 2);
+	EXPECT_EQ(Operate(operatePlayer, spooky, 42), ShrineMessage::ShrineMessage5);
 	EXPECT_EQ(MyPlayer->_pHitPoints, hpMax);
 	EXPECT_EQ(MyPlayer->_pHPBase, hpMaxBase);
 	EXPECT_EQ(MyPlayer->_pMana, manaMax);
@@ -879,12 +879,12 @@ TEST_F(ShrinesTest, SpookyEffectsOnlyNotOperatingPlayer)
 
 TEST_F(ShrinesTest, AbandonedRaisesDexterityByTwo)
 {
-	const ShrineData &abandoned = FindShrine(OperateShrineAbandoned);
+	const ShrineData &abandoned = FindShrine("Abandoned");
 
 	MyPlayer->_pBaseDex = 10;
 	MyPlayer->_pDexterity = 10;
 
-	EXPECT_EQ(Operate(*MyPlayer, abandoned, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, abandoned, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseDex, 12);
 	EXPECT_EQ(MyPlayer->_pDexterity, 12);
@@ -892,13 +892,13 @@ TEST_F(ShrinesTest, AbandonedRaisesDexterityByTwo)
 
 TEST_F(ShrinesTest, AbandonedDoesNotIncreaseDexterityPastMaximum)
 {
-	const ShrineData &abandoned = FindShrine(OperateShrineAbandoned);
+	const ShrineData &abandoned = FindShrine("Abandoned");
 
 	const int maximum = MyPlayer->GetMaximumAttributeValue(CharacterAttribute::Dexterity);
 	MyPlayer->_pBaseDex = maximum - 1;
 	MyPlayer->_pDexterity = maximum - 1;
 
-	EXPECT_EQ(Operate(*MyPlayer, abandoned, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, abandoned, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseDex, maximum);
 	EXPECT_EQ(MyPlayer->_pDexterity, maximum);
@@ -906,14 +906,14 @@ TEST_F(ShrinesTest, AbandonedDoesNotIncreaseDexterityPastMaximum)
 
 TEST_F(ShrinesTest, AbandonedDoesNotChangeOtherAttributes)
 {
-	const ShrineData &abandoned = FindShrine(OperateShrineAbandoned);
+	const ShrineData &abandoned = FindShrine("Abandoned");
 
 	MyPlayer->_pBaseStr = MyPlayer->_pStrength = 10;
 	MyPlayer->_pBaseMag = MyPlayer->_pDexterity = 10;
 	MyPlayer->_pBaseDex = MyPlayer->_pDexterity = 10;
 	MyPlayer->_pBaseVit = MyPlayer->_pVitality = 10;
 
-	EXPECT_EQ(Operate(*MyPlayer, abandoned, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, abandoned, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseStr, 10);
 	EXPECT_EQ(MyPlayer->_pBaseMag, 10);
@@ -922,12 +922,12 @@ TEST_F(ShrinesTest, AbandonedDoesNotChangeOtherAttributes)
 
 TEST_F(ShrinesTest, CreepyRaisesStrengthByTwo)
 {
-	const ShrineData &creepy = FindShrine(OperateShrineCreepy);
+	const ShrineData &creepy = FindShrine("Creepy");
 
 	MyPlayer->_pBaseStr = 10;
 	MyPlayer->_pStrength = 10;
 
-	EXPECT_EQ(Operate(*MyPlayer, creepy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, creepy, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseStr, 12);
 	EXPECT_EQ(MyPlayer->_pStrength, 12);
@@ -935,13 +935,13 @@ TEST_F(ShrinesTest, CreepyRaisesStrengthByTwo)
 
 TEST_F(ShrinesTest, CreepyDoesNotIncreaseStrengthPastMaximum)
 {
-	const ShrineData &creepy = FindShrine(OperateShrineCreepy);
+	const ShrineData &creepy = FindShrine("Creepy");
 
 	const int maximum = MyPlayer->GetMaximumAttributeValue(CharacterAttribute::Strength);
 	MyPlayer->_pBaseStr = maximum - 1;
 	MyPlayer->_pStrength = maximum - 1;
 
-	EXPECT_EQ(Operate(*MyPlayer, creepy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, creepy, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseStr, maximum);
 	EXPECT_EQ(MyPlayer->_pStrength, maximum);
@@ -949,14 +949,14 @@ TEST_F(ShrinesTest, CreepyDoesNotIncreaseStrengthPastMaximum)
 
 TEST_F(ShrinesTest, CreepyDoesNotChangeOtherAttributes)
 {
-	const ShrineData &creepy = FindShrine(OperateShrineCreepy);
+	const ShrineData &creepy = FindShrine("Creepy");
 
 	MyPlayer->_pBaseStr = MyPlayer->_pStrength = 10;
 	MyPlayer->_pBaseMag = MyPlayer->_pMagic = 10;
 	MyPlayer->_pBaseDex = MyPlayer->_pDexterity = 10;
 	MyPlayer->_pBaseVit = MyPlayer->_pVitality = 10;
 
-	EXPECT_EQ(Operate(*MyPlayer, creepy, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, creepy, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseMag, 10);
 	EXPECT_EQ(MyPlayer->_pBaseDex, 10);
@@ -965,12 +965,12 @@ TEST_F(ShrinesTest, CreepyDoesNotChangeOtherAttributes)
 
 TEST_F(ShrinesTest, QuietRaisesVitalityByTwo)
 {
-	const ShrineData &quiet = FindShrine(OperateShrineQuiet);
+	const ShrineData &quiet = FindShrine("Quiet");
 
 	MyPlayer->_pBaseVit = 10;
 	MyPlayer->_pVitality = 10;
 
-	EXPECT_EQ(Operate(*MyPlayer, quiet, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, quiet, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseVit, 12);
 	EXPECT_EQ(MyPlayer->_pVitality, 12);
@@ -978,13 +978,13 @@ TEST_F(ShrinesTest, QuietRaisesVitalityByTwo)
 
 TEST_F(ShrinesTest, QuietDoesNotIncreaseVitalityPastMaximum)
 {
-	const ShrineData &quiet = FindShrine(OperateShrineQuiet);
+	const ShrineData &quiet = FindShrine("Quiet");
 
 	const int maximum = MyPlayer->GetMaximumAttributeValue(CharacterAttribute::Vitality);
 	MyPlayer->_pBaseVit = maximum - 1;
 	MyPlayer->_pVitality = maximum - 1;
 
-	EXPECT_EQ(Operate(*MyPlayer, quiet, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, quiet, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseVit, maximum);
 	EXPECT_EQ(MyPlayer->_pVitality, maximum);
@@ -992,14 +992,14 @@ TEST_F(ShrinesTest, QuietDoesNotIncreaseVitalityPastMaximum)
 
 TEST_F(ShrinesTest, QuietDoesNotChangeOtherAttributes)
 {
-	const ShrineData &quiet = FindShrine(OperateShrineQuiet);
+	const ShrineData &quiet = FindShrine("Quiet");
 
 	MyPlayer->_pBaseStr = MyPlayer->_pStrength = 10;
 	MyPlayer->_pBaseMag = MyPlayer->_pMagic = 10;
 	MyPlayer->_pBaseDex = MyPlayer->_pDexterity = 10;
 	MyPlayer->_pBaseVit = MyPlayer->_pVitality = 10;
 
-	EXPECT_EQ(Operate(*MyPlayer, quiet, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, quiet, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pBaseStr, 10);
 	EXPECT_EQ(MyPlayer->_pBaseDex, 10);
@@ -1008,14 +1008,14 @@ TEST_F(ShrinesTest, QuietDoesNotChangeOtherAttributes)
 
 TEST_F(ShrinesTest, SecludedRevealsEntireAutomap)
 {
-	const ShrineData &secluded = FindShrine(OperateShrineSecluded);
+	const ShrineData &secluded = FindShrine("Secluded");
 
 	for (int x = 0; x < DMAXX; ++x) {
 		for (int y = 0; y < DMAXY; ++y)
 			AutomapView[x][y] = MAP_EXP_NONE;
 	}
 
-	EXPECT_EQ(Operate(*MyPlayer, secluded, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, secluded, 42), ShrineMessage::ShrineMessage1);
 
 	for (int x = 0; x < DMAXX; ++x) {
 		for (int y = 0; y < DMAXY; ++y)
@@ -1025,14 +1025,14 @@ TEST_F(ShrinesTest, SecludedRevealsEntireAutomap)
 
 TEST_F(ShrinesTest, OrnateRaisesHolyBoltAndReducesMaxMana)
 {
-	const ShrineData &ornate = FindShrine(OperateShrineOrnate);
+	const ShrineData &ornate = FindShrine("Ornate");
 
 	MyPlayer->_pMemSpells |= GetSpellBitmask(SpellID::HolyBolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)] = 3;
 
 	const int maxMana = MyPlayer->_pMaxManaBase.raw();
 
-	EXPECT_EQ(Operate(*MyPlayer, ornate, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, ornate, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)], 5);
 	EXPECT_LT(MyPlayer->_pMaxManaBase.raw(), maxMana);
@@ -1040,24 +1040,24 @@ TEST_F(ShrinesTest, OrnateRaisesHolyBoltAndReducesMaxMana)
 
 TEST_F(ShrinesTest, OrnateClampsHolyBoltLevelToMaximum)
 {
-	const ShrineData &ornate = FindShrine(OperateShrineOrnate);
+	const ShrineData &ornate = FindShrine("Ornate");
 
 	MyPlayer->_pMemSpells |= GetSpellBitmask(SpellID::HolyBolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)] = MaxSpellLevel - 1;
 
-	EXPECT_EQ(Operate(*MyPlayer, ornate, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, ornate, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)], MaxSpellLevel);
 }
 
 TEST_F(ShrinesTest, OrnateAddsHolyBoltToKnownSpells)
 {
-	const ShrineData &ornate = FindShrine(OperateShrineOrnate);
+	const ShrineData &ornate = FindShrine("Ornate");
 
 	MyPlayer->_pMemSpells &= ~GetSpellBitmask(SpellID::HolyBolt);
 	MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)] = 0;
 
-	EXPECT_EQ(Operate(*MyPlayer, ornate, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, ornate, 42), ShrineMessage::ShrineMessage1);
 
 	EXPECT_NE(MyPlayer->_pMemSpells & GetSpellBitmask(SpellID::HolyBolt), 0);
 	EXPECT_EQ(MyPlayer->_pSplLvl[static_cast<int8_t>(SpellID::HolyBolt)], 2);
@@ -1065,7 +1065,7 @@ TEST_F(ShrinesTest, OrnateAddsHolyBoltToKnownSpells)
 
 TEST_F(ShrinesTest, GlimmeringIdentifiesMagicalInventoryItem)
 {
-	const ShrineData &glimmering = FindShrine(OperateShrineGlimmering);
+	const ShrineData &glimmering = FindShrine("Glimmering");
 
 	MyPlayer->_pNumInv = 1;
 	Item &item = MyPlayer->InvList[0];
@@ -1074,13 +1074,13 @@ TEST_F(ShrinesTest, GlimmeringIdentifiesMagicalInventoryItem)
 	item._iMagical = ITEM_QUALITY_MAGIC;
 	item._iIdentified = false;
 
-	EXPECT_EQ(Operate(*MyPlayer, glimmering, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, glimmering, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_TRUE(item._iIdentified);
 }
 
 TEST_F(ShrinesTest, GlimmeringIdentifiesMagicalEquippedItem)
 {
-	const ShrineData &glimmering = FindShrine(OperateShrineGlimmering);
+	const ShrineData &glimmering = FindShrine("Glimmering");
 
 	Item &item = MyPlayer->InvBody[INVLOC_CHEST];
 	item = {};
@@ -1088,13 +1088,13 @@ TEST_F(ShrinesTest, GlimmeringIdentifiesMagicalEquippedItem)
 	item._iMagical = ITEM_QUALITY_UNIQUE;
 	item._iIdentified = false;
 
-	EXPECT_EQ(Operate(*MyPlayer, glimmering, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, glimmering, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_TRUE(item._iIdentified);
 }
 
 TEST_F(ShrinesTest, GlimmeringDoesNotModifyNormalItems)
 {
-	const ShrineData &glimmering = FindShrine(OperateShrineGlimmering);
+	const ShrineData &glimmering = FindShrine("Glimmering");
 
 	MyPlayer->_pNumInv = 1;
 	Item &item = MyPlayer->InvList[0];
@@ -1103,13 +1103,13 @@ TEST_F(ShrinesTest, GlimmeringDoesNotModifyNormalItems)
 	item._iMagical = ITEM_QUALITY_NORMAL;
 	item._iIdentified = false;
 
-	EXPECT_EQ(Operate(*MyPlayer, glimmering, 42), 1);
+	EXPECT_EQ(Operate(*MyPlayer, glimmering, 42), ShrineMessage::ShrineMessage1);
 	EXPECT_FALSE(item._iIdentified);
 }
 
 TEST_F(ShrinesTest, TaintedAddsOneToOneAttributeAndSubtractsOneFromRest)
 {
-	const ShrineData &tainted = FindShrine(OperateShrineTainted);
+	const ShrineData &tainted = FindShrine("Tainted");
 
 	const int beforeStr = 10;
 	const int beforeMag = 12;
@@ -1131,7 +1131,7 @@ TEST_F(ShrinesTest, TaintedAddsOneToOneAttributeAndSubtractsOneFromRest)
 		MyPlayer->_pBaseVit = MyPlayer->_pVitality = beforeVit;
 
 		DiabloGenerator rng(seed);
-		EXPECT_EQ(Operate(operatePlayer, tainted, 42), 2);
+		EXPECT_EQ(Operate(operatePlayer, tainted, 42), ShrineMessage::ShrineMessage5);
 
 		const int strMyDelta = MyPlayer->_pStrength - beforeStr;
 		const int magMyDelta = MyPlayer->_pMagic - beforeMag;
