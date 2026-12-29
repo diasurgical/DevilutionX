@@ -21,7 +21,7 @@ jobs:
     runs-on: windows-latest
     steps:
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
@@ -32,7 +32,7 @@ jobs:
       uses: lukka/get-cmake@latest
 
     - name: Restore or setup vcpkg
-      uses: lukka/run-vcpkg@v11.3
+      uses: lukka/run-vcpkg@v11
       with:
         vcpkgGitCommitId: '40f3c709db80acf154ac4b17a1f83c564ebd022e'
 
@@ -53,7 +53,7 @@ jobs:
 
     - name: Upload-Package
       if: ${{ !env.ACT }}
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       with:
         name: devilutionx.exe
         path: |
