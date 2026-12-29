@@ -458,7 +458,8 @@ bool TryMoveFile(const char *from, const char *to)
 std::string GetMoveBackupPath(const char *path)
 {
 	std::string result = path;
-	const size_t sep = result.find_last_of("/\\");
+	// The colon is for paths directly on a volume, e.g. `PROGDIR:spawn_0.sv` on Amiga.
+	const size_t sep = result.find_last_of("/\\:");
 	const size_t nameBegin = sep == std::string::npos ? 0 : sep + 1;
 	if (nameBegin < result.size())
 		result[nameBegin] = '~';

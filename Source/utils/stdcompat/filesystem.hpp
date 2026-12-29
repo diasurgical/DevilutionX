@@ -6,7 +6,7 @@
     || (defined(__IPHONE_OS_VERSION_MIN_REQUIRED) && __IPHONE_OS_VERSION_MIN_REQUIRED < 130000)
 #define DVL_NO_FILESYSTEM
 #endif
-#elif defined(NXDK) || (defined(_MSVC_LANG) && _MSVC_LANG < 201703L)
+#elif defined(NXDK) || defined(__amigaos__) || (defined(_MSVC_LANG) && _MSVC_LANG < 201703L)
 #define DVL_NO_FILESYSTEM
 #endif
 
