@@ -1,14 +1,16 @@
 name: Build source tarball
 
 on:
-  release:
-    types: [published]
-    paths-ignore:
-      - '*.md'
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build'
+        required: true
+        type: string
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: Build source tarball-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -19,6 +21,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        ref: ${{ inputs.tag }}
 
     - name: Create Build Environment
       run: >
@@ -36,13 +39,6 @@ jobs:
         name: devilutionx-src.tar.xz
         path: devilutionx-src.tar.xz
 
-    - name: Update Release
-      if: ${{ github.event_name == 'release' && !env.ACT }}
-      uses: svenstaro/upload-release-action@v2
-      with:
-        file: "devilutionx-src.tar.xz"
-        overwrite: true
-
   make_src_dist_fully_vendored:
     runs-on: ubuntu-latest
     steps:
@@ -50,6 +46,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        ref: ${{ inputs.tag }}
 
     - name: Create Build Environment
       run: >
@@ -66,10 +63,3 @@ jobs:
       with:
         name: devilutionx-src-fully-vendored.tar.xz
         path: devilutionx-src-fully-vendored.tar.xz
-
-    - name: Update Release
-      if: ${{ github.event_name == 'release' && !env.ACT }}
-      uses: svenstaro/upload-release-action@v2
-      with:
-        file: "devilutionx-src-fully-vendored.tar.xz"
-        overwrite: true

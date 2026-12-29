@@ -11,14 +11,16 @@ on:
     types: [opened, synchronize]
     paths-ignore:
       - '*.md'
-  release:
-    types: [published]
-    paths-ignore:
-      - '*.md'
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build'
+        required: true
+        type: string
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: Linux x86 (i386-linux-gnu)-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -29,12 +31,14 @@ jobs:
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        ref: ${{ inputs.tag }}
 
     - name: Create Build Environment
       run: |
         Packaging/nix/debian-cross-i386-prep.sh
 
     - name: Cache CMake build folder
+      if: ${{ !inputs.tag }}
       uses: actions/cache@v6
       with:
         path: build
@@ -45,7 +49,7 @@ jobs:
       working-directory: ${{github.workspace}}
       shell: bash
       env:
-        CMAKE_BUILD_TYPE: ${{github.event_name == 'release' && 'Release' || 'RelWithDebInfo'}}
+        CMAKE_BUILD_TYPE: ${{inputs.tag && 'Release' || 'RelWithDebInfo'}}
       # We set DEVILUTIONX_SYSTEM_LIBFMT=OFF because its soversion changes frequently.
       # We set DEVILUTIONX_SYSTEM_LIBSODIUM=OFF because its soversion changes frequently.
       # We set DEVILUTIONX_SYSTEM_SIMPLEINI=OFF because we require v4.19+, still missing from many distributions,
@@ -59,34 +63,26 @@ jobs:
         cmake --build build -j $(getconf _NPROCESSORS_ONLN) --target package
 
     - name: Package
-      run: Packaging/nix/LinuxReleasePackaging.sh && mv devilutionx.tar.xz devilutionx-i386-linux-gnu.tar.xz
+      run: Packaging/nix/LinuxReleasePackaging.sh && mv devilutionx.tar.xz devilutionx-linux-i386.tar.xz
 
     # AppImage cross-packaging is not implemented yet.
     # - name: Package AppImage
-    #   run: Packaging/nix/AppImage.sh && mv devilutionx.appimage devilutionx-i386-linux-gnu.appimage
+    #   run: Packaging/nix/AppImage.sh && mv devilutionx.appimage devilutionx-linux-i386.appimage
 
     - name: Upload Package
       if: ${{ !env.ACT }}
       uses: actions/upload-artifact@v7
       with:
-        name: devilutionx-i386-linux-gnu.tar.xz
-        path: devilutionx-i386-linux-gnu.tar.xz
+        name: devilutionx-linux-i386.tar.xz
+        path: devilutionx-linux-i386.tar.xz
 
     # AppImage cross-packaging is not implemented yet.
     # - name: Upload AppImage
     #   if: ${{ !env.ACT }}
     #   uses: actions/upload-artifact@v7
     #   with:
-    #     name: devilutionx-i386-linux-gnu.appimage
-    #     path: devilutionx-i386-linux-gnu.appimage
-
-    - name: Update Release
-      if: ${{ github.event_name == 'release' && !env.ACT }}
-      uses: svenstaro/upload-release-action@v2
-      with:
-        file: devilutionx-i386-linux-gnu.*
-        file_glob: true
-        overwrite: true
+    #     name: devilutionx-linux-i386.appimage
+    #     path: devilutionx-linux-i386.appimage
 
     - name: Clean up artifacts
       run: rm -rf build/_CPack_Packages build/package build/*.deb build/*.rpm build/*.appimage build/*.tar.xz

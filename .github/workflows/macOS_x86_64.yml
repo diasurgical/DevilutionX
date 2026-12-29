@@ -11,14 +11,16 @@ on:
     types: [opened, synchronize]
     paths-ignore:
       - '*.md'
-  release:
-    types: [published]
-    paths-ignore:
-      - '*.md'
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build'
+        required: true
+        type: string
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: macOS x86_64-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -28,11 +30,13 @@ jobs:
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        ref: ${{ inputs.tag }}
 
     - name: Create Build Environment
       run: brew bundle install
 
     - name: Cache CMake build folder
+      if: ${{ !inputs.tag }}
       uses: actions/cache@v6
       with:
         path: build
@@ -43,19 +47,19 @@ jobs:
       working-directory: ${{github.workspace}}
       shell: bash
       env:
-        CMAKE_BUILD_TYPE: ${{github.event_name == 'release' && 'Release' || 'RelWithDebInfo'}}
+        CMAKE_BUILD_TYPE: ${{inputs.tag && 'Release' || 'RelWithDebInfo'}}
       run: |
         cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=${{env.CMAKE_BUILD_TYPE}} -DBUILD_TESTING=OFF \
           -DMACOSX_STANDALONE_APP_BUNDLE=ON -DDISCORD_INTEGRATION=ON && \
         cmake --build build -j $(sysctl -n hw.physicalcpu) --target package && \
-        mv build/devilutionx.dmg build/devilutionx-x86_64-macOS.dmg
+        mv build/devilutionx.dmg build/devilutionx-macOS-x86_64.dmg
 
     - name: Upload-Package
       if: ${{ !env.ACT }}
       uses: actions/upload-artifact@v7
       with:
-        name: devilutionx-x86_64-macOS.dmg
-        path: build/devilutionx-x86_64-macOS.dmg
+        name: devilutionx-macOS-x86_64.dmg
+        path: build/devilutionx-macOS-x86_64.dmg
 
     # Homebrew's sdl2 is sdl2-compat, which loads SDL3 at runtime. Remove Homebrew's copies so that
     # this fails if the app depends on anything that isn't in the bundle.
@@ -68,7 +72,7 @@ jobs:
         for formula in $(brew list --formula | grep -i '^sdl[23]'); do
           brew uninstall --ignore-dependencies "$formula"
         done
-        hdiutil attach build/devilutionx-x86_64-macOS.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg"
+        hdiutil attach build/devilutionx-macOS-x86_64.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg"
         app="$RUNNER_TEMP/dmg/devilutionx.app"
         ls -l "$app/Contents/Frameworks"
         "$app/Contents/MacOS/devilutionx" --version 2>&1 | tee "$RUNNER_TEMP/version.txt"

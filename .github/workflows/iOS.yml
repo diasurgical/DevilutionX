@@ -11,13 +11,15 @@ on:
     types: [opened, synchronize]
     paths-ignore:
       - '*.md'
-  release:
-    types: [published]
-    paths-ignore:
-      - '*.md'
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build'
+        required: true
+        type: string
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: iOS-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,8 +34,10 @@ jobs:
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        ref: ${{ inputs.tag }}
 
     - name: Cache CMake build folder
+      if: ${{ !inputs.tag }}
       uses: actions/cache@v6
       with:
         path: build
@@ -63,13 +67,6 @@ jobs:
       with:
         name: devilutionx-iOS.ipa
         path: build/devilutionx-iOS.ipa
-
-    - name: Update Release
-      if: ${{ github.event_name == 'release' && !env.ACT }}
-      uses: svenstaro/upload-release-action@v2
-      with:
-        file: build/devilutionx-iOS.ipa
-        overwrite: true
 
     - name: Clean up artifacts
       run: rm -rf build/Payload build/*.ipa

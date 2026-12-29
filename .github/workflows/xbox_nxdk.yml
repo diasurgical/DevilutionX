@@ -11,14 +11,16 @@ on:
   #   types: [opened, synchronize]
   #   paths-ignore:
   #     - '*.md'
-  # release:
-  #   types: [published]
-  #   paths-ignore:
-  #     - '*.md'
+  # workflow_call:
+  #   inputs:
+  #     tag:
+  #       description: 'Release tag to build'
+  #       required: true
+  #       type: string
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: Xbox-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -43,11 +45,12 @@ jobs:
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        ref: ${{ inputs.tag }}
 
     - name: Configure CMake
       working-directory: ${{github.workspace}}
       env:
-        CMAKE_BUILD_TYPE: ${{github.event_name == 'release' && 'Release' || 'RelWithDebInfo'}}
+        CMAKE_BUILD_TYPE: ${{inputs.tag && 'Release' || 'RelWithDebInfo'}}
       run: cmake -S. -Bbuild-xbox -DCMAKE_BUILD_TYPE=${{env.CMAKE_BUILD_TYPE}} -DCMAKE_TOOLCHAIN_FILE=/opt/nxdk/share/toolchain-nxdk.cmake
 
     - name: Build
@@ -55,21 +58,13 @@ jobs:
       shell: bash
       run: cmake --build build-xbox -j $(nproc) --target nxdk_xbe
 
+    - name: Package
+      working-directory: ${{github.workspace}}/build-xbox/pkg
+      run: zip -r ../../devilutionx-xbox.zip .
+
     - name: Upload-Package
       if: ${{ !env.ACT }}
       uses: actions/upload-artifact@v7
       with:
-        name: devilutionx-xbox
-        path: build-xbox/pkg/
-
-    - name: Package Release
-      if: ${{ github.event_name == 'release' && !env.ACT }}
-      working-directory: ${{github.workspace}}/build-xbox/pkg
-      run: zip -r ../../devilutionx-xbox.zip .
-
-    - name: Update Release
-      if: ${{ github.event_name == 'release' && !env.ACT }}
-      uses: svenstaro/upload-release-action@v2
-      with:
-        file: devilutionx-xbox.zip
-        overwrite: true
+        name: devilutionx-xbox.zip
+        path: devilutionx-xbox.zip

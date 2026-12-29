@@ -14,12 +14,16 @@ on:  # yamllint disable-line rule:truthy
     paths-ignore:
       - '*.md'
       - 'docs/**'
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build'
+        required: true
+        type: string
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: Nintendo 3DS-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -31,6 +35,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          ref: ${{ inputs.tag }}
 
       - name: Install dependencies
         run: |
@@ -57,35 +62,22 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/3DS.cmake
 
       - name: Build DevilutionX
-        run: cmake --build build
+        run: |
+          cmake --build build
+          mv build/devilutionx.3dsx build/devilutionx-3ds.3dsx
+          mv build/devilutionx.cia build/devilutionx-3ds.cia
 
       - name: Upload 3dsx Package
         if: ${{ !env.ACT }}
         uses: actions/upload-artifact@v7
         with:
-          name: devilutionx.3dsx
-          path: ./build/devilutionx.3dsx
+          name: devilutionx-3ds.3dsx
+          path: ./build/devilutionx-3ds.3dsx
 
       - name: Upload cia Package
         if: ${{ !env.ACT }}
         uses: actions/upload-artifact@v7
         with:
-          name: devilutionx.cia
-          path: ./build/devilutionx.cia
-
-      - name: Update Release 3dsx
-        if: ${{ github.event_name == 'release' && !env.ACT }}
-        uses: svenstaro/upload-release-action@v2
-        with:
-          asset_name: devilutionx-3ds.3dsx
-          file: ./build/devilutionx.3dsx
-          overwrite: true
-
-      - name: Update Release cia
-        if: ${{ github.event_name == 'release' && !env.ACT }}
-        uses: svenstaro/upload-release-action@v2
-        with:
-          asset_name: devilutionx-3ds.cia
-          file: ./build/devilutionx.cia
-          overwrite: true
+          name: devilutionx-3ds.cia
+          path: ./build/devilutionx-3ds.cia
 ...

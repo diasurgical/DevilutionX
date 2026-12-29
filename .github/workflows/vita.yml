@@ -14,12 +14,16 @@ on:  # yamllint disable-line rule:truthy
     paths-ignore:
       - '*.md'
       - 'docs/**'
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build'
+        required: true
+        type: string
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: Sony PlayStation Vita-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -31,6 +35,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          ref: ${{ inputs.tag }}
 
       - name: Install dependencies
         run: apt-get update && apt-get install -y gettext
@@ -45,20 +50,12 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE=${VITASDK}/share/vita.toolchain.cmake
 
       - name: Build DevilutionX
-        run: cmake --build build
+        run: cmake --build build && mv build/devilutionx.vpk build/devilutionx-vita.vpk
 
       - name: Upload Package
         if: ${{ !env.ACT }}
         uses: actions/upload-artifact@v7
         with:
-          name: devilutionx.vpk
-          path: ./build/devilutionx.vpk
-
-      - name: Update Release
-        if: ${{ github.event_name == 'release' && !env.ACT }}
-        uses: svenstaro/upload-release-action@v2
-        with:
-          asset_name: devilutionx-vita.vpk
-          file: ./build/devilutionx.vpk
-          overwrite: true
+          name: devilutionx-vita.vpk
+          path: ./build/devilutionx-vita.vpk
 ...
