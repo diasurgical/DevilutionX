@@ -92,6 +92,10 @@
 #include "controls/touch/renderers.h"
 #endif
 
+#ifdef __ANDROID__
+#include "platform/android/android.hpp"
+#endif
+
 #ifdef __vita__
 #include "platform/vita/touch.h"
 #endif
@@ -1260,6 +1264,13 @@ void DiabloDeinit()
 
 	if (gbSndInited)
 		effects_cleanup_sfx();
+#ifdef __ANDROID__
+	// Only save and disconnect, then end the process. Shutting down audio, video and SDL waits for
+	// other threads, if that hangs the user is left with a black window that can't be relaunched.
+	if (was_archives_init)
+		init_cleanup();
+	QuitAndroidApp();
+#endif
 	snd_deinit();
 	if (was_ui_init)
 		UiDestroy();

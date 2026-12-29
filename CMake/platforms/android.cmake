@@ -26,6 +26,3 @@ set(DEVILUTIONX_ASSETS_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/android-pro
 # Disable sanitizers. They're not supported out-of-the-box.
 set(ASAN OFF)
 set(UBSAN OFF)
-
-# Disable in-game options to exit the game.
-set(NOEXIT ON)

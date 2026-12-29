@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Platforms
 
+- Android: Bring back the options to quit the game
 - Android: Size the game correctly when the on-screen keyboard is hidden
 
 #### Multiplayer

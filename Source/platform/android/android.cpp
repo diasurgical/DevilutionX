@@ -1,6 +1,9 @@
+#include "platform/android/android.hpp"
+
 #include "init.h"
 #include "mpq/mpq_reader.hpp"
 
+#include <SDL.h>
 #include <jni.h>
 
 namespace devilution {
@@ -14,6 +17,16 @@ bool AreExtraFontsOutOfDateForMpqPath(const char *mpqPath)
 }
 
 } // namespace
+
+void QuitAndroidApp()
+{
+	JNIEnv *env = static_cast<JNIEnv *>(SDL_AndroidGetJNIEnv());
+	jobject activity = static_cast<jobject>(SDL_AndroidGetActivity());
+	jclass clazz = env->GetObjectClass(activity);
+	jmethodID quit = env->GetMethodID(clazz, "quit", "()V");
+	env->CallVoidMethod(activity, quit);
+}
+
 } // namespace devilution
 
 extern "C" {
