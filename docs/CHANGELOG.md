@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Platforms
 
+- Amiga: Fix crash on startup
+- Amiga: Fix missing info panel text and broken progress bar
 - Android: Bring back the options to quit the game
 - Android: Size the game correctly when the on-screen keyboard is hidden
 
