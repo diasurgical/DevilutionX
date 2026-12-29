@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-	xmlns:app="http://schemas.android.com/apk/res-auto"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
@@ -8,64 +7,54 @@
 
 	<TextView
 		android:id="@+id/headline"
-		android:layout_width="0dp"
+		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
 		android:text="@string/title_activity_data"
 		android:textSize="20sp"
-		android:textStyle="bold"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="parent" />
+		android:textStyle="bold" />
 
 	<TextView
 		android:id="@+id/full_guide"
-		android:layout_width="0dp"
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
 		android:layout_marginEnd="16dp"
-		android:text="@string/guide_full_installation"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/headline" />
+		android:layout_below="@+id/headline"
+		android:text="@string/guide_full_installation" />
 
 	<TextView
 		android:id="@+id/spawn_guide"
-		android:layout_width="0dp"
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
 		android:layout_marginEnd="16dp"
-		android:text="@string/guide_shareware"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/check_data_button" />
+		android:layout_below="@+id/check_data_button"
+		android:text="@string/guide_shareware" />
 
 	<TextView
 		android:id="@+id/online_guide"
-		android:layout_width="0dp"
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginEnd="16dp"
 		android:layout_marginBottom="16dp"
-		android:text="@string/faq_link"
-		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent" />
+		android:layout_alignParentBottom="true"
+		android:text="@string/faq_link" />
 
 	<LinearLayout
 		android:id="@+id/import_buttons"
-		android:layout_width="0dp"
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
 		android:layout_marginEnd="16dp"
+		android:layout_below="@+id/spawn_guide"
 		android:gravity="center"
-		android:orientation="horizontal"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/spawn_guide">
+		android:orientation="horizontal">
 
 		<Button
 			android:id="@+id/import_button"
@@ -91,37 +80,30 @@
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="16dp"
+		android:layout_below="@+id/full_guide"
+		android:layout_centerHorizontal="true"
 		android:onClick="startGame"
-		android:text="@string/game_data_retry"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/full_guide" />
+		android:text="@string/game_data_retry" />
 
 	<ImageView
 		android:id="@+id/gamepad_icon"
 		android:layout_width="247dp"
 		android:layout_height="154dp"
 		android:layout_marginTop="16dp"
+		android:layout_below="@+id/gamepad_text"
+		android:layout_centerHorizontal="true"
 		android:src="@drawable/gamepad"
-		android:visibility="gone"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/gamepad_text" />
+		android:visibility="gone" />
 
 	<TextView
 		android:id="@+id/gamepad_text"
-		android:layout_width="0dp"
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
 		android:layout_marginEnd="16dp"
+		android:layout_below="@+id/import_buttons"
 		android:text="@string/gamepad_tv_text"
-		android:visibility="gone"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/import_buttons" />
+		android:visibility="gone" />
 
-	<android.support.constraint.Group android:layout_width="wrap_content"
-		android:layout_height="wrap_content" />
-
-</android.support.constraint.ConstraintLayout>
+</RelativeLayout>

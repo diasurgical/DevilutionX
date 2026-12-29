@@ -11,7 +11,6 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.TextView;
@@ -184,7 +183,7 @@ public class DataActivity extends Activity {
 	 */
 	private class DownloadReceiver extends BroadcastReceiver {
 		@Override
-		public void onReceive(@NonNull Context context, @NonNull Intent intent) {
+		public void onReceive(Context context, Intent intent) {
 			long receivedID = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
 			DownloadManager mgr = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
 
