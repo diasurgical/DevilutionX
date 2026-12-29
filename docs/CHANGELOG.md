@@ -57,16 +57,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix music not unmuting after a level transition while unfocused with Auto Pause On Focus Lost disabled
 - Fix a broken wall tile in the Catacombs
 
+#### Controls
+
+- Gamepad: Fix the wrong item being used or moved when pressing two action buttons at once with the stash open
+
 #### Stability / Performance / System
 
 - Fix game freezing while generating some Catacombs levels
 - Fix crash when a level has no regular monsters to place
 - Fix undefined behavior when processing network packets
-- Fix crashes related to player graphics rendering in death state
+- Fix crash when assigning stat points while dead
 - Validate player indices, player names, echo packets and level data received over the network
 - Validate spell IDs when loading save games
 - Fix saves being wiped or damaged when saving fails or is interrupted
 - Show a message when the game could not be saved
+- Hide "New Hero" when there is no room for more heroes
+
+### Known issues
+
+#### Platforms
+
+- PS4 and Xbox (original) builds are not available for this release
 
 ## DevilutionX 1.5.5
 
@@ -229,7 +240,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Known Issues
 
-- Some builds (like Amiga) are not ready yet and will be uploaded over the next couple of days
+- An Amiga build is not available for this release
 
 ## DevilutionX 1.5.2
 
