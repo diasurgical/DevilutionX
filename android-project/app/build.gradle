@@ -15,7 +15,7 @@ android {
 		}
 		minSdkVersion 21
 		targetSdkVersion 36
-		versionCode 32
+		versionCode 33
 		versionName project.file('../../VERSION').text.trim()
 		externalNativeBuild {
 			cmake {
