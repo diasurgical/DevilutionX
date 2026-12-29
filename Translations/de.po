@@ -12273,3 +12273,19 @@ msgstr ","
 #~ "ein guter Arbeitstag. Muss daran denken, noch mehr Fledermaus-Guano und "
 #~ "schwarze Kerzen von Adria zu bestellen; Mein Vorrat geht ein langsam zur "
 #~ "Neige."
+
+#: Source/options.cpp
+msgid "Continue After Diablo"
+msgstr "Nach Diablo weiterspielen"
+
+#: Source/options.cpp
+msgid "Keep playing after defeating Diablo instead of ending the game. Singleplayer only."
+msgstr "Nach dem Sieg über Diablo weiterspielen, statt das Spiel zu beenden. Nur im Einzelspieler."
+
+#: Source/diablo.cpp
+msgid "Diablo defeated"
+msgstr "Diablo besiegt"
+
+#: Source/diablo.cpp
+msgid "This game is complete. Enable Continue After Diablo in Settings > Gameplay to continue, or start a new game with your character."
+msgstr "Dieses Spiel ist abgeschlossen. Aktiviere unter Einstellungen > Spiel „Nach Diablo weiterspielen“, um fortzufahren, oder starte ein neues Spiel mit deinem Charakter."

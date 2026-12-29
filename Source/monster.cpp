@@ -879,8 +879,16 @@ void DiabloDeath(Monster &diablo, bool sendmsg)
 	quest._qactive = QUEST_DONE;
 	if (sendmsg)
 		NetSendCmdQuest(true, quest);
-	sgbSaveSoundOn = gbSoundOn;
+	if (!gbIsMultiplayer) {
+		Player &myPlayer = *MyPlayer;
+		myPlayer.pDiabloKillLevel = std::max(myPlayer.pDiabloKillLevel, static_cast<uint8_t>(sgGameInitInfo.nDifficulty + 1));
+	}
+
 	gbProcessPlayers = false;
+	if (!ShouldEndGameOnDiabloDeath())
+		return;
+
+	sgbSaveSoundOn = gbSoundOn;
 	for (size_t i = 0; i < ActiveMonsterCount; i++) {
 		const int monsterId = ActiveMonsters[i];
 		Monster &monster = Monsters[monsterId];
@@ -902,10 +910,6 @@ void DiabloDeath(Monster &diablo, bool sendmsg)
 	diablo.var3 = ViewPosition.x << 16;
 	diablo.position.temp.x = ViewPosition.y << 16;
 	diablo.position.temp.y = (int)((diablo.var3 - (diablo.position.tile.x << 16)) / (float)dist);
-	if (!gbIsMultiplayer) {
-		Player &myPlayer = *MyPlayer;
-		myPlayer.pDiabloKillLevel = std::max(myPlayer.pDiabloKillLevel, static_cast<uint8_t>(sgGameInitInfo.nDifficulty + 1));
-	}
 }
 
 void SpawnLoot(Monster &monster, bool sendmsg)
@@ -1497,35 +1501,81 @@ void ShrinkLeaderPacksize(const Monster &monster)
 	}
 }
 
-void MonsterDeath(Monster &monster)
+constexpr int DiabloDeathAnimationTicks = 140;
+constexpr uint8_t DiabloDeathLightRadius = 8;
+
+void MoveViewToDiablo(const Monster &monster)
 {
-	monster.var1++;
-	if (monster.type().type == MT_DIABLO) {
-		if (monster.position.tile.x < ViewPosition.x) {
-			ViewPosition.x--;
-		} else if (monster.position.tile.x > ViewPosition.x) {
-			ViewPosition.x++;
-		}
+	if (monster.position.tile.x < ViewPosition.x) {
+		ViewPosition.x--;
+	} else if (monster.position.tile.x > ViewPosition.x) {
+		ViewPosition.x++;
+	}
 
-		if (monster.position.tile.y < ViewPosition.y) {
-			ViewPosition.y--;
-		} else if (monster.position.tile.y > ViewPosition.y) {
-			ViewPosition.y++;
-		}
+	if (monster.position.tile.y < ViewPosition.y) {
+		ViewPosition.y--;
+	} else if (monster.position.tile.y > ViewPosition.y) {
+		ViewPosition.y++;
+	}
+}
 
-		if (monster.var1 == 140)
-			PrepDoEnding();
-	} else if (monster.animInfo.isLastFrame()) {
+void FinishMonsterDeath(Monster &monster, bool leaveCorpse = true)
+{
+	if (leaveCorpse) {
 		if (monster.isUnique())
 			AddCorpse(monster.position.tile, monster.corpseId, monster.direction);
 		else
 			AddCorpse(monster.position.tile, monster.type().corpseId, monster.direction);
+	}
 
-		dMonster[monster.position.tile.x][monster.position.tile.y] = 0;
-		MarkWalkabilityChanged();
-		monster.isInvalid = true;
+	dMonster[monster.position.tile.x][monster.position.tile.y] = 0;
+	MarkWalkabilityChanged();
+	monster.isInvalid = true;
+	M_UpdateRelations(monster);
+}
 
-		M_UpdateRelations(monster);
+Monster *FindDiabloVictorySequence()
+{
+	if (ShouldEndGameOnDiabloDeath() || Quests[Q_DIABLO]._qactive != QUEST_DONE || leveltype == DTYPE_TOWN)
+		return nullptr;
+
+	for (size_t i = 0; i < ActiveMonsterCount; ++i) {
+		Monster &monster = Monsters[ActiveMonsters[i]];
+		if (!monster.isInvalid && monster.mode == MonsterMode::Death && monster.type().type == MT_DIABLO)
+			return &monster;
+	}
+	return nullptr;
+}
+
+const char *GetDiabloVictoryMovie()
+{
+	switch (MyPlayer->_pClass) {
+	case HeroClass::Sorcerer:
+	case HeroClass::Monk:
+		return "gendata\\diabvic1.smk";
+	case HeroClass::Warrior:
+	case HeroClass::Barbarian:
+		return "gendata\\diabvic2.smk";
+	default:
+		return "gendata\\diabvic3.smk";
+	}
+}
+
+void MonsterDeath(Monster &monster)
+{
+	if (monster.type().type == MT_DIABLO) {
+		// With continuation enabled the game loop processes this animation separately,
+		// so the rest of the world remains unchanged until the victory sequence ends.
+		if (!ShouldEndGameOnDiabloDeath())
+			return;
+		monster.var1++;
+		MoveViewToDiablo(monster);
+		if (monster.var1 == DiabloDeathAnimationTicks)
+			PrepDoEnding();
+	} else {
+		monster.var1++;
+		if (monster.animInfo.isLastFrame())
+			FinishMonsterDeath(monster);
 	}
 }
 
@@ -4081,6 +4131,64 @@ void M_UpdateRelations(const Monster &monster)
 	ShrinkLeaderPacksize(monster);
 }
 
+bool IsDiabloVictorySequenceActive()
+{
+	return FindDiabloVictorySequence() != nullptr;
+}
+
+bool ProcessDiabloVictorySequence()
+{
+	Monster *diablo = FindDiabloVictorySequence();
+	if (diablo == nullptr)
+		return false;
+
+	gbProcessPlayers = false;
+	gGameLogicStep = GameLogicStep::None;
+	if (PauseMode == 2)
+		return true;
+
+	// Keep the original camera and animation timing, without killing or advancing
+	// any of the other monsters, players, missiles, or objects during the scene.
+	if (diablo->var1 == 0)
+		diablo->position.temp = ViewPosition;
+	if (diablo->lightId == NO_LIGHT)
+		diablo->lightId = AddLight(diablo->position.tile, DiabloDeathLightRadius);
+	DoVision(diablo->position.tile, DiabloDeathLightRadius, MAP_EXP_NONE, true);
+	MoveViewToDiablo(*diablo);
+	++diablo->var1;
+	if (diablo->var1 < DiabloDeathAnimationTicks) {
+		diablo->animInfo.processAnimation();
+		ProcessLightList();
+		sound_update();
+		RedrawViewport();
+		return true;
+	}
+
+	// Remove only Diablo and his temporary spotlight. Restore the player's
+	// camera and visibility before drawing the dungeon again after the movies.
+	const Point originalView = diablo->position.temp;
+	ViewPosition = InDungeonBounds(originalView) && originalView.WalkingDistance(MyPlayer->position.tile) <= 2
+	    ? originalView
+	    : Point { MyPlayer->position.tile };
+	AddUnLight(diablo->lightId);
+	diablo->lightId = NO_LIGHT;
+	DoUnVision(diablo->position.tile, DiabloDeathLightRadius);
+	FinishMonsterDeath(*diablo, /*leaveCorpse=*/false);
+	DeleteMonsterList();
+	RedoPlayerVision();
+	ProcessLightList();
+	ProcessVisionList();
+
+	if (!gbIsSpawn && !HeadlessMode) {
+		// Show the original looping end card briefly, then resume gameplay.
+		PlayInGameMovies({ GetDiabloVictoryMovie(), "gendata\\diabend.smk" }, "gendata\\loopdend.smk", 3000);
+		music_start(GetLevelMusic(leveltype));
+	}
+	gbProcessPlayers = true;
+	RedrawEverything();
+	return true;
+}
+
 void DoEnding()
 {
 	if (gbIsMultiplayer) {
@@ -4096,19 +4204,7 @@ void DoEnding()
 	if (gbIsSpawn)
 		return;
 
-	switch (MyPlayer->_pClass) {
-	case HeroClass::Sorcerer:
-	case HeroClass::Monk:
-		play_movie("gendata\\diabvic1.smk", false);
-		break;
-	case HeroClass::Warrior:
-	case HeroClass::Barbarian:
-		play_movie("gendata\\diabvic2.smk", false);
-		break;
-	default:
-		play_movie("gendata\\diabvic3.smk", false);
-		break;
-	}
+	play_movie(GetDiabloVictoryMovie(), false);
 	play_movie("gendata\\diabend.smk", false);
 
 	const bool bMusicOn = gbMusicOn;

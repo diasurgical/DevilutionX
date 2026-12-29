@@ -10679,3 +10679,19 @@ msgstr ""
 #: Source/utils/format_int.cpp:28 Source/utils/format_int.cpp:64
 msgid ","
 msgstr ""
+
+#: Source/options.cpp
+msgid "Continue After Diablo"
+msgstr ""
+
+#: Source/options.cpp
+msgid "Keep playing after defeating Diablo instead of ending the game. Singleplayer only."
+msgstr ""
+
+#: Source/diablo.cpp
+msgid "Diablo defeated"
+msgstr ""
+
+#: Source/diablo.cpp
+msgid "This game is complete. Enable Continue After Diablo in Settings > Gameplay to continue, or start a new game with your character."
+msgstr ""

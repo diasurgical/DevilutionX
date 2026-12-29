@@ -4,11 +4,14 @@
  * Implementation of video playback.
  */
 
+#include "movie.h"
+
 #include <cstdint>
 
 #ifdef USE_SDL3
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_keycode.h>
+#include <SDL3/SDL_timer.h>
 #else
 #include <SDL.h>
 #endif
@@ -34,7 +37,7 @@ bool movie_playing;
 /** Should the movie play in a loop. */
 bool loop_movie;
 
-void play_movie(const char *pszMovie, bool userCanClose)
+void play_movie(const char *pszMovie, bool userCanClose, uint32_t maxDurationMs)
 {
 	if (demo::IsRunning())
 		return;
@@ -56,7 +59,8 @@ void play_movie(const char *pszMovie, bool userCanClose)
 	if (SVidPlayBegin(pszMovie, loop_movie ? 0x100C0808 : 0x10280808)) {
 		SDL_Event event;
 		uint16_t modState;
-		while (movie_playing) {
+		const auto playbackStart = SDL_GetTicks();
+		while (movie_playing && (maxDurationMs == 0 || SDL_GetTicks() - playbackStart < maxDurationMs)) {
 			while (movie_playing && FetchMessage(&event, &modState)) {
 				for (const ControllerButtonEvent ctrlEvent : ToControllerButtonEvents(event)) {
 					if (!SkipsMovie(ctrlEvent, userCanClose))
@@ -127,8 +131,20 @@ void play_movie(const char *pszMovie, bool userCanClose)
 
 void PlayInGameMovie(const char *pszMovie)
 {
+	PlayInGameMovies({ pszMovie });
+}
+
+void PlayInGameMovies(std::initializer_list<const char *> movies, const char *endCard, uint32_t endCardDurationMs)
+{
 	PaletteFadeOut(8);
-	play_movie(pszMovie, false);
+	for (const char *movie : movies)
+		play_movie(movie, false);
+	if (endCard != nullptr && endCardDurationMs != 0) {
+		const bool previousLoop = loop_movie;
+		loop_movie = true;
+		play_movie(endCard, true, endCardDurationMs);
+		loop_movie = previousLoop;
+	}
 	ClearScreenBuffer();
 	RedrawEverything();
 	scrollrt_draw_game_screen();
