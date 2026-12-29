@@ -11,22 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Features
 
-#### Gameplay
+#### Platforms
 
-- Hellfire: Use Hellfire's own default quick messages
-
-#### Graphics / Audio
-
-- Bring back the Upscale option in the settings menu
+- Android: Size the game correctly when the on-screen keyboard is hidden
 
 ### Bug Fixes
 
-#### Platforms
+#### Gameplay
 
-- Amiga: Fix crash on startup
-- Amiga: Fix missing info panel text and broken progress bar
-- Android: Bring back the options to quit the game
-- Android: Size the game correctly when the on-screen keyboard is hidden
+- Diablo: Correct Diablo's armor class
+- Diablo: Monsters on Nightmare and Hell gets half the health bonus in Single Player
+- Hellfire: Crypt decorations are no longer placed over doors and set pieces
+- Hellfire: Quick and Fast Attack now also speed up bow attacks
+- Hellfire: Use Hellfire's own default quick messages
+- Spawn: Items no longer roll affixes and unique items that are not in the shareware version
+- Fix Cost of Wisdom shrine resetting base mana to 0
+- Fix crash when loading a save with invalid light sources
 
 #### Multiplayer
 
@@ -39,28 +39,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix crashes and memory corruption caused by malformed network messages from other players
 - Fix golems being invisible to joining players if an earlier golem had died on the level
 
-#### Translations
-
-- Fix crash when showing staff charges in Greek
-
-#### Gameplay
-
-- Diablo: Correct Diablo's armor class
-- Diablo: Monsters on Nightmare and Hell gets half the health bonus in Single Player
-- Hellfire: Crypt decorations are no longer placed over doors and set pieces
-- Hellfire: Quick and Fast Attack now also speed up bow attacks
-- Shareware: Items no longer roll affixes and unique items that are not in the shareware version
-- Fix Cost of Wisdom shrine resetting base mana to 0
-- Fix crash when loading a save with invalid light sources
-
 #### Graphics / Audio
 
-- Fix light sources jittering when moving between tiles
+- Bring back the Upscale option in the settings menu
 - Fix the screen freezing when changing the resolution
 - Fix crash when Integer Scaling is enabled and the resolution is larger than the display
 - Fix stray pixels in some player animations
 - Fix music not unmuting after a level transition while unfocused with Auto Pause On Focus Lost disabled
 - Fix a broken wall tile in the Catacombs
+
+#### Platforms
+
+- Amiga: Fix crash on startup
+- Amiga: Fix missing info panel text and broken progress bar
+- Android: Bring back the options to quit the game
 
 #### Controls
 
@@ -77,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix saves being wiped or damaged when saving fails or is interrupted
 - Show a message when the game could not be saved
 - Hide "New Hero" when there is no room for more heroes
+- Fix crash when showing staff charges in Greek
 
 ### Known issues
 
