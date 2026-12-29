@@ -7,12 +7,10 @@ import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
-import android.os.Build;
-import android.support.annotation.Nullable;
 import android.os.Bundle;
-import android.support.annotation.RequiresApi;
-import android.support.v4.provider.DocumentFile;
+import android.provider.OpenableColumns;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
@@ -36,7 +34,6 @@ public class ImportActivity extends Activity {
 	private static final String RECOMMENDED_FILE_BROWSER_PACKAGE = "dev.dworks.apps.anexplorer";
 	private boolean userConfirmed = false;
 
-	@RequiresApi(api = Build.VERSION_CODES.KITKAT)
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -49,7 +46,7 @@ public class ImportActivity extends Activity {
 	}
 
 	@Override
-	protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
 		if (requestCode != IMPORT_REQUEST_CODE)
 			return;
 
@@ -177,14 +174,25 @@ public class ImportActivity extends Activity {
 		return uriList;
 	}
 
+	private String getFileName(Uri uri) {
+		String[] projection = { OpenableColumns.DISPLAY_NAME };
+		try (Cursor cursor = getContentResolver().query(uri, projection, null, null, null)) {
+			if (cursor != null && cursor.moveToFirst())
+				return cursor.getString(0);
+		} catch (RuntimeException exception) {
+			// Document providers can throw arbitrary exceptions through the query
+			Log.w("getFileName", "Failed to query display name", exception);
+		}
+		return null;
+	}
+
 	private ArrayList<String> getFileNames(ArrayList<Uri> uriList) {
 		ArrayList<String> fileNames = new ArrayList<>();
 		for (Uri uri : uriList) {
-			DocumentFile file = DocumentFile.fromSingleUri(getApplicationContext(), uri);
-			if (file == null)
+			String fileName = getFileName(uri);
+			if (fileName == null)
 				continue;
 
-			String fileName = file.getName();
 			fileNames.add(fileName);
 		}
 		return fileNames;
@@ -209,11 +217,10 @@ public class ImportActivity extends Activity {
 		if (fileUri == null)
 			return;
 
-		DocumentFile file = DocumentFile.fromSingleUri(getApplicationContext(), fileUri);
-		if (file == null)
+		String fileName = getFileName(fileUri);
+		if (fileName == null)
 			return;
 
-		String fileName = file.getName();
 		ExternalFilesManager fileManager = new ExternalFilesManager(this);
 		File externalFile = fileManager.getFile(fileName);
 

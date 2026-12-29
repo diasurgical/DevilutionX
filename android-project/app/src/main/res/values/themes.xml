@@ -1,9 +1,9 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
 	<!-- Base application theme. -->
-	<style name="Theme.MyApplication" parent="Theme.AppCompat.Light.DarkActionBar">
+	<style name="Theme.MyApplication" parent="android:Theme.Material.Light.NoActionBar">
 		<!-- Primary brand color. -->
-		<item name="colorPrimary">@color/red</item>
-		<item name="colorPrimaryDark">@color/darkred</item>
-		<item name="colorAccent">@color/darkred</item>
+		<item name="android:colorPrimary">@color/red</item>
+		<item name="android:colorPrimaryDark">@color/darkred</item>
+		<item name="android:colorAccent">@color/darkred</item>
 	</style>
 </resources>
