@@ -789,7 +789,7 @@ GraphicsOptions::GraphicsOptions()
 #endif
 #ifndef USE_SDL1
     , upscale("Upscale", OptionEntryFlags::Invisible | OptionEntryFlags::CantChangeInGame | OptionEntryFlags::RecreateUI, N_("Upscale"), N_("Enables image scaling from the game resolution to your monitor resolution. Prevents changing the monitor resolution and allows window resizing."),
-#if defined(NXDK) || defined(__DJGPP__)
+#if defined(NXDK) || defined(__DJGPP__) || defined(__wii__)
           false
 #else
           true

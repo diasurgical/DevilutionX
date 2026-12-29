@@ -2,7 +2,7 @@
 set(ASAN OFF)
 set(UBSAN OFF)
 set(BUILD_TESTING OFF)
-set(UNPACKED_MPQS ON)
+set(MPQFS_FILE_BUFFER_SIZE 32768)
 set(DEVILUTIONX_SYSTEM_LIBSODIUM OFF)
 set(DEVILUTIONX_SYSTEM_SDL_IMAGE OFF)
 set(DEVILUTIONX_STATIC_LIBSODIUM ON)
@@ -15,3 +15,5 @@ set(NONET ON)
 # The 3ds build handles the stripping in a custom way.
 set(DEVILUTIONX_DISABLE_STRIP ON)
 
+# Per-pixel lighting is too slow on the Wii.
+set(DEFAULT_PER_PIXEL_LIGHTING false)

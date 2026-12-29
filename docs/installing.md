@@ -186,10 +186,9 @@ If you'd like to use this option, scan the QR code below.
 
 <details><summary>Nintendo Wii</summary>
 
-- Copy `devilution.dol`, the `assets` and `mods` folders from `devilutionx-wii.zip` to `apps/devilutionx/` on your SD card
-- Rename `devilution.dol` to `boot.dol`
-- Copy the MPQ files to `deviltuionx` folder and unpack them using
-using `unpack_and_minify` from https://github.com/diasurgical/devilutionx-mpq-tools/.
+- Copy `devilutionx.dol`, the `assets` and `mods` folders from `devilutionx-wii.zip` to `apps/devilutionx/` on your SD card
+- Rename `devilutionx.dol` to `boot.dol`
+- Copy the MPQ files to `deviltuionx` folder.
 
 [Nintendo Wii manual](/docs/manual/platforms/wii.md)
 
