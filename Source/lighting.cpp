@@ -14,6 +14,7 @@
 
 #include "automap.h"
 #include "engine/displacement.hpp"
+#include "engine/light_tables.hpp"
 #include "engine/lighting_defs.hpp"
 #include "engine/load_file.hpp"
 #include "engine/point.hpp"
@@ -21,6 +22,7 @@
 #include "engine/world_tile.hpp"
 #include "levels/tile_properties.hpp"
 #include "objects.h"
+#include "options.h"
 #include "player.h"
 #include "utils/attributes.h"
 #include "utils/is_of.hpp"
@@ -80,11 +82,34 @@ DVL_ALWAYS_INLINE uint8_t GetLight(Point position)
 	return dLight[position.x][position.y];
 }
 
+// Tiles reached by the light currently being applied, rebuilt for each light in DoLighting.
+bool lightReaches[MAXDUNX][MAXDUNY];
+
 bool TileAllowsLight(Point position)
 {
 	if (!InDungeonBounds(position))
 		return false;
 	return !TileHasAny(position, TileProperties::BlockLight);
+}
+
+/**
+ * @brief Marks the tiles a light reaches: all of them in its range, or only those it can see when
+ * it is occluded, stopping at tiles that block light.
+ *
+ * Reuses the vision ray cast so that light and sight agree on what can be seen through a gap.
+ */
+void MarkLightReaches(Point position, uint8_t radius, bool occluded)
+{
+	const int left = std::max(0, position.x - radius);
+	const int right = std::min(MAXDUNX - 1, position.x + radius);
+	const int top = std::max(0, position.y - radius);
+	const int bottom = std::min(MAXDUNY - 1, position.y + radius);
+	for (int x = left; x <= right; ++x) {
+		std::memset(&lightReaches[x][top], occluded ? 0 : 1, bottom - top + 1);
+	}
+	if (!occluded)
+		return; // The hero's light: its shadow comes from the per-pixel lightmap shadow instead.
+	DoVision(position, radius, [](Point point) { lightReaches[point.x][point.y] = true; }, [](Point) {}, [](Point point) { return TileAllowsLight(point); }, [](Point point) { return InDungeonBounds(point); });
 }
 
 void DoVisionFlags(Point position, MapExplorationType doAutomap, bool visible)
@@ -114,10 +139,28 @@ void DoUnLight(Point position, uint8_t radius)
 	}
 }
 
-void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset)
+Point LightSubTilePosition(Point tile, DisplacementOf<int8_t> offset)
+{
+	// Keep in sync with DoLighting, which normalises the offset the same way.
+	if (offset.deltaX < 0) {
+		offset.deltaX += 8;
+		tile.x -= 1;
+	}
+	if (offset.deltaY < 0) {
+		offset.deltaY += 8;
+		tile.y -= 1;
+	}
+	return { tile.x * 32 + offset.deltaX * 4, tile.y * 32 + offset.deltaY * 4 };
+}
+
+void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded)
 {
 	assert(radius >= 0 && radius <= NumLightRadiuses);
 	assert(InDungeonBounds(position));
+
+	// Light does not pass walls: it only reaches the tiles visible from the light itself.
+	const bool lineOfSight = occluded && *GetOptions().Graphics.perPixelLighting && *GetOptions().Graphics.lineOfSightLighting;
+	MarkLightReaches(position, static_cast<uint8_t>(std::min<int>(radius + 1, static_cast<int>(NumLightRadiuses) - 1)), lineOfSight);
 
 	DisplacementOf<int8_t> light = {};
 	DisplacementOf<int8_t> block = {};
@@ -168,7 +211,7 @@ void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset)
 					continue;
 				const Point temp = position + (Displacement { x, y }).Rotate(-i);
 				const uint8_t v = LightFalloffs[radius][linearDistance];
-				if (!InDungeonBounds(temp))
+				if (!InDungeonBounds(temp) || !lightReaches[temp.x][temp.y])
 					continue;
 				if (v < GetLight(temp))
 					SetLight(temp, v);
@@ -391,7 +434,9 @@ void ProcessLightList()
 		}
 		if (TileHasAny(light.position.tile, TileProperties::Solid))
 			continue; // Monster hidden in a wall, don't spoil the surprise
-		DoLighting(light.position.tile, light.radius, light.position.offset);
+		// The player's own light stays unoccluded: it is shadowed per pixel by the lightmap.
+		const bool occluded = MyPlayer == nullptr || &light != &Lights[MyPlayer->lightId];
+		DoLighting(light.position.tile, light.radius, light.position.offset, occluded);
 	}
 
 	UpdateLighting = false;

@@ -49,7 +49,13 @@ extern bool DisableLighting;
 extern bool UpdateLighting;
 
 void DoUnLight(Point position, uint8_t radius);
-void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset);
+void DoLighting(Point position, uint8_t radius, DisplacementOf<int8_t> offset, bool occluded = true);
+/**
+ * @brief Converts the hero's light tile and 1/8-tile offset into one position in 1/32-tile units,
+ * so the shadow is cast from the light's sub-tile spot and not the tile centre, e.g. while the
+ * hero walks.
+ */
+Point LightSubTilePosition(Point tile, DisplacementOf<int8_t> offset);
 void DoUnVision(Point position, uint8_t radius);
 void DoVision(Point position, uint8_t radius, MapExplorationType doAutomap, bool visible);
 std::expected<void, std::string> LoadTrns();
