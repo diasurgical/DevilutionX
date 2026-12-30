@@ -726,6 +726,7 @@ void LoadItemData()
 {
 	LoadItemDat();
 	LoadUniqueItemDat();
+	// BUGFIX: the minLevel of "King's" (28) is lower than that of the weaker "Champion's" (40), likely a typo.
 	LoadItemAffixesDat("txtdata\\items\\item_prefixes.tsv", ItemPrefixes);
 	LoadItemAffixesDat("txtdata\\items\\item_suffixes.tsv", ItemSuffixes);
 }

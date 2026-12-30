@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug Fixes
 
+#### Gameplay
+
+- Diablo: Show the correct monster health for Nightmare and Hell in Single Player
+- Diablo: Acid and magma balls no longer hang in place when fired at their own tile
+
 #### Graphics / Audio
 
 - Image ghosting visible on border of map in higher resolutions

@@ -4482,12 +4482,8 @@ void PrintMonstHistory(int mt)
 		minHP = std::max(minHP, 1);
 		maxHP = std::max(maxHP, 1);
 
-		int hpBonusNightmare = 100;
-		int hpBonusHell = 200;
-		if (gbIsHellfire) {
-			hpBonusNightmare = (!gbIsMultiplayer ? 50 : 100);
-			hpBonusHell = (!gbIsMultiplayer ? 100 : 200);
-		}
+		const int hpBonusNightmare = gbIsMultiplayer ? 100 : 50;
+		const int hpBonusHell = gbIsMultiplayer ? 200 : 100;
 		if (sgGameInitInfo.nDifficulty == DIFF_NIGHTMARE) {
 			minHP = 3 * minHP + hpBonusNightmare;
 			maxHP = 3 * maxHP + hpBonusNightmare;
