@@ -350,7 +350,9 @@ void gamemenu_save_game(bool /*bActivate*/)
 	const uint32_t currentTime = SDL_GetTicks();
 	SaveGame();
 	ClrDiabloMsg();
-	InitDiabloMsg(EMSG_GAME_SAVED, currentTime + 1000 - SDL_GetTicks());
+	const uint32_t elapsed = SDL_GetTicks() - currentTime;
+	const uint32_t duration = elapsed < 1000 ? 1000 - elapsed : 1000;
+	InitDiabloMsg(EMSG_GAME_SAVED, duration);
 	RedrawEverything();
 	NewCursor(CURSOR_HAND);
 	if (CornerStone.activated) {

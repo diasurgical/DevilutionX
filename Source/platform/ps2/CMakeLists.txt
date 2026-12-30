@@ -14,4 +14,14 @@ target_link_libraries(libdevilutionx_ps2 PUBLIC
 target_link_options(libdevilutionx_ps2 INTERFACE
   "LINKER:--wrap=SDL_CreateThreadInternal"
   "LINKER:--wrap=gsKit_init_global_custom"
+  "LINKER:--wrap=_open_r"
+  "LINKER:--wrap=_read_r"
+  "LINKER:--wrap=_write_r"
+  "LINKER:--wrap=_lseek_r"
+  "LINKER:--wrap=_close_r"
+  "LINKER:--wrap=_stat_r"
+  "LINKER:--wrap=_fstat_r"
+  "LINKER:--wrap=_unlink_r"
+  "LINKER:--wrap=_rename_r"
+  "LINKER:--wrap=audsrv_wait_audio"
 )

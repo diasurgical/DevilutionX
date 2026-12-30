@@ -40,6 +40,7 @@ public:
 
 private:
 	std::string path_;
+	std::string tmpPath_;
 	mpqfs_writer_t *writer_ = nullptr;
 };
 
