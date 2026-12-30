@@ -111,6 +111,8 @@ protected:
 #ifndef UNPACKED_SAVES
 TEST_F(StashTest, FailedSaveKeepsStashDirty)
 {
+	const bool oldIsSpawn = gbIsSpawn;
+	gbIsSpawn = false;
 	const std::string oldPrefPath = paths::PrefPath();
 	paths::SetPrefPath(paths::BasePath());
 	const std::string stashPath = paths::PrefPath() + "stash.sv";
@@ -134,6 +136,7 @@ TEST_F(StashTest, FailedSaveKeepsStashDirty)
 
 	RemoveFile(stashPath.c_str());
 	paths::SetPrefPath(oldPrefPath);
+	gbIsSpawn = oldIsSpawn;
 }
 #endif
 
