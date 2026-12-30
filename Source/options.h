@@ -186,7 +186,7 @@ public:
 	{
 		return value;
 	}
-	void SetValue(bool value);
+	virtual void SetValue(bool value);
 
 	[[nodiscard]] OptionEntryType GetType() const override;
 	[[nodiscard]] std::string_view GetValueDescription() const override;
@@ -196,6 +196,39 @@ public:
 private:
 	bool defaultValue;
 	bool value;
+};
+
+/**
+ * @brief Per-pixel lighting; line of sight lighting is only offered with it.
+ */
+class OptionEntryPerPixelLighting : public OptionEntryBoolean {
+public:
+	using OptionEntryBoolean::OptionEntryBoolean;
+	void SetValue(bool value) override;
+	void LoadFromIni(std::string_view category) override;
+
+private:
+	void UpdateDependentOptions() const;
+};
+
+/**
+ * @brief Line of sight lighting; sprite shadows are only offered with it.
+ */
+class OptionEntryLineOfSightLighting : public OptionEntryBoolean {
+public:
+	using OptionEntryBoolean::OptionEntryBoolean;
+	void SetValue(bool value) override;
+	void LoadFromIni(std::string_view category) override;
+};
+
+/**
+ * @brief Sprite shadows; their tuning options are only offered with them.
+ */
+class OptionEntrySpriteShadows : public OptionEntryBoolean {
+public:
+	using OptionEntryBoolean::OptionEntryBoolean;
+	void SetValue(bool value) override;
+	void LoadFromIni(std::string_view category) override;
 };
 
 class OptionEntryListBase : public OptionEntryBase {
@@ -564,7 +597,19 @@ struct GraphicsOptions : OptionCategoryBase {
 	/** @brief Zoom on start. */
 	OptionEntryBoolean zoom;
 	/** @brief Subtile lighting for smoother light gradients. */
-	OptionEntryBoolean perPixelLighting;
+	OptionEntryPerPixelLighting perPixelLighting;
+	/** @brief Walls block light: only the tiles the hero can see are lit. */
+	OptionEntryLineOfSightLighting lineOfSightLighting;
+	/** @brief Monsters and objects cast shadows from their sprite outline. */
+	OptionEntrySpriteShadows spriteShadows;
+	/** @brief Height of the hero's light above the floor, in quarter tiles. */
+	OptionEntryInt<int> lightHeight;
+	/** @brief Pixels the sprite shadow edge is softened over. */
+	OptionEntryInt<int> spriteBlur;
+	/** @brief Pixels the sprite shadow outline is widened by. */
+	OptionEntryInt<int> spriteWiden;
+	/** @brief Percent of the light a sprite shadow keeps. */
+	OptionEntryInt<int> spriteBounce;
 	/** @brief Enable color cycling animations. */
 	OptionEntryBoolean colorCycling;
 	/** @brief Use alternate nest palette. */
