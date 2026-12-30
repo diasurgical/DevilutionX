@@ -3438,7 +3438,7 @@ msgstr "Su al livello del Covo {:d}"
 #: Source/levels/trigs.cpp:661
 #, c++-format
 msgid "Up to Crypt level {:d}"
-msgstr "Giù al livello della Cripta {:d}"
+msgstr "Su al livello della Cripta {:d}"
 
 #: Source/levels/trigs.cpp:671 Source/translation_dummy.cpp:646
 msgid "Cornerstone of the World"
