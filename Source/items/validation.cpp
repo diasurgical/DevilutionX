@@ -187,6 +187,12 @@ bool IsItemDeltaValid(const TCmdPItem &itemDelta)
 		return true;
 	if (!IsItemAvailable(idx))
 		return false;
+
+	// Items from dungeon generation are only looked up by their key attributes and never recreated from the delta.
+	// They normally have CF_PREGEN set, which IsItemValid() rejects because items in the inventory can't have it.
+	if (itemDelta.bCmd != TCmdPItem::DroppedItem)
+		return true;
+
 	Item item = {};
 	RecreateItem(*MyPlayer, itemDelta.item, item);
 	return IsItemValid(*MyPlayer, item);

@@ -41,6 +41,7 @@ set(tests
   lua_events_test
   math_test
   missiles_test
+  msg_test
   multi_logging_test
   pack_test
   player_test

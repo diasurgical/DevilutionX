@@ -1,15 +1,16 @@
 name: RetroFW Release Build
 
 on:
-  release:
-    types: [published]
-    paths-ignore:
-      - '*.md'
-      - 'docs/**'
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build'
+        required: true
+        type: string
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: RetroFW Release Build-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -20,6 +21,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        ref: ${{ inputs.tag }}
 
     - name: Create Build Environment
       run: >
@@ -41,12 +43,5 @@ jobs:
       if: ${{ !env.ACT }}
       uses: actions/upload-artifact@v7
       with:
-        name: devilutionx-retrofw.opk.zip
+        name: devilutionx-retrofw.opk
         path: build-retrofw/devilutionx-retrofw.opk
-
-    - name: Update Release
-      if: ${{ github.event_name == 'release' && !env.ACT }}
-      uses: svenstaro/upload-release-action@v2
-      with:
-        file: "build-retrofw/devilutionx-retrofw.opk"
-        overwrite: true

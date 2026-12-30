@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #ifdef USE_SDL3
@@ -118,9 +120,11 @@ void CalculatePreferredWindowSize(int &width, int &height)
 	}
 
 	if (*GetOptions().Graphics.integerScaling) {
-		const int factor = std::min(mode.w / width, mode.h / height);
-		width = mode.w / factor;
-		height = mode.h / factor;
+		// The factor would be 0 if the resolution exceeds the display, use the display's own resolution in that case.
+		const int factor = std::max(std::min(mode.w / width, mode.h / height), 1);
+		// The UI needs at least 640x480, even if the display is smaller than that.
+		width = std::max(mode.w / factor, 640);
+		height = std::max(mode.h / factor, 480);
 		return;
 	}
 
@@ -132,6 +136,70 @@ void CalculatePreferredWindowSize(int &width, int &height)
 	} else {
 		height = mode.h * width / mode.w;
 	}
+}
+#endif
+
+#ifndef USE_SDL1
+/**
+ * @brief Destroys the renderer so that the window surface can be used instead
+ */
+void FreeRenderer()
+{
+	if (renderer == nullptr)
+		return;
+
+#if defined(_WIN32) && !defined(NXDK)
+#ifdef USE_SDL3
+	const char *rendererName = SDL_GetRendererName(renderer);
+#else
+	SDL_RendererInfo rendererInfo {};
+	SDL_GetRendererInfo(renderer, &rendererInfo);
+	const char *rendererName = rendererInfo.name;
+#endif
+	const bool wasDirect3D = rendererName != nullptr && std::string_view(rendererName).starts_with("direct3d");
+#endif
+
+	texture.reset();
+#ifdef PSP
+	PspRightTexture.reset();
+#endif
+	RendererTextureSurface = nullptr;
+	SDL_DestroyRenderer(renderer);
+	renderer = nullptr;
+
+#if defined(_WIN32) && !defined(NXDK)
+	// The direct3d11 driver "poisons" the window so it can't be used by anything else afterwards.
+	// On Windows 11 the directx9 VSYNC timer doesn't get recreated properly if the window gets a new renderer later,
+	// see https://github.com/libsdl-org/SDL/issues/5099
+	if (wasDirect3D) {
+		const std::string title = SDL_GetWindowTitle(ghMainWnd);
+		const auto flags = SDL_GetWindowFlags(ghMainWnd);
+		Rectangle dimensions;
+
+		SDL_GetWindowPosition(ghMainWnd, &dimensions.position.x, &dimensions.position.y);
+		SDL_GetWindowSize(ghMainWnd, &dimensions.size.width, &dimensions.size.height);
+		SDL_DestroyWindow(ghMainWnd);
+
+#ifdef USE_SDL3
+		ghMainWnd = SDL_CreateWindow(title.c_str(), dimensions.size.width, dimensions.size.height, flags);
+		if (ghMainWnd == nullptr)
+			ErrSdl();
+		SDL_SetWindowPosition(ghMainWnd, dimensions.position.x, dimensions.position.y);
+		SDL_SetWindowMouseGrab(ghMainWnd, *GetOptions().Gameplay.grabInput);
+#else
+		ghMainWnd = SDL_CreateWindow(
+		    title.c_str(),
+		    dimensions.position.x,
+		    dimensions.position.y,
+		    dimensions.size.width,
+		    dimensions.size.height,
+		    flags);
+		if (ghMainWnd == nullptr)
+			ErrSdl();
+		SDL_SetWindowGrab(ghMainWnd, *GetOptions().Gameplay.grabInput ? SDL_TRUE : SDL_FALSE);
+#endif
+	}
+#endif
 }
 #endif
 
@@ -342,6 +410,7 @@ const auto OptionChangeHandlerFitToScreen = (GetOptions().Graphics.fitToScreen.S
 #endif
 
 #if SDL_VERSION_ATLEAST(2, 0, 0)
+const auto OptionChangeHandlerUpscale = (GetOptions().Graphics.upscale.SetValueChangedCallback(ResizeWindowAndUpdateResolutionOptions), true);
 const auto OptionChangeHandlerScaleQuality = (GetOptions().Graphics.scaleQuality.SetValueChangedCallback(ReinitializeTexture), true);
 const auto OptionChangeHandlerIntegerScaling = (GetOptions().Graphics.integerScaling.SetValueChangedCallback(ReinitializeIntegerScale), true);
 const auto OptionChangeHandlerVSync = (GetOptions().Graphics.frameRateControl.SetValueChangedCallback(ReinitializeRenderer), true);
@@ -789,6 +858,10 @@ void ReinitializeRenderer()
 	if (*GetOptions().Graphics.upscale) {
 		// We don't recreate the renderer, because this can result in a freezing (not refreshing) rendering
 		if (renderer == nullptr) {
+#if defined(USE_SDL3) || SDL_VERSION_ATLEAST(2, 28, 0)
+			// A renderer can't be created while the window still has a surface from when upscaling was disabled
+			SDL_DestroyWindowSurface(ghMainWnd);
+#endif
 #ifdef USE_SDL3
 			renderer = SDL_CreateRenderer(ghMainWnd, nullptr);
 #else
@@ -841,6 +914,8 @@ void ReinitializeRenderer()
 		RendererTextureSurface = SDLWrap::CreateRGBSurfaceWithFormat(0, gnScreenWidth, gnScreenHeight, SDL_BITSPERPIXEL(format), format);
 #endif
 	} else {
+		FreeRenderer();
+
 		Size windowSize = {};
 		SDL_GetWindowSize(ghMainWnd, &windowSize.width, &windowSize.height);
 		AdjustToScreenGeometry(windowSize);
@@ -927,6 +1002,10 @@ void ResizeWindow()
 
 	// Handle switching between "fake fullscreen" and "true fullscreen" when upscale is toggled
 	const bool upscaleChanged = *GetOptions().Graphics.upscale != (renderer != nullptr);
+#ifdef USE_SDL3
+	// Go back to using the desktop resolution when in fullscreen
+	if (upscaleChanged && *GetOptions().Graphics.upscale && !SDL_SetWindowFullscreenMode(ghMainWnd, nullptr)) ErrSdl();
+#endif
 	if (upscaleChanged && *GetOptions().Graphics.fullscreen) {
 #ifdef USE_SDL3
 		if (!SDL_SetWindowFullscreen(ghMainWnd, *GetOptions().Graphics.fullscreen)) ErrSdl();

@@ -8,14 +8,14 @@ if (buildAsApplication) {
 
 android {
 	ndkVersion '29.0.14206865'
-	compileSdk 35
+	compileSdk 36
 	defaultConfig {
 		if (buildAsApplication) {
 			applicationId "org.diasurgical.devilutionx"
 		}
 		minSdkVersion 21
-		targetSdkVersion 35
-		versionCode 29
+		targetSdkVersion 36
+		versionCode 33
 		versionName project.file('../../VERSION').text.trim()
 		externalNativeBuild {
 			cmake {
@@ -30,7 +30,7 @@ android {
 		}
 		release {
 			minifyEnabled false
-			proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 		}
 	}
 	namespace 'org.diasurgical.devilutionx'

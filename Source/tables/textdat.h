@@ -12,6 +12,7 @@
 #include <magic_enum/magic_enum.hpp>
 
 #include "sound_effect_enums.h"
+#include "utils/attributes.h"
 
 namespace devilution {
 
@@ -433,7 +434,7 @@ struct Speech {
 	SfxID sfxnr;
 };
 
-extern std::vector<Speech> Speeches;
+extern DVL_API_FOR_TEST std::vector<Speech> Speeches;
 
 std::expected<_speech_id, std::string> ParseSpeechId(std::string_view value);
 

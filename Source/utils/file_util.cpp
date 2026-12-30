@@ -304,7 +304,7 @@ bool CreateDir(const char *path)
 #endif
 #else
 	const int result = ::mkdir(path, 0777);
-	if (result != 0 && result != EEXIST) {
+	if (result != 0 && errno != EEXIST) {
 		LogError("failed to create directory {}", path);
 		return false;
 	}
@@ -441,7 +441,8 @@ void CopyFileOverwrite(const char *from, const char *to)
 #endif // _WIN32
 #elif defined(__APPLE__) && DARWIN_MAJOR_VERSION >= 9
 	::copyfile(from, to, nullptr, COPYFILE_ALL);
-#elif defined(DVL_HAS_FILESYSTEM)
+#elif defined(DVL_HAS_FILESYSTEM) && !defined(__NEWLIB__)
+	// newlib is 3DS and Switch
 	std::error_code error;
 	std::filesystem::copy_file(reinterpret_cast<const char8_t *>(from), reinterpret_cast<const char8_t *>(to), std::filesystem::copy_options::overwrite_existing, error);
 	if (error) {
@@ -524,7 +525,8 @@ bool TryMoveFile(const char *from, const char *to)
 std::string GetMoveBackupPath(const char *path)
 {
 	std::string result = path;
-	const size_t sep = result.find_last_of("/\\");
+	// The colon is for paths directly on a volume, e.g. `PROGDIR:spawn_0.sv` on Amiga.
+	const size_t sep = result.find_last_of("/\\:");
 	const size_t nameBegin = sep == std::string::npos ? 0 : sep + 1;
 	if (nameBegin < result.size())
 		result[nameBegin] = '~';
@@ -539,7 +541,7 @@ bool MoveFileOverwrite(const char *from, const char *to)
 		LogError("Failed to move {} to {}: source does not exist", from, to);
 		return false;
 	}
-#ifdef DEVILUTIONX_WINDOWS_NO_WCHAR
+#if defined(DEVILUTIONX_WINDOWS_NO_WCHAR) || defined(__3DS__)
 	// Known to fail if the destination exists, so don't log an error for every overwrite.
 	const bool canReplace = !FileExists(to);
 #else

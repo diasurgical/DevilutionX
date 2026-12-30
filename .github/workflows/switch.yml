@@ -13,12 +13,16 @@ on:  # yamllint disable-line rule:truthy
     paths-ignore:
       - '*.md'
       - 'docs/**'
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build'
+        required: true
+        type: string
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: Nintendo Switch-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,6 +34,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          ref: ${{ inputs.tag }}
 
       - name: Install dependencies
         run: |
@@ -45,20 +50,13 @@ jobs:
             -D CMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake
 
       - name: Build DevilutionX
-        run: cmake --build build -j$(nproc)
+        run: cmake --build build -j$(nproc) && mv build/devilutionx.nro build/devilutionx-switch.nro
 
       - name: Upload Package
         if: ${{ !env.ACT }}
         uses: actions/upload-artifact@v7
         with:
-          name: devilutionx.nro
-          path: ./build/devilutionx.nro
+          name: devilutionx-switch.nro
+          path: ./build/devilutionx-switch.nro
 
-      - name: Update Release
-        if: ${{ github.event_name == 'release' && !env.ACT }}
-        uses: svenstaro/upload-release-action@v2
-        with:
-          asset_name: devilutionx-switch.nro
-          file: ./build/devilutionx.nro
-          overwrite: true
 ...

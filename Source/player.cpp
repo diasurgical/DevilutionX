@@ -214,13 +214,11 @@ void StartRangeAttack(Player &player, Direction d, WorldTileCoord cx, WorldTileC
 	int8_t skippedAnimationFrames = 0;
 	const auto flags = player._pIFlags;
 
-	if (!gbIsHellfire) {
-		if (includesFirstFrame && HasAnyOf(flags, ItemSpecialEffect::QuickAttack | ItemSpecialEffect::FastAttack)) {
-			skippedAnimationFrames += 1;
-		}
-		if (HasAnyOf(flags, ItemSpecialEffect::FastAttack)) {
-			skippedAnimationFrames += 1;
-		}
+	if (includesFirstFrame && HasAnyOf(flags, ItemSpecialEffect::QuickAttack | ItemSpecialEffect::FastAttack)) {
+		skippedAnimationFrames += 1;
+	}
+	if (HasAnyOf(flags, ItemSpecialEffect::FastAttack)) {
+		skippedAnimationFrames += 1;
 	}
 
 	auto animationFlags = AnimationDistributionFlags::ProcessAnimationPending;
@@ -1514,6 +1512,10 @@ void Player::RemoveInvItem(int iv, bool calcScrolls)
 				break;
 			}
 		}
+
+		// Removing an item can change the index of other items, don't let further actions use the old one before the next cursor update
+		if (pcursinvitem >= INVITEM_INV_FIRST && pcursinvitem <= INVITEM_INV_LAST)
+			pcursinvitem = -1;
 	}
 
 	// Iterate through invGrid and remove every reference to item
@@ -1552,6 +1554,8 @@ void Player::RemoveSpdBarItem(int iv)
 {
 	if (this == MyPlayer) {
 		NetSendCmdParam1(false, CMD_DELBELTITEMS, iv);
+		if (pcursinvitem == INVITEM_BELT_FIRST + iv)
+			pcursinvitem = -1;
 	}
 
 	SpdList[iv].clear();

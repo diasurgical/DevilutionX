@@ -13,6 +13,7 @@
 #include "dvlnet/leaveinfo.hpp"
 #include "game_mode.hpp"
 #include "msg.h"
+#include "utils/attributes.h"
 namespace devilution {
 
 using net::leaveinfo_t;
@@ -33,7 +34,7 @@ struct GameInfo {
 };
 
 extern bool gbSomebodyWonGameKludge;
-extern uint16_t sgwPackPlrOffsetTbl[MAX_PLRS];
+extern DVL_API_FOR_TEST uint16_t sgwPackPlrOffsetTbl[MAX_PLRS];
 extern uint8_t gbActivePlayers;
 extern bool gbGameDestroyed;
 extern bool gbSelectProvider;

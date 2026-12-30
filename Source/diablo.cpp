@@ -134,6 +134,10 @@
 #include "controls/touch/renderers.h"
 #endif
 
+#ifdef __ANDROID__
+#include "platform/android/android.hpp"
+#endif
+
 #ifdef __vita__
 #include "platform/vita/touch.h"
 #endif
@@ -545,10 +549,13 @@ void PressKey(SDL_Keycode vkey, uint16_t modState)
 		}
 		KeymapperPress(vkey);
 		if (vkey == SDLK_RETURN || vkey == SDLK_KP_ENTER) {
+#if HAS_KBCTRL == 0
 			if ((modState & SDL_KMOD_ALT) != 0) {
 				options.Graphics.fullscreen.SetValue(!IsFullScreen());
 				if (!demo::IsRunning()) SaveOptions();
-			} else {
+			} else
+#endif
+			{
 				TypeChatMessage();
 			}
 		}
@@ -585,10 +592,12 @@ void PressKey(SDL_Keycode vkey, uint16_t modState)
 	KeymapperPress(vkey);
 
 	if (PauseMode == 2) {
+#if HAS_KBCTRL == 0
 		if ((vkey == SDLK_RETURN || vkey == SDLK_KP_ENTER) && (modState & SDL_KMOD_ALT) != 0) {
 			options.Graphics.fullscreen.SetValue(!IsFullScreen());
 			if (!demo::IsRunning()) SaveOptions();
 		}
+#endif
 		return;
 	}
 
@@ -624,8 +633,10 @@ void PressKey(SDL_Keycode vkey, uint16_t modState)
 	case SDLK_RETURN:
 	case SDLK_KP_ENTER:
 		if ((modState & SDL_KMOD_ALT) != 0) {
+#if HAS_KBCTRL == 0
 			options.Graphics.fullscreen.SetValue(!IsFullScreen());
 			if (!demo::IsRunning()) SaveOptions();
+#endif
 		} else if (IsPlayerInStore()) {
 			StoreEnter();
 		} else if (QuestLogIsOpen) {
@@ -1312,7 +1323,8 @@ void DiabloInit()
 	for (size_t i = 0; i < QuickMessages.size(); i++) {
 		auto &messages = GetOptions().Chat.szHotKeyMsgs[i];
 		if (messages.empty()) {
-			messages.emplace_back(_(QuickMessages[i].message));
+			const bool useHellfireMessage = gbIsHellfire && i < QuickMessagesHellfire.size();
+			messages.emplace_back(_(useHellfireMessage ? QuickMessagesHellfire[i] : QuickMessages[i].message));
 		}
 	}
 
@@ -1381,6 +1393,13 @@ void DiabloDeinit()
 
 	if (gbSndInited)
 		effects_cleanup_sfx();
+#ifdef __ANDROID__
+	// Only save and disconnect, then end the process. Shutting down audio, video and SDL waits for
+	// other threads, if that hangs the user is left with a black window that can't be relaunched.
+	if (was_archives_init)
+		init_cleanup();
+	QuitAndroidApp();
+#endif
 	snd_deinit();
 	if (was_ui_init)
 		UiDestroy();

@@ -31,6 +31,7 @@
 #include "appfat.h"
 #include "controls/control_mode.hpp"
 #include "controls/controller.h"
+#include "controls/devices/kbcontroller.h"
 #include "controls/input.h"
 #include "controls/menu_controls.h"
 #include "diablo.h"
@@ -59,6 +60,7 @@
 #include "utils/screen_reader.hpp"
 #include "utils/sdl_compat.h"
 #include "utils/sdl_geometry.h"
+#include "utils/str_case.hpp"
 #include "utils/str_cat.hpp"
 #include "utils/ui_fwd.h"
 #include "utils/utf8.hpp"
@@ -506,6 +508,7 @@ void UiHandleEvents(SDL_Event *event)
 		return;
 	}
 
+#if HAS_KBCTRL == 0
 	if (event->type == SDL_EVENT_KEY_DOWN && SDLC_EventKey(*event) == SDLK_RETURN) {
 		const auto *state = SDLC_GetKeyState();
 		if (state[SDLC_KEYSTATE_LALT] != 0 || state[SDLC_KEYSTATE_RALT] != 0) {
@@ -516,6 +519,7 @@ void UiHandleEvents(SDL_Event *event)
 			return;
 		}
 	}
+#endif
 
 	if (event->type == SDL_EVENT_QUIT) {
 		diablo_quit(0);
@@ -728,9 +732,32 @@ bool UiValidPlayerName(std::string_view name)
 		"ojhhfs",
 		"cmj{{bse",
 		"benjo",
+		"cfbofs",
+		"dijol",
+		"gbhhpu",
+		"ezlf",
+		"hppl",
+		"hzqtz",
+		"kjhbcpp",
+		"ljlf",
+		"lzlf",
+		"ojhhb",
+		"qpsdinpolfz",
+		"sbhifbe",
+		"sfubse",
+		"tmboufzf",
+		"usbooz",
+		"usppo",
+		"xfucbdl",
+		"xijufusbti",
+		"xijufqpxfs",
+		"cmbdlqpxfs",
+		"{jqqfsifbe",
+		"ejbtvshjdbm",
+		"efwjmvujpo",
 	};
 
-	std::string buffer { name };
+	std::string buffer = AsciiStrToLower(name);
 	for (char &character : buffer)
 		character++;
 

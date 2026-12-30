@@ -397,6 +397,14 @@ void LoadAndValidateItemData(LoadHelper &file, Item &item)
 	RemoveInvalidItem(item);
 }
 
+/**
+ * @brief Discards light ids from save data that would index outside of Lights
+ */
+int ValidateLightId(int lightId)
+{
+	return lightId >= 0 && lightId < MAXLIGHTS ? lightId : NO_LIGHT;
+}
+
 void LoadPlayer(LoadHelper &file, Player &player)
 {
 	player._pmode = static_cast<PLR_MODE>(file.NextLE<int32_t>());
@@ -434,7 +442,7 @@ void LoadPlayer(LoadHelper &file, Player &player)
 	player.AnimInfo.numberOfFrames = file.NextLENarrow<int32_t, int8_t>();
 	player.AnimInfo.currentFrame = file.NextLENarrow<int32_t, int8_t>(-1);
 	file.Skip<uint32_t>(3); // Skip _pAnimWidth, _pAnimWidth2, _peflag
-	player.lightId = file.NextLE<int32_t>();
+	player.lightId = ValidateLightId(file.NextLE<int32_t>());
 	file.Skip<int32_t>(); // _pvid
 
 	player.queuedSpell.spellId = static_cast<SpellID>(file.NextLE<int32_t>());
@@ -768,7 +776,7 @@ bool gbSkipSync = false;
 		monster.leader = Monster::NoLeader; // Golems shouldn't be leaders of other monsters
 	monster.leaderRelation = static_cast<LeaderRelation>(file->NextLE<uint8_t>());
 	monster.packSize = file->NextLE<uint8_t>();
-	monster.lightId = file->NextLE<int8_t>();
+	monster.lightId = ValidateLightId(file->NextLE<int8_t>());
 	if (monster.lightId == 0)
 		monster.lightId = NO_LIGHT; // Correct incorrect values in old saves
 
@@ -883,7 +891,7 @@ void LoadMissile(LoadHelper *file)
 	missile._midam = file->NextLE<int32_t>();
 	missile._miHitFlag = file->NextBool32();
 	missile._midist = file->NextLE<int32_t>();
-	missile._mlid = file->NextLE<int32_t>();
+	missile._mlid = ValidateLightId(file->NextLE<int32_t>());
 	missile._mirnd = file->NextLE<int32_t>();
 	missile.var1 = file->NextLE<int32_t>();
 	missile.var2 = file->NextLE<int32_t>();
@@ -963,7 +971,7 @@ void LoadObject(LoadHelper &file, Object &object)
 	object._oPreFlag = file.NextBool32();
 	object._oTrapFlag = file.NextBool32();
 	object._oDoorFlag = file.NextBool32();
-	object._olid = file.NextLE<int32_t>();
+	object._olid = ValidateLightId(file.NextLE<int32_t>());
 	object._oRndSeed = file.NextLE<uint32_t>();
 	object._oVar1 = file.NextLE<int32_t>();
 	object._oVar2 = file.NextLE<int32_t>();
@@ -2118,7 +2126,7 @@ std::expected<void, std::string> LoadLevel(LevelConversionData *levelConversionD
 	}
 
 	for (const Player &player : Players) {
-		if (player.plractive && player.isOnActiveLevel())
+		if (player.plractive && player.isOnActiveLevel() && player.lightId != NO_LIGHT)
 			Lights[player.lightId].hasChanged = true;
 	}
 	return {};
@@ -2609,14 +2617,21 @@ std::expected<void, std::string> LoadGame(bool firstflag)
 			SyncObjectAnim(Objects[ActiveObjects[i]]);
 
 		ActiveLightCount = file.NextBE<int32_t>();
+		if (ActiveLightCount < 0 || ActiveLightCount > MAXLIGHTS)
+			return std::unexpected(std::string(_("Invalid save file")));
 
-		for (uint8_t &lightId : ActiveLights)
+		for (uint8_t &lightId : ActiveLights) {
 			lightId = file.NextLE<uint8_t>();
+			if (lightId >= MAXLIGHTS)
+				return std::unexpected(std::string(_("Invalid save file")));
+		}
 		for (int i = 0; i < ActiveLightCount; i++)
 			LoadLighting(&file, &Lights[ActiveLights[i]]);
 
 		file.Skip<int32_t>(); // VisionId
 		const int visionCount = file.NextBE<int32_t>();
+		if (visionCount < 0 || visionCount > MAXVISION)
+			return std::unexpected(std::string(_("Invalid save file")));
 
 		for (int i = 0; i < visionCount; i++) {
 			LoadLighting(&file, &VisionList[i]);
