@@ -42,7 +42,11 @@ $SUDO make -C SDL2*/ cross CROSS_PATH=/usr ARCHITECTURES=${MINGW_ARCH}
 
 wget -q https://github.com/jedisct1/libsodium/releases/download/${SODIUM_VERS}-RELEASE/libsodium-${SODIUM_VERS}-mingw.tar.gz -Olibsodium-${SODIUM_VERS}-mingw.tar.gz
 tar -xzf libsodium-${SODIUM_VERS}-mingw.tar.gz --no-same-owner
-$SUDO cp -r libsodium-${SODIUM_ARCH}/* ${MINGW_PREFIX}
+# Only headers and libraries: release builds link libsodium statically
+# (DEVILUTIONX_STATIC_LIBSODIUM=ON), and CPack packages every DLL it finds
+# next to SDL2.dll, so installing bin/libsodium-*.dll would bloat the zip.
+$SUDO cp -r libsodium-${SODIUM_ARCH}/include/. ${MINGW_PREFIX}/include/
+$SUDO cp -r libsodium-${SODIUM_ARCH}/lib/. ${MINGW_PREFIX}/lib/
 
 # Fixup pkgconfig prefix:
 find "${MINGW_PREFIX}/lib/pkgconfig/" -name '*.pc' -exec \
