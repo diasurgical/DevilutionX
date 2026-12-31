@@ -3473,7 +3473,7 @@ msgstr "Dolů do patra {:d}"
 
 #: Source/levels/trigs.cpp:595
 msgid "Down to Diablo"
-msgstr "Dolů do Hnízda úrovně {:d}"
+msgstr "Dolů k Diablovi"
 
 #: Source/levels/trigs.cpp:613
 #, c++-format
