@@ -18,6 +18,7 @@
 #include "gmenu.h"
 #include "inv.h"
 #include "minitext.h"
+#include "options.h"
 #include "panels/quest_log.hpp"
 #include "panels/spell_book.hpp"
 #include "panels/spell_list.hpp"
@@ -239,6 +240,19 @@ struct FingerPress {
 FingerPress playfieldPress;
 
 /**
+ * @brief Releases the world press, as lifting the pressing finger does.
+ *
+ * The press stops and, when it is the press that holds the left mouse button, the button is
+ * let go so the walk or attack the press started ends with it.
+ */
+void ReleasePlayfieldTouchPress()
+{
+	playfieldPress.active = false;
+	if (sgbMouseDown == CLICK_LEFT)
+		SimulateLeftMouseUp(static_cast<uint16_t>(SDL_GetModState()));
+}
+
+/**
  * @brief Feeds a touch on the game world into the mouse button handlers.
  *
  * Touching the world is the same as pressing the left mouse button: on touch
@@ -277,14 +291,118 @@ bool HandlePlayfieldTouch(const SDL_Event &event)
 		return false;
 
 	if (IsFingerUp(event)) {
-		playfieldPress.active = false;
-		if (sgbMouseDown != CLICK_LEFT)
-			return true;
-		SimulateLeftMouseUp(static_cast<uint16_t>(SDL_GetModState()));
+		ReleasePlayfieldTouchPress();
 		return true;
 	}
 
 	return IsFingerMotion(event);
+}
+
+/**
+ * @brief A two-finger pinch on the game world zooms the game screen in or out.
+ *
+ * The zoom has the same two steps the Z key switches between: spreading the fingers apart
+ * zooms in, pinching them together zooms out. The pinch starts when a second finger lands on
+ * the world while the first one is still down, and the distance between the two fingers is
+ * measured against the distance they started at, so it works for any finger size and from
+ * any starting gap. Pinching back the other way changes the zoom again without lifting.
+ *
+ * A pinch owns its fingers until they are lifted: no other handler sees them, so the gesture
+ * never clicks the world, and the press the first finger started is released when the pinch
+ * begins.
+ */
+struct PinchGesture {
+	SDL_FingerID fingers[2] {}; ///< Finger id of each tracked finger
+	Point positions[2] {};      ///< Screen position each finger was last seen at
+	int fingerCount = 0;        ///< Tracked fingers: 0 none, 1 one finger, 2 pinch
+	bool pinching = false;      ///< A pinch began: its fingers are consumed until they are lifted
+	float startDistance = 0;    ///< Finger distance the last zoom change is measured from
+};
+
+/** @brief State of the two-finger pinch that is being followed. */
+PinchGesture pinchGesture;
+
+/** @brief How far the fingers must spread, relative to the gap they started at, to change the zoom. */
+constexpr float PinchZoomFactor = 1.35F;
+
+/**
+ * @brief Starts, continues and ends a two-finger pinch over the game world.
+ *
+ * @param event Finger event to handle.
+ * @return true when the event belongs to the pinch and must not reach the other handlers.
+ */
+bool HandlePinchGesture(const SDL_Event &event)
+{
+	int fingerIndex = -1;
+	if (pinchGesture.fingerCount > 0 && FingerId(event.tfinger) == pinchGesture.fingers[0])
+		fingerIndex = 0;
+	else if (pinchGesture.fingerCount > 1 && FingerId(event.tfinger) == pinchGesture.fingers[1])
+		fingerIndex = 1;
+
+	if (IsFingerDown(event)) {
+		if (pinchGesture.pinching)
+			return true; // the gesture owns the world until its fingers are lifted
+		if (pinchGesture.fingerCount == 1) {
+			if (fingerIndex == 0)
+				return false;
+			if (!IsPlayfieldPosition(TouchPosition(event)) || IsUiBlockingPlayfieldTouch()
+			    || VirtualGamepadState.isOverButtons(TouchPosition(event)))
+				return false;
+			pinchGesture.fingers[1] = FingerId(event.tfinger);
+			pinchGesture.positions[1] = TouchPosition(event);
+			pinchGesture.startDistance = std::max(1.0F, static_cast<float>(pinchGesture.positions[0].ExactDistance(pinchGesture.positions[1])));
+			pinchGesture.fingerCount = 2;
+			pinchGesture.pinching = true;
+			ReleasePlayfieldTouchPress();
+			return true;
+		}
+		if (pinchGesture.fingerCount == 0 && IsPlayfieldPosition(TouchPosition(event)) && !IsUiBlockingPlayfieldTouch()
+		    && !VirtualGamepadState.isOverButtons(TouchPosition(event))) {
+			pinchGesture.fingers[0] = FingerId(event.tfinger);
+			pinchGesture.positions[0] = TouchPosition(event);
+			pinchGesture.fingerCount = 1;
+		}
+		return false;
+	}
+
+	if (pinchGesture.fingerCount == 0)
+		return false;
+
+	if (fingerIndex < 0)
+		return pinchGesture.pinching;
+
+	if (IsFingerUp(event)) {
+		if (!pinchGesture.pinching) {
+			pinchGesture = PinchGesture {};
+			return false;
+		}
+		if (pinchGesture.fingerCount == 2) {
+			pinchGesture.fingers[0] = pinchGesture.fingers[1 - fingerIndex];
+			pinchGesture.positions[0] = pinchGesture.positions[1 - fingerIndex];
+			pinchGesture.fingerCount = 1;
+		} else {
+			pinchGesture = PinchGesture {};
+		}
+		return true;
+	}
+
+	pinchGesture.positions[fingerIndex] = TouchPosition(event);
+
+	if (pinchGesture.pinching && pinchGesture.fingerCount == 2) {
+		const int distance = pinchGesture.positions[0].ExactDistance(pinchGesture.positions[1]);
+		const bool zoomed = *GetOptions().Graphics.zoom;
+		if (!zoomed && distance >= pinchGesture.startDistance * PinchZoomFactor) {
+			GetOptions().Graphics.zoom.SetValue(true);
+			CalcViewportGeometry();
+			pinchGesture.startDistance = static_cast<float>(distance);
+		} else if (zoomed && distance <= pinchGesture.startDistance / PinchZoomFactor) {
+			GetOptions().Graphics.zoom.SetValue(false);
+			CalcViewportGeometry();
+			pinchGesture.startDistance = static_cast<float>(distance);
+		}
+	}
+
+	return pinchGesture.pinching;
 }
 
 } // namespace
@@ -297,9 +415,17 @@ void HandleTouchEvent(const SDL_Event &event)
 		return;
 	}
 
+	if (IsDeactivateEvent(event)) {
+		pinchGesture = PinchGesture {};
+		return;
+	}
+
 	if (!IsFingerDown(event) && !IsFingerUp(event) && !IsFingerMotion(event)) {
 		return;
 	}
+
+	if (HandlePinchGesture(event))
+		return;
 
 	SimulateMouseMovement(event);
 
