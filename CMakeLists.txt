@@ -541,6 +541,8 @@ if(PSP)
     BACKGROUND_PATH "${PROJECT_SOURCE_DIR}/Packaging/psp/background.png"
     PREVIEW_PATH NULL
     TITLE ${PROJECT_NAME}
+    # Ask custom firmware for the extra RAM of the PSP-2000 and later.
+    MEMSIZE 1
   )
 endif()
 
