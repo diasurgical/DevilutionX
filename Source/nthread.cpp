@@ -5,6 +5,7 @@
  */
 #include "nthread.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 
@@ -155,22 +156,17 @@ void nthread_start(bool setTurnUpperBit)
 	_SNETCAPS caps;
 	caps.size = 36;
 	SNetGetProviderCaps(&caps);
-	gdwTurnsInTransit = caps.defaultturnsintransit;
-	if (gdwTurnsInTransit == 0)
-		gdwTurnsInTransit = 1;
+	gdwTurnsInTransit = std::max<uint32_t>(caps.defaultturnsintransit, 1);
 	if (caps.defaultturnssec <= 20 && caps.defaultturnssec != 0)
 		sgbNetUpdateRate = 20 / caps.defaultturnssec;
 	else
 		sgbNetUpdateRate = 1;
-	uint32_t largestMsgSize = 512;
-	if (caps.maxmessagesize < 0x200)
-		largestMsgSize = caps.maxmessagesize;
+	const uint32_t largestMsgSize = std::min<uint32_t>(caps.maxmessagesize, 512);
 	gdwLargestMsgSize = largestMsgSize;
 	gdwNormalMsgSize = caps.bytessec * sgbNetUpdateRate / 20;
 	gdwNormalMsgSize *= 3;
 	gdwNormalMsgSize >>= 2;
-	if (caps.maxplayers > MAX_PLRS)
-		caps.maxplayers = MAX_PLRS;
+	caps.maxplayers = std::min<uint32_t>(caps.maxplayers, MAX_PLRS);
 	gdwNormalMsgSize /= caps.maxplayers;
 	while (gdwNormalMsgSize < 0x80) {
 		gdwNormalMsgSize *= 2;

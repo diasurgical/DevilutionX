@@ -147,11 +147,8 @@ int OperateShrineHidden(DiabloGenerator &rng, Player &player, Point spawnPositio
 			    && item._iMaxDur != 0) {
 				item._iDurability += powerParam2;
 				item._iMaxDur += powerParam2;
-				item._iDurability = std::min(item._iDurability, item._iMaxDur);
-				if (item._iDurability <= 0)
-					item._iDurability = 1;
-				if (item._iMaxDur <= 0)
-					item._iMaxDur = 1;
+				item._iMaxDur = std::max(item._iMaxDur, 1);
+				item._iDurability = std::clamp(item._iDurability, 1, item._iMaxDur);
 				// TODO: Check if here it should clamp the max durability so the item doesn't become indestructible
 			}
 		}
@@ -170,11 +167,8 @@ int OperateShrineHidden(DiabloGenerator &rng, Player &player, Point spawnPositio
 
 			player.InvBody[r]._iDurability += (powerParam1 - powerParam2);
 			player.InvBody[r]._iMaxDur += (powerParam1 - powerParam2);
-			player.InvBody[r]._iDurability = std::min(player.InvBody[r]._iDurability, player.InvBody[r]._iMaxDur);
-			if (player.InvBody[r]._iDurability <= 0)
-				player.InvBody[r]._iDurability = 1;
-			if (player.InvBody[r]._iMaxDur <= 0)
-				player.InvBody[r]._iMaxDur = 1;
+			player.InvBody[r]._iMaxDur = std::max(player.InvBody[r]._iMaxDur, 1);
+			player.InvBody[r]._iDurability = std::clamp(player.InvBody[r]._iDurability, 1, player.InvBody[r]._iMaxDur);
 			// TODO: Check if here it should clamp the max durability so the item doesn't become indestructible
 			break;
 		}

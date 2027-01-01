@@ -5,6 +5,7 @@
  */
 #include "levels/trigs.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 
@@ -393,7 +394,7 @@ bool ForceRegisteredTownTrig()
 	for (int i = 0; i < numtrigs; i++) {
 		const int dx = std::abs(trigs[i].position.x - cursPosition.x);
 		const int dy = std::abs(trigs[i].position.y - cursPosition.y);
-		const int distance = dx > dy ? dx : dy;
+		const int distance = std::max(dx, dy);
 		if (distance > ModTownTriggerClickRadius || distance >= bestDistance)
 			continue;
 		bestDistance = distance;

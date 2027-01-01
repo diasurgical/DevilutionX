@@ -1,5 +1,6 @@
 #include "panels/partypanel.hpp"
 
+#include <algorithm>
 #include <expected>
 #include <optional>
 
@@ -260,8 +261,7 @@ void DrawPartyMemberInfoPanel(const Surface &out)
 			// Get the current players name width
 			const int width = GetLineWidth(player._pName);
 			// Now check to see if it's the current longest name
-			if (width >= currentLongestNameWidth)
-				currentLongestNameWidth = width;
+			currentLongestNameWidth = std::max(currentLongestNameWidth, width);
 
 			// Check to see if the Y position is more then the main panel position
 			if (pos.y >= GetMainPanel().position.y - PortraitFrameSize.height - 10) {
@@ -337,8 +337,7 @@ void DrawPartyMemberInfoPanel(const Surface &out)
 				// Get the current monsters name width
 				const int width = GetLineWidth(summoned->name());
 				// Now check to see if it's the current longest name
-				if (width >= currentLongestNameWidth)
-					currentLongestNameWidth = width;
+				currentLongestNameWidth = std::max(currentLongestNameWidth, width);
 
 				// Check to see if the Y position is more then the main panel position
 				if (pos.y >= GetMainPanel().position.y - PortraitFrameSize.height - 10) {

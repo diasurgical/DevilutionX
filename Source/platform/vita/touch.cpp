@@ -1,5 +1,6 @@
 #include "platform/vita/touch.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 
@@ -18,17 +19,6 @@ int visible_width;
 int visible_height;
 int x_borderwidth;
 int y_borderwidth;
-
-template <typename T>
-inline T clip(T v, T amin, T amax)
-{
-	if (v < amin)
-		return amin;
-	if (v > amax)
-		return amax;
-
-	return v;
-}
 
 void SetMouseMotionEvent(SDL_Event *event, int32_t x, int32_t y, int32_t xrel, int32_t yrel)
 {
@@ -301,8 +291,8 @@ void PreprocessFingerMotion(SDL_Event *event)
 			y = static_cast<int>(Mouse.y + (event->tfinger.dy * SpeedFactor * devilution::GetOutputSurface()->h));
 		}
 
-		x = clip(x, 0, devilution::GetOutputSurface()->w);
-		y = clip(y, 0, devilution::GetOutputSurface()->h);
+		x = std::clamp(x, 0, devilution::GetOutputSurface()->w);
+		y = std::clamp(y, 0, devilution::GetOutputSurface()->h);
 		int xrel = x - Mouse.x;
 		int yrel = y - Mouse.y;
 

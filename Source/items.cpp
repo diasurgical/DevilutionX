@@ -644,8 +644,8 @@ void GetBookSpell(Item &item, int lvl)
 
 	int rv = GenerateRnd(static_cast<int32_t>(SpellsData.size())) + 1;
 
-	if (gbIsSpawn && lvl > 5)
-		lvl = 5;
+	if (gbIsSpawn)
+		lvl = std::min(lvl, 5);
 
 	int s = static_cast<int8_t>(SpellID::Firebolt);
 	SpellID bs = SpellID::Firebolt;
@@ -1286,8 +1286,8 @@ void GetStaffSpell(const Player &player, Item &item, int lvl, bool onlygood)
 		l = 1;
 	int rv = GenerateRnd(static_cast<int32_t>(SpellsData.size())) + 1;
 
-	if (gbIsSpawn && lvl > 10)
-		lvl = 10;
+	if (gbIsSpawn)
+		lvl = std::min(lvl, 10);
 
 	int s = static_cast<int8_t>(SpellID::Firebolt);
 	SpellID bs = SpellID::Null;

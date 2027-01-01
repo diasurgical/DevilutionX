@@ -1,5 +1,6 @@
 #include "DiabloUI/multi/selgame.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -197,9 +198,7 @@ void UiInitGameSelectionList(std::string_view search)
 		}
 	}
 
-	if (HighlightedItem >= vecSelGameDlgItems.size()) {
-		HighlightedItem = vecSelGameDlgItems.size() - 1;
-	}
+	HighlightedItem = std::min(HighlightedItem, vecSelGameDlgItems.size() - 1);
 
 	UiInitList(selgame_GameSelection_Focus, selectFn, selgame_GameSelection_Esc, vecSelGameDialog, true, nullptr, nullptr, HighlightedItem);
 }

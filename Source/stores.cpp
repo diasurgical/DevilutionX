@@ -2680,10 +2680,7 @@ void StoreNext()
 	PlaySFX(SfxID::MenuMove);
 	if (CurrentTextLine != -1 && HasScrollbar) {
 		if (CurrentTextLine == NextScrollPos) {
-			if (ScrollPos < NumTextLines)
-				ScrollPos += 4;
-			if (ScrollPos > NumTextLines)
-				ScrollPos = NumTextLines;
+			ScrollPos = std::min(ScrollPos + 4, NumTextLines);
 		} else {
 			CurrentTextLine = NextScrollPos;
 		}
@@ -2864,8 +2861,7 @@ void CheckStoreBtn()
 		}
 
 		if (y >= 5) {
-			if (y >= BackButtonLine() + 1)
-				y = BackButtonLine();
+			y = std::min(y, BackButtonLine());
 			if (HasScrollbar && y <= 20 && !TextLine[y].isSelectable()) {
 				if (TextLine[y - 2].isSelectable()) {
 					y -= 2;

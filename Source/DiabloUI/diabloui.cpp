@@ -132,8 +132,7 @@ void AdjustListOffset(std::size_t itemIndex)
 {
 	if (itemIndex >= listOffset + ListViewportSize)
 		listOffset = itemIndex - (ListViewportSize - 1);
-	if (itemIndex < listOffset)
-		listOffset = itemIndex;
+	listOffset = std::min(listOffset, itemIndex);
 }
 
 uint32_t fadeTc;

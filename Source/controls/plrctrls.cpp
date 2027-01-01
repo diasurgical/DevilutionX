@@ -1237,8 +1237,8 @@ void InventoryMove(AxisDirection dir)
 	// normalize slots
 	if (Slot < 0)
 		Slot = FindClosestInventorySlot(mousePos, heldItem);
-	else if (Slot > SLOTXY_BELT_LAST)
-		Slot = SLOTXY_BELT_LAST;
+	else
+		Slot = std::min<int>(Slot, SLOTXY_BELT_LAST);
 
 	const int initialSlot = Slot;
 
@@ -2189,8 +2189,8 @@ void HandleRightStickMotion()
 		int x = MousePosition.x;
 		int y = MousePosition.y;
 		acc.Pool(&x, &y, 2);
-		x = std::min(std::max(x, 0), gnScreenWidth - 1);
-		y = std::min(std::max(y, 0), gnScreenHeight - 1);
+		x = std::clamp(x, 0, gnScreenWidth - 1);
+		y = std::clamp(y, 0, gnScreenHeight - 1);
 
 		// We avoid calling `SetCursorPos` within the same SDL tick because
 		// that can cause all stick motion events to arrive before all

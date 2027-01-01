@@ -2333,10 +2333,7 @@ void FallenAi(Monster &monster)
 			return;
 		}
 		StartSpecialStand(monster, monster.direction);
-		if (monster.maxHitPoints - Fixed26_6::fromRaw(2 * monster.intelligence + 2) >= monster.hitPoints)
-			monster.hitPoints += Fixed26_6::fromRaw(2 * monster.intelligence + 2);
-		else
-			monster.hitPoints = monster.maxHitPoints;
+		monster.hitPoints = std::min(monster.hitPoints + Fixed26_6::fromRaw(2 * monster.intelligence + 2), monster.maxHitPoints);
 		const int rad = (2 * monster.intelligence) + 4;
 		for (int y = -rad; y <= rad; y++) {
 			for (int x = -rad; x <= rad; x++) {
@@ -3705,9 +3702,7 @@ std::expected<void, std::string> InitMonsters()
 		size_t numplacemonsters = na / 30;
 		if (gbIsMultiplayer)
 			numplacemonsters += numplacemonsters / 2;
-		if (ActiveMonsterCount + numplacemonsters > MaxMonsters - 10)
-			numplacemonsters = MaxMonsters - 10 - ActiveMonsterCount;
-		totalmonsters = ActiveMonsterCount + numplacemonsters;
+		totalmonsters = std::min(ActiveMonsterCount + numplacemonsters, MaxMonsters - 10);
 		int numscattypes = 0;
 		size_t scattertypes[NUM_MAX_MTYPES];
 		for (size_t i = 0; i < LevelMonsterTypeCount; i++) {

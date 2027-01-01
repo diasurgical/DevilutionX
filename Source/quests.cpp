@@ -5,6 +5,7 @@
  */
 #include "quests.h"
 
+#include <algorithm>
 #include <cstdint>
 
 #include "control/control.hpp"
@@ -608,8 +609,7 @@ void SetMultiQuest(int q, quest_state s, bool log, int v1, int v2, int16_t qmsg)
 		if (log)
 			quest._qlog = true;
 	}
-	if (v1 > quest._qvar1)
-		quest._qvar1 = v1;
+	quest._qvar1 = std::max<int>(quest._qvar1, v1);
 	quest._qvar2 = v2;
 	quest._qmsg = static_cast<_speech_id>(qmsg);
 	if (!UseMultiplayerQuests()) {

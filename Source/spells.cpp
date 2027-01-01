@@ -5,6 +5,8 @@
  */
 #include "spells.h"
 
+#include <algorithm>
+
 #include "control/control.hpp"
 #include "cursor.h"
 #ifdef _DEBUG
@@ -133,11 +135,7 @@ Fixed26_6 GetManaAmount(const Player &player, SpellID sn)
 	const ClassAttributes &classAttributes = GetClassAttributes(player._pClass);
 	manaAmount = manaAmount * classAttributes.manaCost;
 
-	if (GetSpellData(sn).sMinMana > manaAmount.whole()) {
-		manaAmount = Fixed26_6::fromInt(GetSpellData(sn).sMinMana);
-	}
-
-	return manaAmount;
+	return std::max(manaAmount, Fixed26_6::fromInt(GetSpellData(sn).sMinMana));
 }
 
 void ConsumeSpell(Player &player, SpellID sn)
