@@ -97,6 +97,10 @@ bool IsGameSpeedIndicatorVisible();
 
 void InitKeymapActions();
 void SetCursorPos(Point position);
+// Left mouse press and release at the cursor, for input devices that only report clicks
+// (the gamepad click action and touch input).
+void SimulateLeftMouseDown(uint16_t modState);
+void SimulateLeftMouseUp(uint16_t modState);
 void FreeGameMem();
 bool StartGame(bool bNewGame, bool bSinglePlayer);
 [[noreturn]] void diablo_quit(int exitStatus);
