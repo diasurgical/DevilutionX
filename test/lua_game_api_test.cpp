@@ -18,6 +18,7 @@
 #include "sound_effect_enums.h"
 #include "tables/itemdat.h"
 #include "tables/questdat.hpp"
+#include "towners.h"
 #include "utils/paths.h"
 
 namespace devilution {
@@ -154,6 +155,35 @@ TEST_F(LuaGameApiTest, SpawnQuestItemDropsTheItemOnAFreeTile)
 	EXPECT_NE(Items[ActiveItems[0]].position, Items[ActiveItems[1]].position);
 
 	currlevel = savedCurrlevel;
+}
+
+TEST_F(LuaGameApiTest, TownersModuleHasATableForEveryTowner)
+{
+	// Lua starts before the town is loaded, so the module must not depend on the towner data.
+	TownerLongNames.clear();
+	Towners.clear();
+
+	const sol::protected_function position = RunLua(R"lua(
+		local towners = require("devilutionx.towners")
+		return function(name)
+			if towners[name] == nil then return "missing" end
+			local x, y = towners[name].position()
+			if x == nil then return "absent" end
+			return x .. "," .. y
+		end
+	)lua");
+
+	for (const auto &[type, name] : TownerShortNames) {
+		EXPECT_EQ(position(name).get<std::string>(), "absent") << name;
+	}
+
+	Towner &cain = Towners.emplace_back();
+	cain._ttype = TOWN_STORY;
+	cain.position = { 62, 68 };
+	EXPECT_EQ(position("cain").get<std::string>(), "62,68");
+	EXPECT_EQ(position("griswold").get<std::string>(), "absent");
+
+	Towners.clear();
 }
 
 } // namespace
