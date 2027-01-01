@@ -112,6 +112,13 @@ struct TownAssets {
 	 * `<path>.pal`, and optionally `<path>w.clx` for widescreen. Empty uses the stock screens.
 	 */
 	std::string loadingScreenPath;
+	/**
+	 * @brief Folder that mirrors `levels\` for dungeon files while this town is current, including
+	 * inside its dungeons. With `levels\mytown\`, `levels\l1data\l1.cel` loads
+	 * `levels\mytown\l1data\l1.cel` when that file exists, and the retail file otherwise.
+	 * Empty keeps every retail file.
+	 */
+	std::string dungeonAssetsDir;
 
 	/** @brief Retail (DIABDAT.MPQ) fallback paths for vanilla Diablo (no Hellfire nlevels). */
 	static constexpr char RetailDungeonCel[] = R"(levels\towndata\town.cel)";

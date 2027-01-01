@@ -276,6 +276,14 @@ inline bool ValidateHandle(std::string_view path, const AssetHandle &handle)
 
 AssetRef FindAsset(std::string_view filename);
 
+/**
+ * @brief Makes FindAsset try `to + rest` before any `from + rest`, falling back to the original name.
+ *
+ * `from` is matched as given, so spell it as asset requests do: `levels\`. A missing trailing separator on
+ * `to` is added; either separator works there. An empty `to` turns the redirect off.
+ */
+void SetAssetRedirect(std::string_view from, std::string_view to);
+
 AssetHandle OpenAsset(AssetRef &&ref, bool threadsafe = false);
 AssetHandle OpenAsset(std::string_view filename, bool threadsafe = false);
 AssetHandle OpenAsset(std::string_view filename, size_t &fileSize, bool threadsafe = false);
