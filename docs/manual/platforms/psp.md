@@ -19,6 +19,9 @@ Force 16 may also be enough. Leave it off for retail games that use cheat plugin
 
 Launch DevilutionX from the Game menu of the PSP.
 
+Sleep mode is supported: flick the power switch to put the PSP to sleep, and flick it again to continue where you left off.
+If you do this while the game is saving, the PSP goes to sleep once the save has finished.
+
 ## Resolution
 
 The Resolution setting offers two logical resolutions, both scaled to fit the PSP's 480×272 screen:

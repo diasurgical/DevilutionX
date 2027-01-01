@@ -102,6 +102,9 @@ MpqWriter::MpqWriter(MpqWriter &&other) noexcept
     : path_(std::move(other.path_))
     , tmpPath_(std::move(other.tmpPath_))
     , writer_(other.writer_)
+#ifdef PSP
+    , powerLock_(std::move(other.powerLock_))
+#endif
 {
 	other.writer_ = nullptr;
 }
@@ -114,6 +117,9 @@ MpqWriter &MpqWriter::operator=(MpqWriter &&other) noexcept
 		tmpPath_ = std::move(other.tmpPath_);
 		writer_ = other.writer_;
 		other.writer_ = nullptr;
+#ifdef PSP
+		powerLock_ = std::move(other.powerLock_);
+#endif
 	}
 	return *this;
 }

@@ -10,6 +10,10 @@
 #include <string>
 #include <string_view>
 
+#ifdef PSP
+#include "platform/psp/power.hpp"
+#endif
+
 // Forward-declare so that we can avoid exposing mpqfs.h to all consumers.
 struct mpqfs_writer;
 typedef struct mpqfs_writer mpqfs_writer_t;
@@ -64,6 +68,12 @@ private:
 	/** Path of the temporary file the new version of the archive is written to. */
 	std::string tmpPath_;
 	mpqfs_writer_t *writer_ = nullptr;
+#ifdef PSP
+	// Defers sleep mode until the archive has been fully written:
+	// members are constructed before the constructor body runs and
+	// destroyed after the destructor body has closed the archive.
+	psp::PowerLockGuard powerLock_;
+#endif
 };
 
 } // namespace devilution

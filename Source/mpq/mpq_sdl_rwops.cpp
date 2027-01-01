@@ -2,8 +2,14 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <expected>
+#include <new>
+#include <string>
+#include <utility>
 
 #include <mpqfs/mpqfs.h>
+
+#include "mpq/mpq_io_guard.hpp"
 
 #ifdef USE_SDL3
 #include <SDL3/SDL.h>
@@ -31,8 +37,8 @@ constexpr size_t MaxMpqPathSize = 256;
  * ----------------------------------------------------------------------- */
 
 struct MpqStreamCtx {
-	mpqfs_stream_t *stream;      /* Sector-based stream (owned)           */
-	mpqfs_archive_t *ownedClone; /* Non-null if we cloned for threadsafe  */
+	mpqfs_stream_t *stream; /* Sector-based stream (owned)           */
+	MpqArchive *ownedClone; /* Non-null if we cloned for threadsafe  */
 };
 
 static void DestroyCtx(MpqStreamCtx *ctx)
@@ -40,9 +46,45 @@ static void DestroyCtx(MpqStreamCtx *ctx)
 	if (ctx == nullptr)
 		return;
 	mpqfs_stream_close(ctx->stream);
-	if (ctx->ownedClone != nullptr)
-		mpqfs_close(ctx->ownedClone);
+	delete ctx->ownedClone;
 	delete ctx;
+}
+
+/* -----------------------------------------------------------------------
+ * Helper: read from the stream, retrying once if the system went to sleep
+ * during the read (see mpq_io_guard.hpp).
+ *
+ * mpqfs_stream_read reports success with a short count if a read fails
+ * after some data was copied, so a short read before the end of the file
+ * is treated as a failure for the purpose of retrying.
+ * ----------------------------------------------------------------------- */
+
+static mpqfs_error_code ReadStream(mpqfs_stream_t *stream, void *buf, size_t count, size_t *outRead)
+{
+	auto *dst = static_cast<unsigned char *>(buf);
+	size_t total = 0;
+	bool shortRead = false;
+	mpqfs_error_code code = RunMpqIo([&]() {
+		const size_t want = count - total;
+		size_t n = 0;
+		const mpqfs_error_code rc = mpqfs_stream_read(stream, dst + total, want, &n);
+		total += n;
+		shortRead = false;
+		if (rc == MPQFS_OK && n < want) {
+			int64_t pos = 0;
+			size_t size = 0;
+			shortRead = mpqfs_stream_tell(stream, &pos) == MPQFS_OK
+			    && mpqfs_stream_size(stream, &size) == MPQFS_OK
+			    && static_cast<uint64_t>(pos) < size;
+		}
+		return shortRead ? MPQFS_ERR_IO : rc;
+	});
+	if (shortRead) {
+		/* Report the partial read as mpqfs does. */
+		code = MPQFS_OK;
+	}
+	*outRead = total;
+	return code;
 }
 
 /* -----------------------------------------------------------------------
@@ -50,42 +92,51 @@ static void DestroyCtx(MpqStreamCtx *ctx)
  * thread-safety.  Tries hash-based open first, falls back to filename.
  * ----------------------------------------------------------------------- */
 
-static MpqStreamCtx *CreateCtx(mpqfs_archive_t *archive,
+static MpqStreamCtx *CreateCtx(MpqArchive &archive,
     uint32_t hashIndex,
     const char *filename,
     bool threadsafe)
 {
-	mpqfs_archive_t *target = archive;
-	mpqfs_archive_t *clone = nullptr;
+	mpqfs_archive_t *target = archive.handle();
+	MpqArchive *clone = nullptr;
 
 	if (threadsafe) {
-		if (mpqfs_clone(archive, &clone) != MPQFS_OK)
+		/* MpqArchive::Clone (rather than mpqfs_clone) so that the clone's
+		 * file can be reopened after sleep mode on platforms that need it. */
+		std::expected<MpqArchive, std::string> cloned = archive.Clone();
+		if (!cloned.has_value())
 			return nullptr;
-		target = clone;
+		clone = new (std::nothrow) MpqArchive(std::move(*cloned));
+		if (clone == nullptr)
+			return nullptr;
+		target = clone->handle();
 	}
 
 	mpqfs_stream_t *stream = nullptr;
 
-	/* Try the fast hash-based path first (avoids re-hashing). */
-	if (hashIndex != UINT32_MAX)
-		(void)mpqfs_stream_open_from_hash(target, hashIndex, &stream);
+	/* Opening the stream reads the sector offset table from the file. */
+	(void)RunMpqIo([&]() {
+		/* Try the fast hash-based path first (avoids re-hashing). */
+		if (hashIndex != UINT32_MAX)
+			(void)mpqfs_stream_open_from_hash(target, hashIndex, &stream);
 
-	/* Fall back to filename-based open (needed for encrypted files and
-	 * when hashIndex is not available). */
-	if (stream == nullptr)
-		(void)mpqfs_stream_open(target, filename, &stream);
+		/* Fall back to filename-based open (needed for encrypted files and
+		 * when hashIndex is not available). */
+		if (stream == nullptr)
+			(void)mpqfs_stream_open(target, filename, &stream);
+
+		return stream != nullptr ? MPQFS_OK : MPQFS_ERR_IO;
+	});
 
 	if (stream == nullptr) {
-		if (clone != nullptr)
-			mpqfs_close(clone);
+		delete clone;
 		return nullptr;
 	}
 
 	auto *ctx = new (std::nothrow) MpqStreamCtx { stream, clone };
 	if (ctx == nullptr) {
 		mpqfs_stream_close(stream);
-		if (clone != nullptr)
-			mpqfs_close(clone);
+		delete clone;
 		return nullptr;
 	}
 
@@ -135,7 +186,7 @@ static size_t SDLCALL MpqStream_Read(void *userdata, void *ptr, size_t size, SDL
 {
 	auto *ctx = static_cast<MpqStreamCtx *>(userdata);
 	size_t n = 0;
-	const mpqfs_error_code code = mpqfs_stream_read(ctx->stream, ptr, size, &n);
+	const mpqfs_error_code code = ReadStream(ctx->stream, ptr, size, &n);
 	if (code != MPQFS_OK) {
 		if (status != nullptr)
 			*status = SDL_IO_STATUS_ERROR;
@@ -231,7 +282,7 @@ static SizeType SDLCALL MpqStream_Read(SDL_RWops *rw, void *ptr,
 
 	size_t totalBytes = static_cast<size_t>(size) * static_cast<size_t>(maxnum);
 	size_t n = 0;
-	const mpqfs_error_code code = mpqfs_stream_read(ctx->stream, ptr, totalBytes, &n);
+	const mpqfs_error_code code = ReadStream(ctx->stream, ptr, totalBytes, &n);
 	if (code != MPQFS_OK) {
 		SDL_SetError("%s", mpqfs_error_message(code));
 		return 0;
@@ -274,7 +325,7 @@ SdlRwopsType *SDL_RWops_FromMpqFile(MpqArchive &archive,
 	std::memcpy(pathBuf, filename.data(), filename.size());
 	pathBuf[filename.size()] = '\0';
 
-	MpqStreamCtx *ctx = CreateCtx(archive.handle(), hashIndex, pathBuf, threadsafe);
+	MpqStreamCtx *ctx = CreateCtx(archive, hashIndex, pathBuf, threadsafe);
 	if (ctx == nullptr)
 		return nullptr;
 
