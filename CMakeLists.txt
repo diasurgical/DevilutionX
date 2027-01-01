@@ -603,6 +603,16 @@ if(PS4)
     "DVLX00001" "DevilutionX" "${PROJECT_VERSION}")
 endif()
 
+if(WIIU)
+	wut_create_rpx(${BIN_TARGET})
+  wut_create_wuhb(${BIN_TARGET}
+	  NAME       "DevilutionX port for Wii U"
+    SHORTNAME  "DevilutionX"
+    AUTHOR     "Diasurgical Team"
+    ICON       "${PROJECT_SOURCE_DIR}/Packaging/resources/icon_solid.png"
+  )
+endif()
+
 if(NINTENDO_WII)
 	target_link_libraries(${BIN_TARGET} PUBLIC aesnd wiikeyboard fat)
 	ogc_create_dol(${BIN_TARGET})

@@ -802,7 +802,9 @@ GraphicsOptions::GraphicsOptions()
 #endif
           )
     , scaleQuality("Scaling Quality", OptionEntryFlags::None, N_("Scaling Quality"), N_("Enables optional filters to the output image when upscaling."),
-#ifdef PSP
+#if defined(__WIIU__)
+          ScalingQuality::NearestPixel,
+#elif defined(PSP)
           ScalingQuality::BilinearFiltering,
 #else
           ScalingQuality::AnisotropicFiltering,
