@@ -1164,6 +1164,10 @@ bool PlayerMHit(Player &player, Monster *monster, int dist, int mind, int maxd, 
 	}
 	Fixed26_6 damage = Fixed26_6::fromRaw(dam);
 
+	// Traps and explosive barrels have no monster source.
+	if (monster != nullptr && !monster->isPlayerMinion())
+		NotifyPlayerMonsterCombat(player);
+
 	if ((resper <= 0 || gbIsHellfire) && blk < blkper) {
 		Direction dir = player._pdir;
 		if (monster != nullptr) {

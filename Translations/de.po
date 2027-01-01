@@ -12273,3 +12273,11 @@ msgstr ","
 #~ "ein guter Arbeitstag. Muss daran denken, noch mehr Fledermaus-Guano und "
 #~ "schwarze Kerzen von Adria zu bestellen; Mein Vorrat geht ein langsam zur "
 #~ "Neige."
+
+#: Source/options.cpp
+msgid "Run Outside Combat"
+msgstr "Schneller laufen außerhalb des Kampfes"
+
+#: Source/options.cpp
+msgid "Move faster in dungeons when no monsters are visible nearby and you are not in combat. Singleplayer only."
+msgstr "In Dungeons schneller laufen, solange keine Monster in der Nähe sichtbar sind und du nicht im Kampf bist. Nur im Einzelspieler."
