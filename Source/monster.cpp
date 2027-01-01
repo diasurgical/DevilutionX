@@ -1494,7 +1494,7 @@ void ShrinkLeaderPacksize(const Monster &monster)
 void MonsterDeath(Monster &monster)
 {
 	monster.var1++;
-	if (monster.type().type == MT_DIABLO) {
+	if (monster.type().type == MT_DIABLO && !gbProcessPlayers) { // Ending sequence started by DiabloDeath()
 		if (monster.position.tile.x < ViewPosition.x) {
 			ViewPosition.x--;
 		} else if (monster.position.tile.x > ViewPosition.x) {
@@ -1510,6 +1510,8 @@ void MonsterDeath(Monster &monster)
 		if (monster.var1 == 140)
 			PrepDoEnding();
 	} else if (monster.animInfo.isLastFrame()) {
+		if (lua::OnMonsterDeathFinished(&monster))
+			return; // A mod keeps the monster on the map
 		if (monster.isUnique())
 			AddCorpse(monster.position.tile, monster.corpseId, monster.direction);
 		else
@@ -3997,7 +3999,8 @@ void MonsterDeath(Monster &monster, Direction md, bool sendmsg)
 
 	SpawnLoot(monster, sendmsg);
 
-	if (monster.type().type == MT_DIABLO)
+	const bool skipScriptedDeath = lua::OnMonsterDeath(&monster, sendmsg);
+	if (monster.type().type == MT_DIABLO && !skipScriptedDeath)
 		DiabloDeath(monster, true);
 	else
 		PlayEffect(monster, MonsterSound::Death);

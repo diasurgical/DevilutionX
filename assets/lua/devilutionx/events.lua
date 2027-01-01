@@ -128,6 +128,18 @@ local events = {
   OnPlayerGainExperience = CreateEvent(),
   __doc_OnPlayerGainExperience = "Called when Player gains experience.",
 
+  ---Called once when a monster is killed, after experience and loot. Arguments: monster, sendmsg (boolean).
+  ---sendmsg is true only on the client that owns the kill; use it to gate spawns that are synced to other players.
+  ---Return true to skip the monster's scripted death sequence (currently only Diablo's: quest completion and the victory ending).
+  OnMonsterDeath = CreateCancellableEvent(),
+  __doc_OnMonsterDeath = "Called once when a monster is killed. Arguments: monster, sendmsg. Return true to skip the monster's scripted death sequence (e.g. Diablo's victory ending).",
+
+  ---Called while a dying monster is on the last frame of its death animation, just before it becomes a corpse. Arguments: monster.
+  ---Return true to keep the monster on the map instead. The event then fires again on every game tick in which the
+  ---monster's current animation is on its last frame (every tick for a single-frame animation), so handlers must be idempotent.
+  OnMonsterDeathFinished = CreateCancellableEvent(),
+  __doc_OnMonsterDeathFinished = "Called when a monster's death animation finishes, before it becomes a corpse. Arguments: monster. Return true to keep the monster on the map (fires again whenever its animation is on its last frame).",
+
   ---Called when the local player uses (right-clicks) a usable item from the inventory or belt. Arguments: player, item.
   ---Return true to cancel the default use behaviour (the item is then not consumed).
   OnItemUse = CreateCancellableEvent(),

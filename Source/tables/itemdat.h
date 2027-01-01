@@ -514,6 +514,8 @@ struct ItemData {
 	bool iUsable;
 	uint16_t iValue;
 	int32_t iMappingId;
+	/** @brief Extra text shown in the item's info box (lines separated by '\n'). Only set by mods. */
+	std::string iDescription;
 };
 
 enum item_effect_type : int8_t {
