@@ -30,6 +30,12 @@ void OnPlayerTakeDamage(const Player *player, int damage, int damageType);
  */
 bool OnItemUse(const Player *player, const Item *item);
 
+/**
+ * @brief Called when a player dies, before any items or gold are dropped.
+ * @return true if a handler cancelled the drops (the player keeps everything).
+ */
+bool OnPlayerDeath(const Player *player, int deathReason);
+
 void LoadModsComplete();
 void GameDrawComplete();
 void GameStart();
