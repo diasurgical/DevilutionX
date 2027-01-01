@@ -223,6 +223,42 @@ void VirtualGamepad::Deactivate()
 	manaButton.Deactivate();
 }
 
+bool VirtualGamepad::isOverButtons(Point position) const
+{
+	const Circle *const padButtons[] = {
+		&standButton.area,
+		&primaryActionButton.area,
+		&secondaryActionButton.area,
+		&spellActionButton.area,
+		&cancelButton.area,
+		&healthButton.area,
+		&manaButton.area,
+	};
+	for (const Circle *button : padButtons) {
+		// A touch that just misses a button is still aimed at the button.
+		const Circle touchArea { button->position, button->radius + button->radius / 2 };
+		if (touchArea.contains(position))
+			return true;
+	}
+
+	// The action buttons sit on the corners of a square, the space between them is aimed at
+	// the buttons as well.
+	const int margin = primaryActionButton.area.radius / 2;
+	const Circle &left = spellActionButton.area;
+	const Circle &top = secondaryActionButton.area;
+	const Circle &right = primaryActionButton.area;
+	const Circle &bottom = cancelButton.area;
+	const Rectangle actionButtons {
+		{ left.position.x - left.radius - margin, top.position.y - top.radius - margin },
+		{ right.position.x + right.radius + margin - (left.position.x - left.radius - margin),
+		    bottom.position.y + bottom.radius + margin - (top.position.y - top.radius - margin) }
+	};
+	if (actionButtons.contains(position))
+		return true;
+
+	return menuPanel.area.contains(position);
+}
+
 void VirtualMenuPanel::Deactivate()
 {
 	charButton.Deactivate();
