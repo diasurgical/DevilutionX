@@ -128,6 +128,26 @@ struct ScrollBarState {
 	}
 } scrollBarState;
 
+/**
+ * @brief A touch drag over the list scrolls it, one item per item height of finger travel.
+ *
+ * The touch is the same synthetic mouse event stream the menus already act on — SDL marks it
+ * with `SDL_TOUCH_MOUSEID` — so a mouse drag is left alone.
+ * `stepBaseY` is the finger position the last scroll step was measured from.
+ */
+struct ListDragState {
+	bool active;
+	bool moved;
+	int stepBaseY;
+
+	ListDragState()
+	{
+		active = false;
+		moved = false;
+		stepBaseY = 0;
+	}
+} listDrag;
+
 void AdjustListOffset(std::size_t itemIndex)
 {
 	if (itemIndex >= listOffset + ListViewportSize)
@@ -207,6 +227,7 @@ void UiInitList(void (*fnFocus)(size_t value), void (*fnSelect)(size_t value), v
 		gUiItems.push_back(item.get());
 	UiItemsWraps = itemsWraps;
 	listOffset = 0;
+	listDrag.active = listDrag.moved = false;
 	if (fnFocus != nullptr)
 		fnFocus(selectedItem);
 
@@ -289,6 +310,10 @@ void UiPlaySelectSound()
 
 namespace {
 
+#ifndef USE_SDL1
+bool HandleTouchListDrag(const SDL_Event &event);
+#endif
+
 void UiFocus(std::size_t itemIndex, bool checkUp, bool ignoreItemsWraps = false)
 {
 	if (SelectedItem == itemIndex)
@@ -329,19 +354,27 @@ void UiFocus(std::size_t itemIndex, bool checkUp, bool ignoreItemsWraps = false)
 		gfnListFocus(itemIndex);
 }
 
-void UiFocusUp()
+/**
+ * @brief Move the selection one item up.
+ * @param ignoreItemsWraps Stop at the first item instead of continuing from the last one.
+ */
+void UiFocusUp(bool ignoreItemsWraps = false)
 {
 	if (SelectedItem > 0)
-		UiFocus(SelectedItem - 1, true);
-	else if (UiItemsWraps)
+		UiFocus(SelectedItem - 1, true, ignoreItemsWraps);
+	else if (UiItemsWraps && !ignoreItemsWraps)
 		UiFocus(SelectedItemMax, true);
 }
 
-void UiFocusDown()
+/**
+ * @brief Move the selection one item down.
+ * @param ignoreItemsWraps Stop at the last item instead of continuing from the first one.
+ */
+void UiFocusDown(bool ignoreItemsWraps = false)
 {
 	if (SelectedItem < SelectedItemMax)
-		UiFocus(SelectedItem + 1, false);
-	else if (UiItemsWraps)
+		UiFocus(SelectedItem + 1, false, ignoreItemsWraps);
+	else if (UiItemsWraps && !ignoreItemsWraps)
 		UiFocus(0, false);
 }
 
@@ -488,6 +521,11 @@ void UiFocusNavigation(SDL_Event *event)
 	}
 #endif
 
+#ifndef USE_SDL1
+	if (HandleTouchListDrag(*event))
+		return;
+#endif
+
 	if (UiTextInputState.has_value() && HandleTextInputEvent(*event, *UiTextInputState)) {
 		return;
 	}
@@ -625,6 +663,72 @@ bool IsInsideRect(const SDL_Event &event, const SDL_Rect &rect)
 	const SDL_Point point = { SDLC_EventButtonIntX(event), SDLC_EventButtonIntY(event) };
 	return SDLC_PointInRect(&point, &rect);
 }
+
+#ifndef USE_SDL1
+/**
+ * @brief Start, continue and finish a touch drag over the list.
+ *
+ * A touch that starts on the list scrolls it: every item height of finger travel moves the
+ * selection one item, which also moves the viewport through `AdjustListOffset()`. The touch
+ * arrives as the synthetic mouse event stream SDL generates for it (`SDL_TOUCH_MOUSEID`), so
+ * the finger, the scrollbar and the wheel all reuse `UiFocusUp/Down()` — hidden items are
+ * skipped, the move sound plays and the focus callbacks run as for any other scroll. The drag
+ * stops at the first and last item: a finger pulled past the end of the list does not jump to
+ * the other end the way the keyboard, gamepad and wheel do.
+ *
+ * @param event An SDL event of the UI's event loop.
+ * @return true when the event belongs to the drag and must not reach the list item handler,
+ *         so that lifting the finger after scrolling does not activate the item under it. A tap
+ *         (no item height travelled) is left alone and activates the item as before.
+ */
+bool HandleTouchListDrag(const SDL_Event &event)
+{
+	if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT
+	    && event.button.which == SDL_TOUCH_MOUSEID && gUiList != nullptr
+	    && IsInsideRect(event, gUiList->m_rect)) {
+		listDrag.active = true;
+		listDrag.moved = false;
+		listDrag.stepBaseY = SDLC_EventButtonIntY(event);
+		return false;
+	}
+
+	if (!listDrag.active)
+		return false;
+
+	if (gUiList == nullptr) {
+		listDrag.active = false;
+		return false;
+	}
+
+	if (event.type == SDL_EVENT_MOUSE_MOTION) {
+		const int y = SDLC_EventMotionIntY(event);
+		const int itemHeight = gUiList->m_height;
+		while (y - listDrag.stepBaseY >= itemHeight) {
+			UiFocusDown(/*ignoreItemsWraps=*/true);
+			listDrag.stepBaseY += itemHeight;
+			listDrag.moved = true;
+		}
+		while (listDrag.stepBaseY - y >= itemHeight) {
+			UiFocusUp(/*ignoreItemsWraps=*/true);
+			listDrag.stepBaseY -= itemHeight;
+			listDrag.moved = true;
+		}
+		return listDrag.moved;
+	}
+
+	if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
+		listDrag.active = false;
+		if (!listDrag.moved)
+			return false;
+		listDrag.moved = false;
+		gUiList->Release();
+		scrollBarState.upArrowPressed = scrollBarState.downArrowPressed = false;
+		return true;
+	}
+
+	return false;
+}
+#endif
 
 void LoadHeros()
 {
