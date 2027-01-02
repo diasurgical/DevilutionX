@@ -1,7 +1,14 @@
 #include "player_test.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <expected>
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -12,6 +19,7 @@
 #include "game_mode.hpp"
 #include "init.hpp"
 #include "loadsave.h"
+#include "mods/mod_identity.h"
 #include "pack.h"
 #include "pfile.h"
 #include "tables/playerdat.hpp"
@@ -420,6 +428,137 @@ TEST(Writehero, pfile_write_hero)
 	EXPECT_EQ(picosha2::bytes_to_hex_string(s.begin(), s.end()),
 	    "e206d9233785e12fa222fe1550489ec2de19eaba99d6b5fee173c91f55af494b");
 }
+
+#ifndef UNPACKED_MPQS
+ModIdentifier MakeMod(std::string_view name, uint8_t hashByte, bool whitelisted, std::string_view displayName = {}, std::string_view version = {})
+{
+	ModIdentifier mod;
+	mod.name = std::string(name);
+	mod.hash.fill(hashByte);
+	mod.whitelisted = whitelisted;
+	mod.manifest.name = std::string(displayName);
+	mod.manifest.version = std::string(version);
+	// Keep the save name the same no matter which mods are active
+	mod.manifest.saveExtension = "tst";
+	return mod;
+}
+
+/** @brief Reads the decoded "mods" file of the current save, or nothing if there isn't one. */
+std::optional<std::string> ReadSavedMods()
+{
+	std::optional<SaveReader> archive = OpenSaveArchive(0);
+	if (!archive)
+		return std::nullopt;
+	size_t size = 0;
+	const std::unique_ptr<std::byte[]> data = ReadArchive(*archive, "mods", &size);
+	if (data == nullptr)
+		return std::nullopt;
+	return std::string(reinterpret_cast<const char *>(data.get()), size);
+}
+
+TEST(Writehero, RecordsActiveModsInMultiplayerSaves)
+{
+	LoadCoreArchives();
+	LoadGameArchives();
+
+	// The tests need spawn.mpq or diabdat.mpq
+	if (!HaveMainData()) {
+		GTEST_SKIP() << "MPQ assets (spawn.mpq or DIABDAT.MPQ) not found - skipping test";
+	}
+
+	// Use a separate folder, as tests can run at the same time and share temporary file names
+	const std::string saveDir = paths::BasePath() + "Test_Writehero_mods" DIRECTORY_SEPARATOR_STR;
+	paths::SetPrefPath(saveDir);
+	gbVanilla = false;
+	gbIsHellfire = false;
+	gbIsSpawn = false;
+	gbIsMultiplayer = true;
+	gbIsHellfireSaveGame = false;
+	leveltype = DTYPE_TOWN;
+	giNumberOfLevels = 17;
+
+	Players.resize(1);
+	MyPlayerId = 0;
+	MyPlayer = &Players[MyPlayerId];
+
+	LoadSpellData();
+	LoadPlayerDataFiles();
+	LoadMonsterData();
+	LoadItemData();
+
+	const std::string multiPath = saveDir + "multi_0.tst";
+	const std::string singlePath = saveDir + "single_0.tst";
+	RemoveFile(multiPath.c_str());
+	RemoveFile(singlePath.c_str());
+
+	const ModIdentifier builtin = MakeMod("clock", 0, /*whitelisted=*/true);
+	const ModIdentifier first = MakeMod("zeta", 0xAB, /*whitelisted=*/false, "Zeta Mod", "1.2");
+	const ModIdentifier second = MakeMod("alpha", 0x01, /*whitelisted=*/false);
+
+	using namespace std::string_literals;
+	const std::string firstEntry = std::string(32, '\xAB') + "\x04zeta\x08Zeta Mod\x03"s + "1.2"s;
+	const std::string secondEntry = std::string(32, '\x01') + "\x05"s + "alpha\0\0"s;
+
+	_uiheroinfo info {};
+	info.heroclass = HeroClass::Rogue;
+
+	// A new character is stamped right away: in load order and without whitelisted mods
+	ActiveModIdentifiers = { first, builtin, second };
+	ASSERT_TRUE(pfile_ui_save_create(&info));
+	EXPECT_EQ(ReadSavedMods(), "\0\x02\0"s + firstEntry + secondEntry);
+
+	// The hero can be used with the same mods, but not without them or in another order
+	EXPECT_TRUE(CheckSavedMods(0).has_value());
+	const auto getProblem = [](std::vector<ModIdentifier> mods) {
+		ActiveModIdentifiers = std::move(mods);
+		const std::expected<void, std::string> result = CheckSavedMods(0);
+		return result.has_value() ? std::string() : result.error();
+	};
+	const std::string intro = "This hero can't be used with the current mods:\n";
+	EXPECT_EQ(getProblem({ first }), intro + "alpha is not enabled");
+	EXPECT_EQ(getProblem({ second }), intro + "Zeta Mod 1.2 is not enabled");
+	EXPECT_EQ(getProblem({ second, builtin, first }), "This hero needs its mods in this order: Zeta Mod 1.2, alpha");
+
+	// The hash is only mentioned if the version is the same
+	const ModIdentifier otherVersion = MakeMod("zeta", 0xCD, /*whitelisted=*/false, "Zeta Mod", "1.3");
+	EXPECT_EQ(getProblem({ otherVersion, second }), intro + "Zeta Mod 1.2 is needed, but Zeta Mod 1.3 is enabled");
+	const ModIdentifier otherFile = MakeMod("zeta", 0xCD, /*whitelisted=*/false, "Zeta Mod", "1.2");
+	EXPECT_EQ(getProblem({ otherFile, second }), intro + "Zeta Mod 1.2 is a different file (abababab is needed, but cdcdcdcd is enabled)");
+
+	ActiveModIdentifiers = { second, builtin, first };
+
+	// Saving updates the list
+	ASSERT_TRUE(pfile_write_hero());
+	EXPECT_EQ(ReadSavedMods(), "\0\x02\0"s + secondEntry + firstEntry);
+
+	// Having no relevant mods is recorded as an empty list
+	ActiveModIdentifiers = { builtin };
+	ASSERT_TRUE(pfile_write_hero());
+	EXPECT_EQ(ReadSavedMods(), "\0\0\0"s);
+
+	// Mods can be added to a hero without any
+	ActiveModIdentifiers = { first };
+	EXPECT_TRUE(CheckSavedMods(0).has_value());
+
+	// Heroes from before the mods were recorded are accepted
+	gbVanilla = true;
+	ASSERT_TRUE(pfile_write_hero());
+	gbVanilla = false;
+	EXPECT_EQ(ReadSavedMods(), std::nullopt);
+	EXPECT_TRUE(CheckSavedMods(0).has_value());
+
+	// Single player saves are not tracked
+	gbIsMultiplayer = false;
+	ActiveModIdentifiers = { first };
+	ASSERT_TRUE(pfile_ui_save_create(&info));
+	ASSERT_TRUE(FileExists(singlePath.c_str()));
+	EXPECT_EQ(ReadSavedMods(), std::nullopt);
+
+	ActiveModIdentifiers.clear();
+	RemoveFile(multiPath.c_str());
+	RemoveFile(singlePath.c_str());
+}
+#endif
 
 } // namespace
 } // namespace devilution

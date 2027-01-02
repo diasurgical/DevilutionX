@@ -5,13 +5,19 @@
  */
 #include "loadsave.h"
 
+#include <algorithm>
 #include <climits>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <expected>
+#include <limits>
 #include <numeric>
+#include <optional>
 #include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 #include <ankerl/unordered_dense.h>
 
@@ -31,6 +37,7 @@
 #include "lighting.h"
 #include "menu.h"
 #include "missiles.h"
+#include "mods/mod_identity.h"
 #include "monster.h"
 #include "monsters/validation.hpp"
 #include "mpq/mpq_common.hpp"
@@ -42,9 +49,12 @@
 #include "utils/algorithm/container.hpp"
 #include "utils/endian_read.hpp"
 #include "utils/endian_swap.hpp"
+#include "utils/format.hpp"
 #include "utils/is_of.hpp"
 #include "utils/language.h"
 #include "utils/status_macros.hpp"
+#include "utils/str_cat.hpp"
+#include "utils/utf8.hpp"
 
 namespace devilution {
 
@@ -55,6 +65,9 @@ namespace {
 
 constexpr size_t MaxMissilesForSaveGame = 125;
 constexpr size_t PlayerWalkPathSizeForSaveGame = 25;
+#ifndef UNPACKED_MPQS
+constexpr uint8_t VersionActiveMods = 0;
+#endif
 
 uint8_t giNumberQuests;
 uint8_t giNumberOfSmithPremiumItems;
@@ -2750,6 +2763,145 @@ void SaveHeroItems(SaveWriter &saveWriter, Player &player)
 		SaveItem(file, item);
 	for (const Item &item : player.SpdList)
 		SaveItem(file, item);
+}
+
+#ifndef UNPACKED_MPQS
+namespace {
+
+std::string_view TruncateModString(std::string_view str)
+{
+	return TruncateUtf8(str, std::numeric_limits<uint8_t>::max());
+}
+
+size_t ModStringSize(std::string_view str)
+{
+	return sizeof(uint8_t) + TruncateModString(str).size();
+}
+
+void SaveModString(SaveHelper &file, std::string_view str)
+{
+	str = TruncateModString(str);
+	file.WriteLE<uint8_t>(static_cast<uint8_t>(str.size()));
+	file.WriteBytes(str.data(), str.size());
+}
+
+bool LoadModString(LoadHelper &file, std::string &str)
+{
+	if (!file.IsValid())
+		return false;
+	const auto length = file.NextLE<uint8_t>();
+	if (!file.IsValid(length))
+		return false;
+	str.resize(length);
+	file.NextBytes(str.data(), length);
+	return true;
+}
+
+/** @brief Reads the rest of the "mods" file, or nothing if it is damaged or from a newer version. */
+std::optional<std::vector<SavedMod>> LoadSavedMods(LoadHelper &file)
+{
+	if (!file.IsValid(sizeof(uint8_t) + sizeof(uint16_t)) || file.NextLE<uint8_t>() > VersionActiveMods)
+		return std::nullopt;
+
+	std::vector<SavedMod> mods;
+	const auto count = file.NextLE<uint16_t>();
+	for (uint16_t i = 0; i < count; i++) {
+		SavedMod mod;
+		if (!file.IsValid(mod.hash.size()))
+			return std::nullopt;
+		file.NextBytes(mod.hash.data(), mod.hash.size());
+		if (!LoadModString(file, mod.id) || !LoadModString(file, mod.displayName) || !LoadModString(file, mod.version))
+			return std::nullopt;
+		mods.push_back(std::move(mod));
+	}
+	return mods;
+}
+
+/** @brief The name and version of a mod, as shown to the player. */
+std::string GetModLabel(std::string_view id, std::string_view displayName, std::string_view version)
+{
+	return StrCat(displayName.empty() ? id : displayName, version.empty() ? "" : " ", version);
+}
+
+/** @brief Explains to the player why a save can't be used with the active mods. */
+std::string DescribeModMismatch(const std::vector<SavedMod> &savedMods)
+{
+	// Enough to tell two files apart
+	constexpr size_t ShortHashLength = 8;
+
+	std::string problems;
+	std::string order;
+	for (const SavedMod &saved : savedMods) {
+		if (IsHashWhitelisted(saved.hash))
+			continue;
+		const std::string label = GetModLabel(saved.id, saved.displayName, saved.version);
+		StrAppend(order, order.empty() ? "" : ", ", label);
+
+		if (c_any_of(ActiveModIdentifiers, [&](const ModIdentifier &mod) { return SatisfiesRequiredIdentifier(mod, saved.hash); }))
+			continue;
+
+		const auto active = c_find_if(ActiveModIdentifiers, [&](const ModIdentifier &mod) { return mod.name == saved.id; });
+		problems += '\n';
+		if (active == ActiveModIdentifiers.end()) {
+			problems += FormatRuntime(_(/* TRANSLATORS: {:s} is the name and version of a mod */ "{:s} is not enabled"), label);
+		} else if (active->manifest.version != saved.version) {
+			const std::string activeLabel = GetModLabel(active->name, active->manifest.name, active->manifest.version);
+			problems += FormatRuntime(_(/* TRANSLATORS: Both are the name and version of a mod */ "{0:s} is needed, but {1:s} is enabled"), label, activeLabel);
+		} else {
+			const std::string savedHash = ModHashToHex(saved.hash).substr(0, ShortHashLength);
+			const std::string activeHash = ModHashToHex(active->hash).substr(0, ShortHashLength);
+			problems += FormatRuntime(_(/* TRANSLATORS: {0:s} is the name and version of a mod, the others identify its files */ "{0:s} is a different file ({1:s} is needed, but {2:s} is enabled)"), label, savedHash, activeHash);
+		}
+	}
+
+	if (problems.empty())
+		return FormatRuntime(_(/* TRANSLATORS: {:s} is a list of mods */ "This hero needs its mods in this order: {:s}"), order);
+	return StrCat(_("This hero can't be used with the current mods:"), problems);
+}
+
+} // namespace
+#endif
+
+void SaveActiveMods([[maybe_unused]] SaveWriter &saveWriter)
+{
+// Builds without MPQ support don't track mod identifiers, so they can't tell which mods are active.
+#ifndef UNPACKED_MPQS
+	std::vector<const ModIdentifier *> mods;
+	size_t size = sizeof(uint8_t) + sizeof(uint16_t);
+	for (const ModIdentifier &mod : ActiveModIdentifiers) {
+		if (mod.whitelisted)
+			continue;
+		mods.push_back(&mod);
+		size += mod.hash.size() + ModStringSize(mod.name) + ModStringSize(mod.manifest.name) + ModStringSize(mod.manifest.version);
+	}
+
+	SaveHelper file(saveWriter, "mods", size);
+
+	file.WriteLE<uint8_t>(VersionActiveMods);
+	file.WriteLE<uint16_t>(static_cast<uint16_t>(mods.size()));
+	for (const ModIdentifier *mod : mods) {
+		file.WriteBytes(mod->hash.data(), mod->hash.size());
+		SaveModString(file, mod->name);
+		SaveModString(file, mod->manifest.name);
+		SaveModString(file, mod->manifest.version);
+	}
+#endif
+}
+
+std::expected<void, std::string> CheckSavedMods([[maybe_unused]] uint32_t saveNum)
+{
+#ifndef UNPACKED_MPQS
+	LoadHelper file(OpenSaveArchive(saveNum), "mods");
+	if (!file.IsValid())
+		return {};
+
+	const std::optional<std::vector<SavedMod>> mods = LoadSavedMods(file);
+	if (!mods)
+		return std::unexpected(std::string(_("Unable to read which mods this hero was saved with.")));
+	if (!AreSavedModsSatisfied(*mods, ActiveModIdentifiers))
+		return std::unexpected(DescribeModMismatch(*mods));
+#endif
+	return {};
 }
 
 void SaveStash(SaveWriter &stashWriter)

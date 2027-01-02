@@ -188,6 +188,45 @@ TEST(ModIdentity, SatisfiesRequiredIdentifier)
 	EXPECT_FALSE(SatisfiesRequiredIdentifier(mod, other));
 }
 
+TEST(ModIdentity, AreSavedModsSatisfied)
+{
+	const auto makeActive = [](uint8_t hashByte, std::vector<uint8_t> compatibleWith = {}) {
+		ModIdentifier mod {};
+		mod.hash.fill(hashByte);
+		for (const uint8_t compatible : compatibleWith)
+			mod.manifest.compatibleWith.emplace_back().fill(compatible);
+		return mod;
+	};
+	const auto check = [](const std::vector<uint8_t> &savedHashBytes, const std::vector<ModIdentifier> &active) {
+		std::vector<SavedMod> saved;
+		for (const uint8_t hashByte : savedHashBytes)
+			saved.emplace_back().hash.fill(hashByte);
+		return AreSavedModsSatisfied(saved, active);
+	};
+	const ModIdentifier a = makeActive(1);
+	const ModIdentifier b = makeActive(2);
+	const ModIdentifier newerA = makeActive(3, { 1 });
+
+	EXPECT_TRUE(check({}, {}));
+	EXPECT_TRUE(check({ 1, 2 }, { a, b }));
+
+	// Mods can be added, but not removed.
+	EXPECT_TRUE(check({}, { a }));
+	EXPECT_TRUE(check({ 2 }, { a, b }));
+	EXPECT_FALSE(check({ 1 }, {}));
+	EXPECT_FALSE(check({ 1, 2 }, { a }));
+
+	// The order matters.
+	EXPECT_FALSE(check({ 1, 2 }, { b, a }));
+
+	// A mod can be updated, but not downgraded.
+	EXPECT_TRUE(check({ 1, 2 }, { newerA, b }));
+	EXPECT_FALSE(check({ 3 }, { a }));
+
+	// Each active mod only stands in for one saved mod.
+	EXPECT_FALSE(check({ 1, 3 }, { newerA }));
+}
+
 TEST(ModIdentity, RegisterAndClear)
 {
 	ClearModIdentifiers();

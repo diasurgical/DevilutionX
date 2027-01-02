@@ -127,6 +127,26 @@ bool HexToModHash(std::string_view hex, std::array<uint8_t, 32> &out);
  */
 [[nodiscard]] bool SatisfiesRequiredIdentifier(const ModIdentifier &mod, std::span<const uint8_t, 32> required);
 
+/** @brief A mod that was active when a save was written. */
+struct SavedMod {
+	std::array<uint8_t, 32> hash;
+	/** The MPQ filename id, used to find another version of the mod (see `ModIdentifier::name`). */
+	std::string id;
+	/** Human-readable name from the manifest, may be empty. */
+	std::string displayName;
+	/** Version from the manifest, may be empty. */
+	std::string version;
+};
+
+/**
+ * @brief Whether a save written with the mods in `saved` can be used with the mods in `active`.
+ *
+ * Every saved mod must still be active, in the same relative order, as either the same file or
+ * a version that lists it as compatible. Additional active mods are allowed, so a save can move
+ * from Diablo to Hellfire but not back.
+ */
+[[nodiscard]] bool AreSavedModsSatisfied(std::span<const SavedMod> saved, std::span<const ModIdentifier> active);
+
 /**
  * @brief Records a built-in mod (one that resolves purely from core archives) as
  * provenance-whitelisted, with a zero hash.

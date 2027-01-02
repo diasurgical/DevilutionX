@@ -151,6 +151,23 @@ bool SatisfiesRequiredIdentifier(const ModIdentifier &mod, std::span<const uint8
 	return false;
 }
 
+bool AreSavedModsSatisfied(std::span<const SavedMod> saved, std::span<const ModIdentifier> active)
+{
+	auto it = active.begin();
+	for (const SavedMod &savedMod : saved) {
+		// The mod may have been approved after the save was written
+		if (IsHashWhitelisted(savedMod.hash))
+			continue;
+		it = std::find_if(it, active.end(), [&](const ModIdentifier &mod) {
+			return SatisfiesRequiredIdentifier(mod, savedMod.hash);
+		});
+		if (it == active.end())
+			return false;
+		++it;
+	}
+	return true;
+}
+
 void RegisterBuiltinModIdentifier(std::string_view name)
 {
 	ModIdentifier identifier;

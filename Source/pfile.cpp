@@ -233,26 +233,12 @@ void Game2UiPlayer(const Player &player, _uiheroinfo *heroinfo, bool bHasSaveFil
 	heroinfo->spawned = gbIsSpawn;
 }
 
-bool GetFileName(uint8_t lvl, char *dst)
+/** @brief Removes everything a previous hero may have left in the save. */
+void RemoveHeroFiles(SaveWriter &saveWriter)
 {
-	if (gbIsMultiplayer) {
-		if (lvl != 0)
-			return false;
-		memcpy(dst, "hero", 5);
-		return true;
-	}
-	if (GetPermSaveNames(lvl, dst)) {
-		return true;
-	}
-	if (lvl == giNumberOfLevels * 2) {
-		memcpy(dst, "game", 5);
-		return true;
-	}
-	if (lvl == giNumberOfLevels * 2 + 1) {
-		memcpy(dst, "hero", 5);
-		return true;
-	}
-	return false;
+	saveWriter.RemoveHashEntries(GetPermSaveNames);
+	for (const char *name : { "additionalMissiles", "game", "hero", "heroitems", "hotkeys", "levelseeds", "mods" })
+		saveWriter.RemoveHashEntry(name);
 }
 
 bool ArchiveContainsGame(SaveReader &hsArchive)
@@ -550,6 +536,8 @@ void pfile_write_hero(SaveWriter &saveWriter, bool writeGameData)
 	if (!gbVanilla) {
 		SaveHotkeys(saveWriter, myPlayer);
 		SaveHeroItems(saveWriter, myPlayer);
+		if (gbIsMultiplayer)
+			SaveActiveMods(saveWriter);
 	}
 }
 
@@ -795,7 +783,7 @@ bool pfile_ui_save_create(_uiheroinfo *heroinfo)
 	giNumberOfLevels = gbIsHellfire ? 25 : 17;
 
 	SaveWriter saveWriter = GetSaveWriter(saveNum, /*carryForward=*/false);
-	saveWriter.RemoveHashEntries(GetFileName);
+	RemoveHeroFiles(saveWriter);
 	CopyUtf8(hero_names[saveNum], heroinfo->name, sizeof(hero_names[saveNum]));
 
 	Player &player = Players[0];
@@ -807,6 +795,8 @@ bool pfile_ui_save_create(_uiheroinfo *heroinfo)
 	if (!gbVanilla) {
 		SaveHotkeys(saveWriter, player);
 		SaveHeroItems(saveWriter, player);
+		if (gbIsMultiplayer)
+			SaveActiveMods(saveWriter);
 	}
 
 	if (!saveWriter.Close()) {
