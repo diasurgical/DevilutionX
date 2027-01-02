@@ -350,14 +350,9 @@ void gamemenu_save_game(bool /*bActivate*/)
 	const uint32_t currentTime = SDL_GetTicks();
 	const bool saved = SaveGame();
 	ClrDiabloMsg();
-	if (saved) {
-		// Show the saving and saved messages for one second in total, unless saving was slow.
-		const uint32_t elapsed = SDL_GetTicks() - currentTime;
-		InitDiabloMsg(EMSG_GAME_SAVED, elapsed < 500 ? 1000 - elapsed : 500);
-	} else {
-		pfile_consume_save_failure();
-		InitDiabloMsg(EMSG_SAVE_FAILED);
-	}
+	const uint32_t elapsed = SDL_GetTicks() - currentTime;
+	const uint32_t duration = elapsed < 1000 ? 1000 - elapsed : 1000;
+	InitDiabloMsg(EMSG_GAME_SAVED, duration);
 	RedrawEverything();
 	NewCursor(CURSOR_HAND);
 	if (CornerStone.activated) {

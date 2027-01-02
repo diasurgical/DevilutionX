@@ -454,6 +454,24 @@ The output files will be generated in the build folder.
 [PlayStation Portable manual](/docs/manual/platforms/psp.md)
 </details>
 
+<details><summary>PlayStation 2</summary>
+
+### Installing dependencies
+
+Install the [PS2DEV](https://ps2dev.github.io/) toolchain (or use the `ps2dev/ps2dev:latest` Docker image).
+
+### Compiling
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=${PS2DEV}/share/ps2dev.cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+cmake --build build -j $(getconf _NPROCESSORS_ONLN)
+```
+
+The output files will be generated in the build folder.
+
+[PlayStation 2 manual](/docs/manual/platforms/ps2.md)
+</details>
+
 
 <details><summary>Haiku</summary>
 

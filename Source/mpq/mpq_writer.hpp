@@ -61,7 +61,6 @@ private:
 
 	/** Path of the archive. Only replaced once the new version has been fully written. */
 	std::string path_;
-	/** Path of the temporary file the new version of the archive is written to. */
 	std::string tmpPath_;
 	mpqfs_writer_t *writer_ = nullptr;
 };

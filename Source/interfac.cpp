@@ -49,7 +49,8 @@
 #endif
 
 // Emscripten: ASYNCIFY does not support unwinding across threads, so loading must happen on the main thread.
-#if defined(__EMSCRIPTEN__) || defined(__wii__)
+// Wii and PS2: cooperative / non-preemptive scheduling makes busy-waiting on a background load thread unsafe.
+#if defined(__EMSCRIPTEN__) || defined(__wii__) || defined(__PS2__)
 #define LOAD_ON_MAIN_THREAD
 #endif
 
@@ -603,7 +604,7 @@ void ProgressEventHandler(const SDL_Event &event, uint16_t modState)
 		gbSomebodyWonGameKludge = false;
 		ProgressEventHandlerState.done = true;
 
-#if !defined(USE_SDL1) && !defined(__vita__)
+#if !defined(USE_SDL1) && !defined(__vita__) && !defined(__PS2__)
 		if (renderer != nullptr) {
 			InitVirtualGamepadTextures(*renderer);
 		}

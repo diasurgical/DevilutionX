@@ -6,14 +6,17 @@
 #include <SDL.h>
 #endif
 
+#include <algorithm>
 #include <charconv>
 #include <cstddef>
+#include <cstdio>
 #include <expected>
 #include <format>
 #include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <type_traits>
 #include <variant>
 #include <vector>
 
@@ -95,7 +98,17 @@ std::expected<std::string, std::string> FormatLuaMessage(std::string_view fmt, s
 		try {
 #endif
 			std::visit([&](const auto &value) {
-				result += std::vformat(fieldFmt, std::make_format_args(value));
+#ifndef __cpp_lib_to_chars
+				if constexpr (std::is_floating_point_v<std::decay_t<decltype(value)>>) {
+					char buf[64];
+					const int len = std::snprintf(buf, sizeof(buf), "%g", static_cast<double>(value));
+					if (len > 0)
+						result.append(buf, std::min<size_t>(static_cast<size_t>(len), sizeof(buf) - 1));
+				} else
+#endif
+				{
+					result += std::vformat(fieldFmt, std::make_format_args(value));
+				}
 			},
 			    args[argIndex]);
 #if DVL_EXCEPTIONS

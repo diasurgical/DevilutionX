@@ -63,6 +63,7 @@ If you want to help test the latest development version (make sure to back up yo
 [![Nintendo Switch](https://github.com/diasurgical/devilutionX/actions/workflows/switch.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/switch.yml)
 [![Sony PlayStation Vita](https://github.com/diasurgical/devilutionX/actions/workflows/vita.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/vita.yml)
 [![Sony PlayStation Portable](https://github.com/diasurgical/devilutionX/actions/workflows/PSP.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/PSP.yml)
+[![Sony PlayStation 2](https://github.com/diasurgical/devilutionX/actions/workflows/PS2.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/PS2.yml)
 [![Nintendo 3DS](https://github.com/diasurgical/devilutionX/actions/workflows/3ds.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/3ds.yml)
 [![Nintendo Wii](https://github.com/diasurgical/devilutionX/actions/workflows/Wii.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/Wii.yml)
 [![Amiga M68K](https://github.com/diasurgical/devilutionX/actions/workflows/amiga-m68k.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/amiga-m68k.yml)

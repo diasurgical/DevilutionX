@@ -398,6 +398,10 @@ void LanguageInitialize()
 	// In SDL3, we don't have a way to check if the handle is to an MPQ file.
 	// Assume that it is.
 	const bool readWholeFile = true;
+#elif defined(__PS2__)
+	// Read the whole translation file in one pass to avoid thousands of
+	// individual seek/read IOP RPCs over USB.
+	const bool readWholeFile = true;
 #else
 	// If reading from an MPQ, it is much faster to
 	// load the whole file instead of seeking.

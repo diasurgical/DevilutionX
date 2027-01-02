@@ -266,6 +266,16 @@ void effects_cleanup_sfx(bool fullUnload)
 
 void sound_init()
 {
+#ifdef __PS2__
+	// On PS2 (32 MiB RAM, USB 1.1), avoid preloading ~140-180 Misc + class WAVs
+	// during the loading screen. PlaySfxPriv() and GetSFXLength() already load
+	// each sound lazily on first use, saving several MiB of RAM and hundreds of
+	// USB reads at level load.
+	if (gbSndInited && sgSFX.empty()) {
+		LoadEffectsData();
+	}
+	return;
+#endif
 	uint8_t mask = sfx_MISC;
 	if (gbIsMultiplayer) {
 		mask |= (sfx_WARRIOR | sfx_MONK);

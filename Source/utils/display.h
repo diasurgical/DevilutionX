@@ -35,6 +35,9 @@ constexpr int PspScreenWidth = 480;
 constexpr int PspScreenHeight = 272;
 constexpr int PspFirstTextureWidth = 512;
 extern SDLTextureUniquePtr PspRightTexture;
+#elif defined(__PS2__)
+constexpr int Ps2ScreenWidth = 640;
+constexpr int Ps2ScreenHeight = 448;
 #endif
 #endif
 

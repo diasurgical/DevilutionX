@@ -64,6 +64,10 @@ if(PSP)
   include(platforms/psp_defs)
 endif()
 
+if(PS2)
+  include(platforms/ps2)
+endif()
+
 if(PS4)
   include(platforms/ps4)
 endif()

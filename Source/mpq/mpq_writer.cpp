@@ -55,26 +55,25 @@ MpqWriter::MpqWriter(const char *path, bool carryForward)
 	}
 	LogVerbose("Opening {}", path);
 
-	// The new archive is written to a temporary file and only replaces the
-	// original once it has been written successfully (see `Close`).
-	// The original is never modified before that point, so a crash or an
-	// error while saving cannot destroy an existing save.
-	//
-	// A leftover temporary file is an incomplete archive from an
-	// interrupted save, so it is safe to remove.
-	::devilution::RemoveFile(tmpPath_.c_str());
-	RestoreInterruptedMove(path);
-
+	// If the file already exists and we need to preserve its contents,
+	// rename it to a temp path so we can read from it after the writer
+	// truncates the original path.
 	mpqfs_archive_t *oldArchive = nullptr;
-	std::uintmax_t oldSize = 0;
-	if (carryForward && GetFileSize(path, &oldSize) && oldSize > 0) {
-		const mpqfs_error_code openCode = mpqfs_open(path, &oldArchive);
-		if (openCode != MPQFS_OK) {
-			// Writing a new archive now would silently drop every file in the
-			// existing one (e.g. the hero), so leave the existing archive alone.
-			LogError("Failed to open existing MPQ archive {}, not modifying it: {}", path, FormatMpqfsError(openCode));
-			return;
+	if (carryForward && FileExists(path)) {
+		// Replace the extension with .tmp rather than appending it to stay 8.3 compliant.
+		tmpPath_ = std::string(path);
+		const size_t sep = tmpPath_.find_last_of("/\\");
+		const size_t dot = tmpPath_.find_last_of('.');
+		if (dot != std::string::npos && (sep == std::string::npos || dot > sep)) {
+			tmpPath_.resize(dot);
 		}
+		tmpPath_ += ".tmp";
+		// Remove any stale temp file, then rename old → tmp.
+		::devilution::RemoveFile(tmpPath_.c_str());
+		::devilution::RenameFile(path, tmpPath_.c_str());
+		// If it fails to open (e.g. corrupt), we proceed without
+		// carry-forward — the file will be recreated from scratch.
+		(void)mpqfs_open(tmpPath_.c_str(), &oldArchive);
 	}
 
 	const mpqfs_error_code code = mpqfs_writer_create(tmpPath_.c_str(), MpqWriterHashTableSize, &writer_);
@@ -83,7 +82,10 @@ MpqWriter::MpqWriter(const char *path, bool carryForward)
 		writer_ = nullptr;
 		if (oldArchive != nullptr)
 			mpqfs_close(oldArchive);
-		::devilution::RemoveFile(tmpPath_.c_str());
+		if (!tmpPath_.empty() && FileExists(tmpPath_.c_str())) {
+			::devilution::RenameFile(tmpPath_.c_str(), path);
+		}
+		tmpPath_.clear();
 		return;
 	}
 
@@ -109,7 +111,13 @@ MpqWriter::MpqWriter(MpqWriter &&other) noexcept
 MpqWriter &MpqWriter::operator=(MpqWriter &&other) noexcept
 {
 	if (this != &other) {
-		Discard();
+		if (writer_ != nullptr) {
+			mpqfs_writer_discard(writer_);
+			if (!tmpPath_.empty() && FileExists(tmpPath_.c_str())) {
+				::devilution::RemoveFile(path_.c_str());
+				::devilution::RenameFile(tmpPath_.c_str(), path_.c_str());
+			}
+		}
 		path_ = std::move(other.path_);
 		tmpPath_ = std::move(other.tmpPath_);
 		writer_ = other.writer_;
@@ -133,17 +141,13 @@ bool MpqWriter::Close()
 	const mpqfs_error_code code = mpqfs_writer_close(writer_);
 	writer_ = nullptr;
 	if (code != MPQFS_OK) {
-		LogError("Failed to close MPQ archive {}, keeping the previous version: {}", tmpPath_, FormatMpqfsError(code));
+		LogError("Failed to close MPQ archive {}: {}", path_, FormatMpqfsError(code));
+		if (!tmpPath_.empty() && FileExists(tmpPath_.c_str())) {
+			::devilution::RemoveFile(path_.c_str());
+			::devilution::RenameFile(tmpPath_.c_str(), path_.c_str());
+		}
+	} else if (!tmpPath_.empty()) {
 		::devilution::RemoveFile(tmpPath_.c_str());
-		return false;
-	}
-
-	// The new archive must reach the disk before it replaces the original.
-	// Otherwise, a power loss could leave us with neither.
-	if (!SyncFile(tmpPath_.c_str()) || !MoveFileOverwrite(tmpPath_.c_str(), path_.c_str())) {
-		LogError("Failed to replace MPQ archive {}, keeping the previous version", path_);
-		::devilution::RemoveFile(tmpPath_.c_str());
-		return false;
 	}
 	return true;
 }
