@@ -13,12 +13,16 @@ on:  # yamllint disable-line rule:truthy
     paths-ignore:
       - '*.md'
       - 'docs/**'
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build'
+        required: true
+        type: string
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: Nintendo WII-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,6 +34,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          ref: ${{ inputs.tag }}
 
       - name: Install dependencies
         run: |
@@ -48,22 +53,13 @@ jobs:
       - name: Build DevilutionX
         run: cmake --build build
 
-      - name: Upload dol Package
-        if: ${{ !env.ACT }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: devilutionx.dol
-          path: ./build/devilutionx.dol
-
-      - name: Package Release
-        if: ${{ github.event_name == 'release' && !env.ACT }}
+      - name: Package
         working-directory: build
         run: cmake -E tar cf ../devilutionx-wii.zip --format=zip devilutionx.dol assets mods
 
-      - name: Update Release
-        if: ${{ github.event_name == 'release' && !env.ACT }}
-        uses: svenstaro/upload-release-action@v2
+      - name: Upload Package
+        if: ${{ !env.ACT }}
+        uses: actions/upload-artifact@v7
         with:
-          asset_name: devilutionx-wii.zip
-          file: devilutionx-wii.zip
-          overwrite: true
+          name: devilutionx-wii.zip
+          path: devilutionx-wii.zip

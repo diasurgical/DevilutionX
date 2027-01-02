@@ -76,6 +76,22 @@
 		</screenshot>
 	</screenshots>
 	<releases>
+		<release version="1.5.6" date="2026-12-29">
+			<description>
+				<p>This release includes the following updates:</p>
+				<ul>
+					<li>Fixed saves being damaged when saving fails or is interrupted</li>
+					<li>Improved stability and network validation in multiplayer</li>
+					<li>The Upscale option is back in the settings menu</li>
+					<li>The options to quit the game are back on Android</li>
+					<li>Fixed the screen freezing when changing the resolution</li>
+					<li>Fixed multiple crashes</li>
+					<li>Fixed multiple bugs found in original Diablo and Hellfire</li>
+				</ul>
+				<p>Please visit the full changelog for more detailed notes</p>
+			</description>
+			<url>https://github.com/diasurgical/devilutionX/releases/tag/1.5.6</url>
+		</release>
 		<release version="1.5.5" date="2025-10-31">
 			<description>
 				<p>This release includes the following updates:</p>

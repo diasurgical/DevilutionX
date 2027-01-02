@@ -253,10 +253,7 @@ void InitMonster(Monster &monster, Direction rd, size_t typeIndex, Point positio
 
 	if (sgGameInitInfo.nDifficulty == DIFF_NIGHTMARE) {
 		monster.maxHitPoints = 3 * monster.maxHitPoints;
-		if (gbIsHellfire)
-			monster.maxHitPoints += Fixed26_6::fromInt(gbIsMultiplayer ? 100 : 50);
-		else
-			monster.maxHitPoints += Fixed26_6::fromInt(100);
+		monster.maxHitPoints += Fixed26_6::fromInt(gbIsMultiplayer ? 100 : 50);
 		monster.hitPoints = monster.maxHitPoints;
 		monster.minDamage = 2 * (monster.minDamage + 2);
 		monster.maxDamage = 2 * (monster.maxDamage + 2);
@@ -265,10 +262,7 @@ void InitMonster(Monster &monster, Direction rd, size_t typeIndex, Point positio
 		monster.armorClass += NightmareAcBonus;
 	} else if (sgGameInitInfo.nDifficulty == DIFF_HELL) {
 		monster.maxHitPoints = 4 * monster.maxHitPoints;
-		if (gbIsHellfire)
-			monster.maxHitPoints += Fixed26_6::fromInt(gbIsMultiplayer ? 200 : 100);
-		else
-			monster.maxHitPoints += Fixed26_6::fromInt(200);
+		monster.maxHitPoints += Fixed26_6::fromInt(gbIsMultiplayer ? 200 : 100);
 		monster.hitPoints = monster.maxHitPoints;
 		monster.minDamage = 4 * monster.minDamage + 6;
 		monster.maxDamage = 4 * monster.maxDamage + 6;
@@ -2339,10 +2333,7 @@ void FallenAi(Monster &monster)
 			return;
 		}
 		StartSpecialStand(monster, monster.direction);
-		if (monster.maxHitPoints - Fixed26_6::fromRaw(2 * monster.intelligence + 2) >= monster.hitPoints)
-			monster.hitPoints += Fixed26_6::fromRaw(2 * monster.intelligence + 2);
-		else
-			monster.hitPoints = monster.maxHitPoints;
+		monster.hitPoints = std::min(monster.hitPoints + Fixed26_6::fromRaw(2 * monster.intelligence + 2), monster.maxHitPoints);
 		const int rad = (2 * monster.intelligence) + 4;
 		for (int y = -rad; y <= rad; y++) {
 			for (int x = -rad; x <= rad; x++) {
@@ -3368,10 +3359,7 @@ std::expected<void, std::string> PrepareUniqueMonst(Monster &monster, UniqueMons
 
 	if (sgGameInitInfo.nDifficulty == DIFF_NIGHTMARE) {
 		monster.maxHitPoints = 3 * monster.maxHitPoints;
-		if (gbIsHellfire)
-			monster.maxHitPoints += Fixed26_6::fromInt(gbIsMultiplayer ? 100 : 50);
-		else
-			monster.maxHitPoints += Fixed26_6::fromInt(100);
+		monster.maxHitPoints += Fixed26_6::fromInt(gbIsMultiplayer ? 100 : 50);
 		monster.hitPoints = monster.maxHitPoints;
 		monster.minDamage = 2 * (monster.minDamage + 2);
 		monster.maxDamage = 2 * (monster.maxDamage + 2);
@@ -3379,10 +3367,7 @@ std::expected<void, std::string> PrepareUniqueMonst(Monster &monster, UniqueMons
 		monster.maxDamageSpecial = 2 * (monster.maxDamageSpecial + 2);
 	} else if (sgGameInitInfo.nDifficulty == DIFF_HELL) {
 		monster.maxHitPoints = 4 * monster.maxHitPoints;
-		if (gbIsHellfire)
-			monster.maxHitPoints += Fixed26_6::fromInt(gbIsMultiplayer ? 200 : 100);
-		else
-			monster.maxHitPoints += Fixed26_6::fromInt(200);
+		monster.maxHitPoints += Fixed26_6::fromInt(gbIsMultiplayer ? 200 : 100);
 		monster.hitPoints = monster.maxHitPoints;
 		monster.minDamage = 4 * monster.minDamage + 6;
 		monster.maxDamage = 4 * monster.maxDamage + 6;
@@ -3717,9 +3702,7 @@ std::expected<void, std::string> InitMonsters()
 		size_t numplacemonsters = na / 30;
 		if (gbIsMultiplayer)
 			numplacemonsters += numplacemonsters / 2;
-		if (ActiveMonsterCount + numplacemonsters > MaxMonsters - 10)
-			numplacemonsters = MaxMonsters - 10 - ActiveMonsterCount;
-		totalmonsters = ActiveMonsterCount + numplacemonsters;
+		totalmonsters = std::min(ActiveMonsterCount + numplacemonsters, MaxMonsters - 10);
 		int numscattypes = 0;
 		size_t scattertypes[NUM_MAX_MTYPES];
 		for (size_t i = 0; i < LevelMonsterTypeCount; i++) {
@@ -4494,12 +4477,8 @@ void PrintMonstHistory(int mt)
 		minHP = std::max(minHP, 1);
 		maxHP = std::max(maxHP, 1);
 
-		int hpBonusNightmare = 100;
-		int hpBonusHell = 200;
-		if (gbIsHellfire) {
-			hpBonusNightmare = (!gbIsMultiplayer ? 50 : 100);
-			hpBonusHell = (!gbIsMultiplayer ? 100 : 200);
-		}
+		const int hpBonusNightmare = gbIsMultiplayer ? 100 : 50;
+		const int hpBonusHell = gbIsMultiplayer ? 200 : 100;
 		if (sgGameInitInfo.nDifficulty == DIFF_NIGHTMARE) {
 			minHP = 3 * minHP + hpBonusNightmare;
 			maxHP = 3 * maxHP + hpBonusNightmare;

@@ -5,6 +5,7 @@ import android.graphics.Insets;
 import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Process;
 import android.util.DisplayMetrics;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -53,7 +54,7 @@ public class DevilutionXSDLActivity extends SDLActivity {
 	}
 
 	/**
-	 * When the user exits the game, use System.exit(0)
+	 * When the system destroys the activity, use System.exit(0)
 	 * to clear memory and prevent errors on restart
 	 */
 	protected void onDestroy() {
@@ -144,6 +145,21 @@ public class DevilutionXSDLActivity extends SDLActivity {
 	public String getLocale()
 	{
 		return Locale.getDefault().toString();
+	}
+
+	/**
+	 * Called by the game using JNI once it has shut down.
+	 *
+	 * The process has to end right away. Android may take seconds to call onDestroy()
+	 * and launching the game before then would reuse this process, running the
+	 * game a second time on top of the state left behind by the first.
+	 *
+	 * Finishing the activity first tells Android that this isn't a crash, so it
+	 * won't try to restore the activity, and removes it from the recent apps.
+	 */
+	public void quit() {
+		finishAndRemoveTask();
+		Process.killProcess(Process.myPid());
 	}
 
 	protected String[] getArguments() {

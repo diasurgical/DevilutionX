@@ -1876,8 +1876,8 @@ void DrawAutomap(const Surface &out)
 
 void UpdateAutomapExplorer(Point map, MapExplorationType explorer)
 {
-	if (AutomapView[map.x][map.y] < explorer)
-		AutomapView[map.x][map.y] = explorer;
+	uint8_t &view = AutomapView[map.x][map.y];
+	view = std::max<uint8_t>(view, explorer);
 }
 
 void SetAutomapView(Point position, MapExplorationType explorer)

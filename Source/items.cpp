@@ -644,8 +644,8 @@ void GetBookSpell(Item &item, int lvl)
 
 	int rv = GenerateRnd(static_cast<int32_t>(SpellsData.size())) + 1;
 
-	if (gbIsSpawn && lvl > 5)
-		lvl = 5;
+	if (gbIsSpawn)
+		lvl = std::min(lvl, 5);
 
 	int s = static_cast<int8_t>(SpellID::Firebolt);
 	SpellID bs = SpellID::Firebolt;
@@ -1087,6 +1087,16 @@ void SaveItemAffix(const Player &player, Item &item, const PLStruct &affix)
 	}
 }
 
+/**
+ * @brief Checks if the affix is in the shareware version, which lacks some of the entries in the tables
+ */
+bool IsAffixInShareware(const std::vector<PLStruct> &affixList, size_t index)
+{
+	if (&affixList == &ItemPrefixes)
+		return index < 81 || index > 82;                             // Flaming and Lightning
+	return (index < 71 || index > 73) && (index < 76 || index > 94); // shock-thunder and thorns-blocking
+}
+
 std::optional<const PLStruct *> SelectAffix(
     const std::vector<PLStruct> &affixList,
     AffixItemType type,
@@ -1097,8 +1107,11 @@ std::optional<const PLStruct *> SelectAffix(
 {
 	StaticVector<const PLStruct *, 256> eligibleAffixes;
 
-	for (const PLStruct &affix : affixList) {
+	for (size_t affixIndex = 0; affixIndex < affixList.size(); affixIndex++) {
+		const PLStruct &affix = affixList[affixIndex];
 		if (!HasAnyOf(type, affix.PLIType))
+			continue;
+		if (gbIsSpawn && !IsAffixInShareware(affixList, affixIndex))
 			continue;
 		if (affix.PLMinLvl < minlvl || affix.PLMinLvl > maxlvl)
 			continue;
@@ -1273,8 +1286,8 @@ void GetStaffSpell(const Player &player, Item &item, int lvl, bool onlygood)
 		l = 1;
 	int rv = GenerateRnd(static_cast<int32_t>(SpellsData.size())) + 1;
 
-	if (gbIsSpawn && lvl > 10)
-		lvl = 10;
+	if (gbIsSpawn)
+		lvl = std::min(lvl, 10);
 
 	int s = static_cast<int8_t>(SpellID::Firebolt);
 	SpellID bs = SpellID::Null;
@@ -1446,7 +1459,9 @@ std::vector<uint8_t> GetValidUniques(int lvl, unique_base_item baseItemId)
 	std::vector<uint8_t> validUniques;
 	int index = 0;
 	for (const UniqueItem &itemData : UniqueItems) {
-		if (itemData.UIItemId == baseItemId && lvl >= itemData.UIMinLvl) {
+		// The shareware version only has the first 12 uniques and The Blackoak Bow
+		const bool isAvailable = !gbIsSpawn || index <= 11 || index == 15;
+		if (isAvailable && itemData.UIItemId == baseItemId && lvl >= itemData.UIMinLvl) {
 			validUniques.push_back(index);
 		}
 		index++;

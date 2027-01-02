@@ -40,6 +40,7 @@
 #include "utils/parse_int.hpp"
 #include "utils/paths.h"
 #include "utils/sdl_compat.h"
+#include "utils/status_macros.hpp"
 #include "utils/stdcompat/filesystem.hpp"
 #include "utils/str_cat.hpp"
 #include "utils/str_split.hpp"
@@ -65,6 +66,16 @@ namespace devilution {
 bool gbValidSaveFile;
 
 namespace {
+
+/** Set when saving fails, see `pfile_consume_save_failure`. */
+bool SaveFailed;
+
+bool ReportSaveResult(bool success)
+{
+	if (!success)
+		SaveFailed = true;
+	return success;
+}
 
 /** List of character names for the character selection screen. */
 char hero_names[MAX_CHARACTERS][PlayerNameLength];
@@ -265,6 +276,7 @@ std::optional<SaveReader> CreateSaveReader(std::string &&path)
 		return std::nullopt;
 	return SaveReader(std::move(path));
 #else
+	RestoreInterruptedMove(path.c_str());
 	std::expected<MpqArchive, std::string> opened = MpqArchive::Open(path.c_str());
 	if (!opened.has_value()) return std::nullopt;
 	return std::move(*opened);
@@ -586,13 +598,15 @@ bool SaveWriter::WriteFile(const char *filename, const std::byte *data, size_t s
 	const std::string path = dir_ + filename;
 	FILE *file = OpenFile(path.c_str(), "wb");
 	if (file == nullptr) {
+		failed_ = true;
 		return false;
 	}
-	if (std::fwrite(data, size, 1, file) != 1) {
-		std::fclose(file);
+	const bool written = std::fwrite(data, size, 1, file) == 1;
+	const bool closed = std::fclose(file) == 0;
+	if (!written || !closed) {
+		failed_ = true;
 		return false;
 	}
-	std::fclose(file);
 	return true;
 }
 
@@ -642,25 +656,36 @@ const char *pfile_get_password()
 	return gbIsMultiplayer ? PASSWORD_MULTI : PASSWORD_SINGLE;
 }
 
-void pfile_write_hero(bool writeGameData)
+bool pfile_consume_save_failure()
+{
+	const bool result = SaveFailed;
+	SaveFailed = false;
+	return result;
+}
+
+bool pfile_write_hero(bool writeGameData)
 {
 	SaveWriter saveWriter = GetSaveWriter(gSaveNumber, /*carryForward=*/writeGameData);
 	pfile_write_hero(saveWriter, writeGameData);
+	const bool success = ReportSaveResult(saveWriter.Close());
 
 #ifdef __EMSCRIPTEN__
 	// Persist saves to IndexedDB for browser storage
 	emscripten_run_script("if (typeof Module !== 'undefined' && Module.saveToIndexedDB) Module.saveToIndexedDB();");
 #endif
+	return success;
 }
 
-void pfile_write_hero_only()
+bool pfile_write_hero_only()
 {
 	SaveWriter saveWriter = GetSaveWriter(gSaveNumber, /*carryForward=*/true);
 	pfile_write_hero(saveWriter, /*writeGameData=*/false);
+	const bool success = ReportSaveResult(saveWriter.Close());
 
 #ifdef __EMSCRIPTEN__
 	emscripten_run_script("if (typeof Module !== 'undefined' && Module.saveToIndexedDB) Module.saveToIndexedDB();");
 #endif
+	return success;
 }
 
 #ifndef DISABLE_DEMOMODE
@@ -690,16 +715,21 @@ HeroCompareResult pfile_compare_hero_demo(int demo, bool logDetails)
 }
 #endif
 
-void sfile_write_stash()
+bool sfile_write_stash()
 {
 	if (!Stash.dirty)
-		return;
+		return true;
 
 	SaveWriter stashWriter = GetStashWriter();
 
 	SaveStash(stashWriter);
 
+	// Keep the stash marked as dirty on failure so that the next save tries again.
+	if (!ReportSaveResult(stashWriter.Close()))
+		return false;
+
 	Stash.dirty = false;
+	return true;
 }
 
 bool pfile_ui_set_hero_infos(bool (*uiAddHeroInfo)(_uiheroinfo *))
@@ -779,6 +809,10 @@ bool pfile_ui_save_create(_uiheroinfo *heroinfo)
 		SaveHeroItems(saveWriter, player);
 	}
 
+	if (!saveWriter.Close()) {
+		hero_names[saveNum][0] = '\0';
+		return false;
+	}
 	return true;
 }
 
@@ -787,7 +821,7 @@ bool pfile_delete_save(_uiheroinfo *heroInfo)
 	const uint32_t saveNum = heroInfo->saveNumber;
 	if (saveNum < MAX_CHARACTERS) {
 		hero_names[saveNum][0] = '\0';
-		RemoveFile(GetSavePath(saveNum).c_str());
+		RemoveFileAndBackup(GetSavePath(saveNum).c_str());
 	}
 	return true;
 }
@@ -813,25 +847,30 @@ void pfile_read_player_from_save(uint32_t saveNum, Player &player)
 	CalcPlrInv(player, false);
 }
 
-void pfile_save_level()
+bool pfile_save_level()
 {
 	SaveWriter saveWriter = GetSaveWriter(gSaveNumber);
 	SaveLevel(saveWriter);
+	return ReportSaveResult(saveWriter.Close());
 }
 
 std::expected<void, std::string> pfile_convert_levels()
 {
 	SaveWriter saveWriter = GetSaveWriter(gSaveNumber);
-	return ConvertLevels(saveWriter);
+	RETURN_IF_ERROR(ConvertLevels(saveWriter));
+	if (!saveWriter.Close())
+		return std::unexpected(std::string(_("Unable to save the game.")));
+	return {};
 }
 
-void pfile_remove_temp_files()
+bool pfile_remove_temp_files()
 {
 	if (gbIsMultiplayer)
-		return;
+		return true;
 
 	SaveWriter saveWriter = GetSaveWriter(gSaveNumber, /*carryForward=*/true);
 	saveWriter.RemoveHashEntries(GetTempSaveNames);
+	return ReportSaveResult(saveWriter.Close());
 }
 
 void pfile_update(bool forceSave)

@@ -10,23 +10,89 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Features
 
 #### Graphics / Audio
+
 - Better use of colors to differentiate players in multiplayer
 
 ### Bug Fixes
 
-#### Multiplayer
+#### Gameplay
 
-- Resurrect beams appear on levels it wasn't cast on
-- Potential item deletion when dropping a large amount of items and leaving the level
+- Diablo: Show the correct monster health for Nightmare and Hell in Single Player
+- Diablo: Acid and magma balls no longer hang in place when fired at their own tile
 
 #### Graphics / Audio
 
-- Music doesn't unmute when focus is lost on level transition with Auto Pause On Focus Lost disabled
 - Image ghosting visible on border of map in higher resolutions
+
+## DevilutionX 1.5.6
+
+### Features
+
+#### Platforms
+
+- Android: Size the game correctly when the on-screen keyboard is hidden
+
+### Bug Fixes
+
+#### Gameplay
+
+- Diablo: Correct Diablo's armor class
+- Diablo: Monsters on Nightmare and Hell gets half the health bonus in Single Player
+- Hellfire: Crypt decorations are no longer placed over doors and set pieces
+- Hellfire: Quick and Fast Attack now also speed up bow attacks
+- Hellfire: Use Hellfire's own default quick messages
+- Spawn: Items no longer roll affixes and unique items that are not in the shareware version
+- Fix Cost of Wisdom shrine resetting base mana to 0
+- Fix crash when loading a save with invalid light sources
+
+#### Multiplayer
+
+- Fix potential item deletion when dropping a large amount of items and leaving the level
+- Fix Resurrect beams appearing on levels it wasn't cast on
+- Fix Resurrect leaving players in an invalid state
+- Fix crash when a remote player changes equipment mid-action
+- Fix connection issues during the ZeroTier handshake
+- Fix crash when reopening the chat box after closing it with text selected
+- Fix crashes and memory corruption caused by malformed network messages from other players
+- Fix golems being invisible to joining players if an earlier golem had died on the level
+
+#### Graphics / Audio
+
+- Bring back the Upscale option in the settings menu
+- Fix the screen freezing when changing the resolution
+- Fix crash when Integer Scaling is enabled and the resolution is larger than the display
+- Fix stray pixels in some player animations
+- Fix music not unmuting after a level transition while unfocused with Auto Pause On Focus Lost disabled
+- Fix a broken wall tile in the Catacombs
+
+#### Platforms
+
+- Amiga: Fix crash on startup
+- Amiga: Fix missing info panel text and broken progress bar
+- Android: Bring back the options to quit the game
+
+#### Controls
+
+- Gamepad: Fix the wrong item being used or moved when pressing two action buttons at once with the stash open
 
 #### Stability / Performance / System
 
-- Crashes related to player graphics rendering in death state
+- Fix game freezing while generating some Catacombs levels
+- Fix crash when a level has no regular monsters to place
+- Fix undefined behavior when processing network packets
+- Fix crash when assigning stat points while dead
+- Validate player indices, player names, echo packets and level data received over the network
+- Validate spell IDs when loading save games
+- Fix saves being wiped or damaged when saving fails or is interrupted
+- Show a message when the game could not be saved
+- Hide "New Hero" when there is no room for more heroes
+- Fix crash when showing staff charges in Greek
+
+### Known issues
+
+#### Platforms
+
+- PS4 and Xbox (original) builds are not available for this release
 
 ## DevilutionX 1.5.5
 
@@ -186,6 +252,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### Gameplay
 
 - Fixed item repairs with multiple gold piles.
+
+#### Known Issues
+
+- An Amiga build is not available for this release
 
 ## DevilutionX 1.5.2
 

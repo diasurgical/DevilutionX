@@ -1,15 +1,16 @@
 name: OpenDingux Release Build
 
 on:
-  release:
-    types: [published]
-    paths-ignore:
-      - '*.md'
-      - 'docs/**'
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to build'
+        required: true
+        type: string
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: OpenDingux Release Build-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -20,6 +21,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        ref: ${{ inputs.tag }}
 
     - name: Create Build Environment
       run: >
@@ -41,15 +43,8 @@ jobs:
       if: ${{ !env.ACT }}
       uses: actions/upload-artifact@v7
       with:
-        name: devilutionx-rg350.opk.zip
+        name: devilutionx-rg350.opk
         path: build-rg350/devilutionx-rg350.opk
-
-    - name: Update Release
-      if: ${{ github.event_name == 'release' && !env.ACT }}
-      uses: svenstaro/upload-release-action@v2
-      with:
-        file: "build-rg350/devilutionx-rg350.opk"
-        overwrite: true
 
   lepus:
     runs-on: ubuntu-24.04
@@ -58,6 +53,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        ref: ${{ inputs.tag }}
 
     - name: Create Build Environment
       run: >
@@ -79,12 +75,5 @@ jobs:
       if: ${{ !env.ACT }}
       uses: actions/upload-artifact@v7
       with:
-        name: devilutionx-lepus.opk.zip
+        name: devilutionx-lepus.opk
         path: build-lepus/devilutionx-lepus.opk
-
-    - name: Update Release
-      if: ${{ github.event_name == 'release' && !env.ACT }}
-      uses: svenstaro/upload-release-action@v2
-      with:
-        file: "build-lepus/devilutionx-lepus.opk"
-        overwrite: true

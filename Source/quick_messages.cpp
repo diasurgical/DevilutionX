@@ -19,4 +19,11 @@ std::array<QuickMessage, 10> QuickMessages = {
 	QuickMessage { "QuickMessage10", N_("I'm waiting.") },
 };
 
+const std::array<const char *, 4> QuickMessagesHellfire = {
+	N_("I need help! Heal me!"),
+	N_("Go through that door first."),
+	N_("Give me some gold please."),
+	N_("Look out behind you!"),
+};
+
 } // namespace devilution

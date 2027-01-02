@@ -1,0 +1,196 @@
+name: Release
+
+# Pushing a version tag builds every platform and attaches the packages to a draft release, creating
+# the draft if there isn't one for that tag yet. Publish the draft from the website once everything
+# is there. Android and the universal, 32-bit Intel and PowerPC macOS builds still have to be added by
+# hand.
+#
+# In the workflows called from here `github.workflow` is "Release", so their concurrency groups have
+# to spell out their own name or the platforms would cancel each other.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to (re)build packages for'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: Release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  n3ds:
+    uses: ./.github/workflows/3ds.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  amiga:
+    uses: ./.github/workflows/amiga-m68k.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  ios:
+    uses: ./.github/workflows/iOS.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  linux_aarch64:
+    uses: ./.github/workflows/Linux_aarch64.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  linux_x86:
+    uses: ./.github/workflows/Linux_x86.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  linux_x86_64:
+    uses: ./.github/workflows/Linux_x86_64.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  macos_arm64:
+    uses: ./.github/workflows/macOS_arm64.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  macos_x86_64:
+    uses: ./.github/workflows/macOS_x86_64.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  miyoo_mini:
+    uses: ./.github/workflows/miyoo_mini_release.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  opendingux:
+    uses: ./.github/workflows/opendingux_release.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  ps5:
+    uses: ./.github/workflows/PS5.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  psp:
+    uses: ./.github/workflows/PSP.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  retrofw:
+    uses: ./.github/workflows/retrofw_release.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  src_dist:
+    uses: ./.github/workflows/src_dist_release.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  switch:
+    uses: ./.github/workflows/switch.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  vita:
+    uses: ./.github/workflows/vita.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  wii:
+    uses: ./.github/workflows/Wii.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  windows_9x:
+    uses: ./.github/workflows/Windows9x_MinGW.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  windows_mingw_x64:
+    uses: ./.github/workflows/Windows_MinGW_x64.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  windows_mingw_x86:
+    uses: ./.github/workflows/Windows_MinGW_x86.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  windows_xp:
+    uses: ./.github/workflows/Windows_XP_32bit.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  xbox_one:
+    uses: ./.github/workflows/xbox_one.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  # Takes about 50 minutes, so the draft doesn't wait for it.
+  s390x_tests:
+    uses: ./.github/workflows/s390x_qemu_big_endian_tests.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+
+  draft:
+    name: Attach packages to draft
+    needs:
+    - n3ds
+    - amiga
+    - ios
+    - linux_aarch64
+    - linux_x86
+    - linux_x86_64
+    - macos_arm64
+    - macos_x86_64
+    - miyoo_mini
+    - opendingux
+    - ps5
+    - psp
+    - retrofw
+    - src_dist
+    - switch
+    - vita
+    - wii
+    - windows_9x
+    - windows_mingw_x64
+    - windows_mingw_x86
+    - windows_xp
+    - xbox_one
+    # Attach what did build even if a platform failed. Re-running the failed jobs also re-runs this one.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Download packages
+      uses: actions/download-artifact@v8
+      with:
+        path: release
+        merge-multiple: true
+
+    - name: Attach packages to the draft release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        TAG: ${{ inputs.tag || github.ref_name }}
+      run: |
+        # Create the draft separately from uploading, so that a failed upload can simply be re-run.
+        if ! is_draft="$(gh release view "$TAG" --json isDraft --jq .isDraft)"; then
+          gh release create "$TAG" --draft --verify-tag --title "$TAG" --generate-notes
+        elif [[ "$is_draft" != "true" ]]; then
+          echo "::error::Release $TAG is already published, not touching its packages."
+          exit 1
+        fi
+        gh release upload "$TAG" release/* --clobber

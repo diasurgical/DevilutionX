@@ -4782,6 +4782,22 @@ msgstr ""
 msgid "I'm waiting."
 msgstr ""
 
+#: Source/quick_messages.cpp:23
+msgid "I need help! Heal me!"
+msgstr ""
+
+#: Source/quick_messages.cpp:24
+msgid "Go through that door first."
+msgstr ""
+
+#: Source/quick_messages.cpp:25
+msgid "Give me some gold please."
+msgstr ""
+
+#: Source/quick_messages.cpp:26
+msgid "Look out behind you!"
+msgstr ""
+
 #: Source/stores.cpp:131
 msgid "Griswold"
 msgstr ""

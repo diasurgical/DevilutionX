@@ -39,7 +39,8 @@ std::expected<void, std::string> LoadGame(bool firstflag);
 void SaveHotkeys(SaveWriter &saveWriter, const Player &player);
 void SaveHeroItems(SaveWriter &saveWriter, Player &player);
 void SaveGameData(SaveWriter &saveWriter);
-void SaveGame();
+/** @return False if the game could not be saved. */
+bool SaveGame();
 void SaveLevel(SaveWriter &saveWriter);
 std::expected<void, std::string> LoadLevel();
 std::expected<void, std::string> ConvertLevels(SaveWriter &saveWriter);

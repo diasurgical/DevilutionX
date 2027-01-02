@@ -129,6 +129,12 @@ void DiscoverMods()
 
 std::optional<Ini> ini;
 
+#if defined(__ANDROID__) || defined(__APPLE__) || defined(__EMSCRIPTEN__) || defined(__DJGPP__) || defined(PSP)
+constexpr OptionEntryFlags OnlyIfNoImplicitRenderer = OptionEntryFlags::Invisible;
+#else
+constexpr OptionEntryFlags OnlyIfNoImplicitRenderer = OptionEntryFlags::None;
+#endif
+
 #if (defined(__ANDROID__) && !defined(TERMUX)) || (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1)
 constexpr OptionEntryFlags OnlyIfSupportsWindowed = OptionEntryFlags::Invisible;
 #else
@@ -792,7 +798,7 @@ GraphicsOptions::GraphicsOptions()
           )
 #endif
 #ifndef USE_SDL1
-    , upscale("Upscale", OptionEntryFlags::Invisible | OptionEntryFlags::CantChangeInGame | OptionEntryFlags::RecreateUI, N_("Upscale"), N_("Enables image scaling from the game resolution to your monitor resolution. Prevents changing the monitor resolution and allows window resizing."),
+    , upscale("Upscale", OnlyIfNoImplicitRenderer | OptionEntryFlags::CantChangeInGame | OptionEntryFlags::RecreateUI, N_("Upscale"), N_("Enables image scaling from the game resolution to your monitor resolution. Prevents changing the monitor resolution and allows window resizing."),
 #if defined(NXDK) || defined(__DJGPP__)
           false
 #else

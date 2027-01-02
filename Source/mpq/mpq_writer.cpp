@@ -1,6 +1,7 @@
 #include "mpq/mpq_writer.hpp"
 
 #include <cerrno>
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <utility>
@@ -27,10 +28,26 @@ std::string FormatMpqfsError(mpqfs_error_code code)
 	return mpqfs_error_message(code);
 }
 
+// Returns the path of the temporary file that a new version of the archive at
+// `path` is written to before it replaces the original.
+// The extension is replaced with .tmp rather than appended to stay 8.3 compliant.
+std::string GetTempPath(const std::string &path)
+{
+	std::string tmpPath = path;
+	const size_t sep = tmpPath.find_last_of("/\\");
+	const size_t dot = tmpPath.find_last_of('.');
+	if (dot != std::string::npos && (sep == std::string::npos || dot > sep)) {
+		tmpPath.resize(dot);
+	}
+	tmpPath += ".tmp";
+	return tmpPath;
+}
+
 } // namespace
 
 MpqWriter::MpqWriter(const char *path, bool carryForward)
     : path_(path)
+    , tmpPath_(GetTempPath(path_))
 {
 	const std::string dir = std::string(Dirname(path));
 	if (!dir.empty()) {
@@ -59,9 +76,10 @@ MpqWriter::MpqWriter(const char *path, bool carryForward)
 		(void)mpqfs_open(tmpPath_.c_str(), &oldArchive);
 	}
 
-	const mpqfs_error_code code = mpqfs_writer_create(path, MpqWriterHashTableSize, &writer_);
+	const mpqfs_error_code code = mpqfs_writer_create(tmpPath_.c_str(), MpqWriterHashTableSize, &writer_);
 	if (code != MPQFS_OK) {
-		LogError("Failed to write MPQ archive to {}: {}", path, FormatMpqfsError(code));
+		LogError("Failed to write MPQ archive to {}: {}", tmpPath_, FormatMpqfsError(code));
+		writer_ = nullptr;
 		if (oldArchive != nullptr)
 			mpqfs_close(oldArchive);
 		if (!tmpPath_.empty() && FileExists(tmpPath_.c_str())) {
@@ -73,10 +91,12 @@ MpqWriter::MpqWriter(const char *path, bool carryForward)
 
 	if (oldArchive != nullptr) {
 		const mpqfs_error_code carryForwardCode = mpqfs_writer_carry_forward_all(writer_, oldArchive);
-		if (carryForwardCode != MPQFS_OK) {
-			LogError("Failed to carry forward files from existing archive {}: {}", path, FormatMpqfsError(carryForwardCode));
-		}
 		mpqfs_close(oldArchive);
+		if (carryForwardCode != MPQFS_OK) {
+			LogError("Failed to carry forward files from existing archive {}, not modifying it: {}", path, FormatMpqfsError(carryForwardCode));
+			Discard();
+			return;
+		}
 	}
 }
 
@@ -108,12 +128,18 @@ MpqWriter &MpqWriter::operator=(MpqWriter &&other) noexcept
 
 MpqWriter::~MpqWriter()
 {
+	Close();
+}
+
+bool MpqWriter::Close()
+{
 	if (writer_ == nullptr)
-		return;
+		return false;
 
 	LogVerbose("Closing {}", path_);
 
 	const mpqfs_error_code code = mpqfs_writer_close(writer_);
+	writer_ = nullptr;
 	if (code != MPQFS_OK) {
 		LogError("Failed to close MPQ archive {}: {}", path_, FormatMpqfsError(code));
 		if (!tmpPath_.empty() && FileExists(tmpPath_.c_str())) {
@@ -123,6 +149,16 @@ MpqWriter::~MpqWriter()
 	} else if (!tmpPath_.empty()) {
 		::devilution::RemoveFile(tmpPath_.c_str());
 	}
+	return true;
+}
+
+void MpqWriter::Discard()
+{
+	if (writer_ == nullptr)
+		return;
+	mpqfs_writer_discard(writer_);
+	writer_ = nullptr;
+	::devilution::RemoveFile(tmpPath_.c_str());
 }
 
 bool MpqWriter::HasFile(std::string_view name) const
@@ -179,7 +215,10 @@ bool MpqWriter::WriteFile(std::string_view filename, const std::byte *data, size
 
 	const mpqfs_error_code code = mpqfs_writer_add_file(writer_, buf, data, size);
 	if (code != MPQFS_OK) {
-		LogError("Failed to write file '{}' to MPQ {}: {}", filename, path_, FormatMpqfsError(code));
+		LogError("Failed to write file '{}' to MPQ {}, keeping the previous version: {}", filename, path_, FormatMpqfsError(code));
+		// The previous entry is already gone from the new archive, so it must
+		// not replace the original, even if the caller ignores the error.
+		Discard();
 		return false;
 	}
 	return true;
@@ -199,7 +238,11 @@ void MpqWriter::RenameFile(std::string_view name, std::string_view newName)
 	std::memcpy(newBuf, newName.data(), newName.size());
 	newBuf[newName.size()] = '\0';
 
-	(void)mpqfs_writer_rename_file(writer_, oldBuf, newBuf);
+	const mpqfs_error_code code = mpqfs_writer_rename_file(writer_, oldBuf, newBuf);
+	if (code != MPQFS_OK && code != MPQFS_ERR_FILE_NOT_FOUND) {
+		LogError("Failed to rename file '{}' to '{}' in MPQ {}, keeping the previous version: {}", name, newName, path_, FormatMpqfsError(code));
+		Discard();
+	}
 }
 
 } // namespace devilution

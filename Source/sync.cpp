@@ -48,7 +48,7 @@ void SyncMonsterPos(TSyncMonster &monsterSync, int ndx)
 	monsterSync._mx = monster.position.tile.x;
 	monsterSync._my = monster.position.tile.y;
 	monsterSync._menemy = encode_enemy(monster);
-	monsterSync._mdelta = sgnMonsterPriority[ndx] > 255 ? 255 : sgnMonsterPriority[ndx];
+	monsterSync._mdelta = std::min<uint16_t>(sgnMonsterPriority[ndx], 255);
 	monsterSync.mWhoHit = monster.whoHit;
 	monsterSync._mhitpoints = Swap32LE(monster.hitPoints.raw());
 

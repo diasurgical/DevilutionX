@@ -348,7 +348,7 @@ void gamemenu_save_game(bool /*bActivate*/)
 	RedrawEverything();
 	DrawAndBlit();
 	const uint32_t currentTime = SDL_GetTicks();
-	SaveGame();
+	const bool saved = SaveGame();
 	ClrDiabloMsg();
 	const uint32_t elapsed = SDL_GetTicks() - currentTime;
 	const uint32_t duration = elapsed < 1000 ? 1000 - elapsed : 1000;

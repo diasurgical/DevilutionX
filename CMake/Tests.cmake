@@ -41,6 +41,7 @@ set(tests
   lua_events_test
   math_test
   missiles_test
+  msg_test
   multi_logging_test
   pack_test
   player_test
@@ -96,6 +97,9 @@ if(NOT USE_SDL1)
 endif()
 if(NOT UNPACKED_MPQS)
   list(APPEND standalone_tests pcx_to_clx_test)
+endif()
+if(SUPPORTS_MPQ)
+  list(APPEND standalone_tests mpq_writer_test)
 endif()
 set(benchmarks
   clx_render_benchmark
@@ -220,6 +224,9 @@ target_link_dependencies(dun_render_benchmark
   unordered_dense::unordered_dense
 )
 target_link_dependencies(file_util_test PRIVATE libdevilutionx_file_util app_fatal_for_testing)
+if(SUPPORTS_MPQ)
+  target_link_dependencies(mpq_writer_test PRIVATE libdevilutionx_mpq libdevilutionx_file_util app_fatal_for_testing)
+endif()
 target_link_dependencies(format_int_test PRIVATE libdevilutionx_format_int language_for_testing)
 target_link_dependencies(ini_test PRIVATE libdevilutionx_ini app_fatal_for_testing)
 target_link_dependencies(mod_identity_test PRIVATE libdevilutionx_mod_identity app_fatal_for_testing)

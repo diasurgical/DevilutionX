@@ -3684,7 +3684,7 @@ msgstr "Mahajäetud"
 
 #: Source/objects.cpp:147
 msgid "Creepy"
-msgstr "<translatedÕudne"
+msgstr "Õudne"
 
 #: Source/objects.cpp:148
 msgid "Quiet"
@@ -3959,7 +3959,7 @@ msgstr "Seeneplats"
 
 #: Source/objects.cpp:4897
 msgid "Vile Stand"
-msgstr "<translated:Jõle Seis>"
+msgstr "Jõle Seis"
 
 #: Source/objects.cpp:4899
 msgid "Slain Hero"
@@ -6041,7 +6041,7 @@ msgstr "Verinahk Nahkjas"
 #: Source/translation_dummy.cpp:155
 msgctxt "monster"
 msgid "Foulwing"
-msgstr "<translated:Rikutis>"
+msgstr "Rikutis"
 
 #: Source/translation_dummy.cpp:156
 msgctxt "monster"
@@ -7063,7 +7063,7 @@ msgstr "Taevalik kirves"
 
 #: Source/translation_dummy.cpp:401
 msgid "Wicked Axe"
-msgstr "<translated:Paha Kirves"
+msgstr "Paha Kirves"
 
 #: Source/translation_dummy.cpp:402
 msgid "Stonecleaver"
@@ -7479,7 +7479,7 @@ msgstr "Pärl"
 
 #: Source/translation_dummy.cpp:507
 msgid "Ivory"
-msgstr "<translated Elevandiluu"
+msgstr "Elevandiluu"
 
 #: Source/translation_dummy.cpp:508
 msgid "Crystal"

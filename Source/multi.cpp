@@ -934,10 +934,19 @@ void recv_plrinfo(Player &player, const TCmdPlrInfoHdr &header, bool recv)
 	}
 	const uint8_t pnum = player.getId();
 	auto &packedPlayer = PackedPlayerBuffer[pnum];
+	const uint16_t wOffset = Swap16LE(header.wOffset);
+	const uint16_t wBytes = Swap16LE(header.wBytes);
 
-	if (sgwPackPlrOffsetTbl[pnum] != Swap16LE(header.wOffset)) {
+	if (static_cast<size_t>(wOffset) + wBytes > sizeof(packedPlayer)) {
+		Log("Received too much player info, dropping player {}", pnum);
 		sgwPackPlrOffsetTbl[pnum] = 0;
-		if (header.wOffset != 0) {
+		SNetDropPlayer(pnum, leaveinfo_t::LEAVE_DROP);
+		return;
+	}
+
+	if (sgwPackPlrOffsetTbl[pnum] != wOffset) {
+		sgwPackPlrOffsetTbl[pnum] = 0;
+		if (wOffset != 0) {
 			return;
 		}
 	}
@@ -945,9 +954,9 @@ void recv_plrinfo(Player &player, const TCmdPlrInfoHdr &header, bool recv)
 		SendPlayerInfo(pnum, CMD_ACK_PLRINFO);
 	}
 
-	memcpy(reinterpret_cast<uint8_t *>(&packedPlayer) + Swap16LE(header.wOffset), reinterpret_cast<const uint8_t *>(&header) + sizeof(header), Swap16LE(header.wBytes));
+	memcpy(reinterpret_cast<uint8_t *>(&packedPlayer) + wOffset, reinterpret_cast<const uint8_t *>(&header) + sizeof(header), wBytes);
 
-	sgwPackPlrOffsetTbl[pnum] += Swap16LE(header.wBytes);
+	sgwPackPlrOffsetTbl[pnum] += wBytes;
 	if (sgwPackPlrOffsetTbl[pnum] != sizeof(packedPlayer)) {
 		return;
 	}

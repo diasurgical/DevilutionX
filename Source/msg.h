@@ -14,6 +14,7 @@
 #include "objects.h"
 #include "portal.h"
 #include "quests.h"
+#include "utils/attributes.h"
 
 namespace devilution {
 
@@ -719,7 +720,7 @@ struct TPkt {
 };
 #pragma pack(pop)
 
-extern uint8_t gbBufferMsgs;
+extern DVL_API_FOR_TEST uint8_t gbBufferMsgs;
 extern int dwRecCount;
 
 void PrepareItemForNetwork(const Item &item, TItem &messageItem);

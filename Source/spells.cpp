@@ -5,6 +5,8 @@
  */
 #include "spells.h"
 
+#include <algorithm>
+
 #include "control/control.hpp"
 #include "cursor.h"
 #ifdef _DEBUG
@@ -133,11 +135,7 @@ Fixed26_6 GetManaAmount(const Player &player, SpellID sn)
 	const ClassAttributes &classAttributes = GetClassAttributes(player._pClass);
 	manaAmount = manaAmount * classAttributes.manaCost;
 
-	if (GetSpellData(sn).sMinMana > manaAmount.whole()) {
-		manaAmount = Fixed26_6::fromInt(GetSpellData(sn).sMinMana);
-	}
-
-	return manaAmount;
+	return std::max(manaAmount, Fixed26_6::fromInt(GetSpellData(sn).sMinMana));
 }
 
 void ConsumeSpell(Player &player, SpellID sn)
@@ -255,10 +253,7 @@ void ApplyResurrect(Player &target)
 	target._pInvincible = false;
 	SyncInitPlrPos(target);
 
-	Fixed26_6 hp = Fixed26_6::fromInt(10);
-	if (target._pMaxHPBase < hp) {
-		hp = target._pMaxHPBase;
-	}
+	Fixed26_6 hp = std::min(Fixed26_6::fromInt(10), target._pMaxHPBase);
 	SetPlayerHitPoints(target, hp);
 
 	target._pHPBase = target._pHitPoints + (target._pMaxHPBase - target._pMaxHP); // CODEFIX: does the same stuff as SetPlayerHitPoints above, can be removed
