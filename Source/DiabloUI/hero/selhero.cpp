@@ -5,8 +5,10 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <expected>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -29,6 +31,7 @@
 #include "engine/point.hpp"
 #include "game_mode.hpp"
 #include "levels/gendung.h"
+#include "loadsave.h"
 #include "options.h"
 #include "pfile.h"
 #include "tables/playerdat.hpp"
@@ -69,6 +72,8 @@ UiImageClx *SELHERO_DIALOG_HERO_IMG;
 void SelheroListFocus(size_t value);
 void SelheroListSelect(size_t value);
 void SelheroListEsc();
+void RemoveSelHeroBackground();
+void AddSelHeroBackground();
 void SelheroLoadFocus(size_t value);
 void SelheroLoadSelect(size_t value);
 void SelheroNameSelect(size_t value);
@@ -161,6 +166,21 @@ bool SelheroListDeleteYesNo()
 	return selhero_navigateYesNo;
 }
 
+#ifndef _DEBUG
+/** @brief Tells the player if the selected hero can't be used with the active mods. */
+bool CheckSelectedHeroMods()
+{
+	const std::expected<void, std::string> result = CheckSavedMods(selhero_heroInfo.saveNumber);
+	if (result.has_value())
+		return true;
+	RemoveSelHeroBackground();
+	UiSelOkDialog(title, result.error().c_str(), false);
+	AddSelHeroBackground();
+	selhero_List_Init();
+	return false;
+}
+#endif
+
 void SelheroListSelect(size_t value)
 {
 	const Point uiPosition = GetUIRectangle().position;
@@ -214,6 +234,11 @@ void SelheroListSelect(size_t value)
 		selhero_isSavegame = false;
 		return;
 	}
+
+#ifndef _DEBUG
+	if (selhero_isMultiPlayer && !CheckSelectedHeroMods())
+		return;
+#endif
 
 	if (selhero_heroInfo.hassaved) {
 		vecSelDlgItems.clear();

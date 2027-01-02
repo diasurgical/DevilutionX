@@ -38,6 +38,20 @@ void RemoveEmptyInventory(Player &player);
 std::expected<void, std::string> LoadGame(bool firstflag);
 void SaveHotkeys(SaveWriter &saveWriter, const Player &player);
 void SaveHeroItems(SaveWriter &saveWriter, Player &player);
+/**
+ * @brief Records the identifiers of the active mods, in load order, in a multiplayer save.
+ *
+ * Whitelisted mods are left out. An empty list means that the hero was saved without any
+ * relevant mods, while a missing file means that it isn't known which mods were active.
+ */
+void SaveActiveMods(SaveWriter &saveWriter);
+/**
+ * @brief Checks that a multiplayer save is compatible with the active mods.
+ *
+ * Saves that don't record which mods were active are accepted.
+ * @return A message for the player if the save can't be used.
+ */
+std::expected<void, std::string> CheckSavedMods(uint32_t saveNum);
 void SaveGameData(SaveWriter &saveWriter);
 /** @return False if the game could not be saved. */
 bool SaveGame();
